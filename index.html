@@ -625,6 +625,8 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 
 .pod .pm{font-size:30px;line-height:1}.pod .pcol{color:#fff;font-style:normal;font-weight:800;font-size:34px;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 
+.cmm .cme{font-size:24px;line-height:1}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1383,7 +1385,7 @@ function cOnline(a,b){
   return h+card('check','¿En qué meses gastaste menos?','g','<div class="lst">'+(rows.join('')||'<div class="ms">No hay meses con datos en los dos años</div>')+'</div>');
 }
 function cTop(a,b){
-  const A=Y(a),B=Y(b), cel=(z,k,by)=>z?'<div class="cmc"><i class="cmm">'+(k<3?medalC(k,k+1,30):'<b class="cmn">'+(k+1)+'</b>')+'</i><span class="cmw"><b>'+esc(z.k)+'</b><em>'+(by==='v'?ff(z.v):us(z.n))+'</em></span></div>':'<div class="cmc"></div>',
+  const A=Y(a),B=Y(b), cel=(z,k,by)=>z?'<div class="cmc"><i class="cmm">'+(k<3?'<span class="cme">'+['🥇','🥈','🥉'][k]+'</span>':'<b class="cmn">'+(k+1)+'</b>')+'</i><span class="cmw"><b>'+esc(z.k)+'</b><em>'+(by==='v'?ff(z.v):us(z.n))+'</em></span></div>':'<div class="cmc"></div>',
     tab=by=>{ const la=topN(A.rows,5,by), lb=topN(B.rows,5,by); let r=''; for(let k=0;k<5;k++) r+='<div class="cmr">'+cel(la[k],k,by)+cel(lb[k],k,by)+'</div>'; return '<div class="cmh"><span style="color:var(--al)">'+a+'</span><span style="color:var(--o)">'+b+'</span></div>'+r; };
   return card('cash','Top 5 comercios por gasto','a',tab('v'))+card('bars','Top 5 comercios por usos','t',tab('n'));
 }
