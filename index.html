@@ -1216,7 +1216,7 @@ function yMeses(y){
 function yDonde(y){
   const d=Y(y), g=MODE===0, fv=g?ff:nn; let h='';
   const top=topN(d.rows,5,g?'v':'n').filter(z=>(g?z.v:z.n)>0), val=z=>g?z.v:z.n;
-  h+=card(g?'cash':'bars',g?'Gasto por comercio · top 5':'Usos por comercio · top 5',g?'o':'a',podium(top.map(z=>({k:z.k,v:val(z)})),fv)+hbars(top.map(z=>({label:z.k,v:val(z)})),{rank:true,fmt:fv,tier:true}));
+  h+=card(g?'cash':'bars',g?'Gasto por comercio · top 5':'Usos por comercio · top 5',g?'o':'a',podium(top.map(z=>({k:z.k,v:val(z)})),fv)+(top.length>=3?hbars(top.slice(3).map(z=>({label:z.k,v:val(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1}):hbars(top.map(z=>({label:z.k,v:val(z)})),{rank:true,fmt:fv,tier:true})));
   const rub=(rubGroups(d.rows)||groupBy(d.rows,c=>rubroOf(c))).filter(z=>z.k!=='Otros'&&(g?z.v:z.n)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v)), den=sum(rub.map(val));
   h+=card('tag',g?'Gasto por rubro':'Usos por rubro','g',hbars(rub.map(z=>({label:z.k,v:val(z),sub:pc(den?val(z)/den:0)})),{fmt:fv,tier:true,limit:3})+'<div class="ms">Los tres primeros van en rojo, naranja y amarillo. Los rubros salen de la hoja Análisis Histórico de tu Excel y los porcentajes son sobre los rubros mostrados.</div>'+sinRubroNota(d.rows));
   const L=groupEmp(d.rows).filter(z=>val(z)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v));
