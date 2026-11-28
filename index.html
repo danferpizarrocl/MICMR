@@ -627,6 +627,14 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 
 .cmm .cme{font-size:24px;line-height:1}
 
+.m2 .rw{padding:10px 0;border-top:1px solid var(--bd)}.m2 .rw:first-child{border-top:0;padding-top:2px}
+.m2 .tp{display:flex!important;justify-content:space-between;align-items:baseline;gap:8px}.m2 span{display:inline!important;flex-direction:row!important}
+.m2 .y{font-size:19px;font-weight:800}.m2 .y small{font-size:13px;font-weight:600;color:var(--mu)}.m2 .v{font-size:22px;font-weight:800}
+.m2 .br{height:8px;background:var(--bd);border-radius:5px;margin:6px 0 8px;overflow:hidden}.m2 .br i{display:block;height:100%;border-radius:5px}
+.m2 .cp{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}
+.m2 .ch{display:inline-block!important;flex:none;font-weight:800;font-size:15px;border-radius:10px;padding:3px 10px}
+.m2 .am{font-size:14px;font-weight:700}.m2 .am em{font-style:normal;color:var(--mu);font-weight:600}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1436,9 +1444,13 @@ function monthBlock(y,m,withMeta){
   h+=card('gauge','Comparaciones · '+(g?'gasto':'usos'),'a',modeSw()+rowsKV(cmpR)+'<div class="ms" style="margin-top:4px">Ranking de meses por '+(g?'gasto':'usos')+' (de mayor a menor)</div><div class="rkrs">'+cols+'</div>'+(inprog?'<div class="ms">'+MESL[m]+' sigue en curso, así que aún suma menos que los meses cerrados.</div>':''));
   // otros años
   const firstK=YEARS.find(k=>!(k===cp.y&&m>lastMonthIdx(k))&&(Y(k).mu[m]>0||Y(k).mt[m]>0)); const hy=YEARS.filter(k=>!(k===cp.y&&m>lastMonthIdx(k))&&(firstK===undefined||k>=firstK)).slice().reverse();
-  h+=card('cal',MESL[m]+' en otros años · '+(g?'gasto':'usos'),'p','<div class="lst">'+hy.map(k=>{ const A=g?Y(k).mt:Y(k).mu, v=A[m], pv=YEARS.includes(k-1)?(g?Y(k-1).mt:Y(k-1).mu)[m]:0;
-    const dd=(pv>0&&v>0)?dl(v,pv):null;
-    return '<div><span>'+k+(k===cp.y&&inprog?' (en curso)':'')+'<em>'+(dd!==null?vcol(dd,(v>=pv?'+':'−')+fv(Math.abs(v-pv))+' · '+dls(dd))+' vs '+(k-1):(v>0?'Sin datos de '+MESL[m].toLowerCase()+' de '+(k-1)+' para comparar':'Sin registro este mes'))+'</em></span><b'+(dd!==null?' class="'+(dd>0?'vr':dd<0?'vg':'')+'"':'')+'>'+fv(v)+'</b></div>'; }).join('')+'</div>');
+  { const vals=hy.map(k=>(g?Y(k).mt:Y(k).mu)[m]), mxv=Math.max(1,...vals);
+    h+=card('cal',MESL[m]+' en otros años · '+(g?'gasto':'usos'),'p','<div class="m2">'+hy.map((k,ix)=>{ const v=vals[ix], pv=YEARS.includes(k-1)?(g?Y(k-1).mt:Y(k-1).mu)[m]:0, dd=(pv>0&&v>0)?dl(v,pv):null,
+      col=dd===null?'var(--tx)':dd>0?'var(--r)':dd<0?'var(--g)':'var(--tx)', bar=dd===null?'var(--b)':col,
+      cur=(k===cp.y&&inprog)?' <small>en curso</small>':'';
+      const cmp=dd!==null?'<div class="cp"><span class="ch" style="color:'+col+';background:color-mix(in srgb,'+col+' 14%,transparent)">'+(dd>0?'▲ ':dd<0?'▼ ':'')+Math.abs(dd*100).toFixed(2).replace('.',',')+'%</span><span class="am">'+(v>=pv?'+':'−')+fv(Math.abs(v-pv))+' <em>vs '+(k-1)+'</em></span></div>'
+        :'<div class="cp"><span class="am">'+(v>0?'Sin datos de '+MESL[m].toLowerCase()+' de '+(k-1)+' para comparar':'Sin registro este mes')+'</span></div>';
+      return '<div class="rw"><div class="tp"><span class="y">'+k+cur+'</span><span class="v" style="color:'+col+'">'+fv(v)+'</span></div><div class="br"><i style="width:'+Math.max(3,v/mxv*100)+'%;background:'+bar+'"></i></div>'+cmp+'</div>'; }).join('')+'</div>'); }
   return wrapLay('mes',h,1);
 }
 /* ---- desglose de cuotas y devoluciones ---- */
@@ -1530,7 +1542,7 @@ function ultimasCard(y){
   if(!last5.length) return card('clock',nt,'o','<div class="ms">Sin compras todavía</div>');
   const mx=Math.max(1,...last5.map(c=>c.v));
   const row=(c,k)=>{ const col=c.on?'var(--a)':'var(--o)', tag=c.on?'online':'tienda';
-    return '<div class="hr"><div class="hl"><span class="hn">'+esc(c.n)+'</span><span class="hv">'+(g?ff(c.v):'uso '+(Y(y).n-k))+' <em>'+fdate(c)+' · '+(g?tag:'<span style="color:'+col+';font-weight:700">'+tag+'</span>')+'</em></span></div>'+(g?'<div class="ht"><div style="width:'+Math.max(2,c.v/mx*100)+'%;background:'+col+'"></div></div>':'')+'</div>'; };
+    return '<div class="hr"><div class="hl"><span class="hn">'+esc(c.n)+'</span><span class="hv">'+(g?ff(c.v):'N° '+(Y(y).n-k))+' <em>'+fdate(c)+' · '+(g?tag:'<span style="color:'+col+';font-weight:700">'+tag+'</span>')+'</em></span></div>'+(g?'<div class="ht"><div style="width:'+Math.max(2,c.v/mx*100)+'%;background:'+col+'"></div></div>':'')+'</div>'; };
   const rest=last5.slice(1);
   let b='<div class="hb">'+row(last5[0],0)+'</div>';
   if(rest.length) b+=expand('Ver '+(rest.length===1?'la anterior':'las '+rest.length+' anteriores'),'Ocultar','<div class="hb">'+rest.map((c,k)=>row(c,k+1)).join('')+'</div>');
