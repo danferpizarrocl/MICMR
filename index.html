@@ -10,9 +10,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap">
 <style>
 /* Plan visual: app de finanzas personales, fondo gris azulado, acento azul y 5 colores de apoyo para botones grandes. Tarjetas blancas, botones de colores sólidos. */
-:root{--bg:#f3f5fa;--card:#ffffff;--fg:#16202f;--mu:#667389;--bd:#e2e7f0;--a:#2f6df0;--al:#2f6df0;--p:#7a5af5;--t:#12a3b3;--o:#ee9a22;--g:#1b9a6b;--r:#dc4b48;--b:#8c99b3;--soft:#e8efff;--shadow:0 1px 2px rgba(20,32,60,.06),0 6px 18px rgba(20,32,60,.05);--font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#18202e;--fg:#e9eef7;--mu:#97a4bc;--bd:#283247;--a:#3f78f2;--al:#7ea6ff;--p:#7a5af5;--t:#12a3b3;--o:#e9921d;--g:#1b9a6b;--r:#dc4b48;--b:#7d8aa5;--soft:#1d2a47;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1420;--card:#18202e;--fg:#e9eef7;--mu:#97a4bc;--bd:#283247;--a:#3f78f2;--al:#7ea6ff;--p:#7a5af5;--t:#12a3b3;--o:#e9921d;--g:#1b9a6b;--r:#dc4b48;--b:#7d8aa5;--soft:#1d2a47;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+:root{--bg:#f3f5fa;--card:#ffffff;--fg:#16202f;--mu:#56637a;--bd:#e2e7f0;--a:#2f6df0;--al:#2f6df0;--p:#7a5af5;--t:#12a3b3;--o:#ee9a22;--g:#1b9a6b;--r:#dc4b48;--b:#8c99b3;--soft:#e8efff;--shadow:0 1px 2px rgba(20,32,60,.06),0 6px 18px rgba(20,32,60,.05);--font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#18202e;--fg:#e9eef7;--mu:#adb9ce;--bd:#283247;--a:#3f78f2;--al:#7ea6ff;--p:#7a5af5;--t:#12a3b3;--o:#e9921d;--g:#1b9a6b;--r:#dc4b48;--b:#7d8aa5;--soft:#1d2a47;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1420;--card:#18202e;--fg:#e9eef7;--mu:#adb9ce;--bd:#283247;--a:#3f78f2;--al:#7ea6ff;--p:#7a5af5;--t:#12a3b3;--o:#e9921d;--g:#1b9a6b;--r:#dc4b48;--b:#7d8aa5;--soft:#1d2a47;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.35;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-tap-highlight-color:transparent}
@@ -634,6 +634,14 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .m2 .cp{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}
 .m2 .ch{display:inline-block!important;flex:none;font-weight:800;font-size:15px;border-radius:10px;padding:3px 10px}
 .m2 .am{font-size:14px;font-weight:700}.m2 .am em{font-style:normal;color:var(--mu);font-weight:600}
+/* v1.47 texto más legible */
+.ms,.note,.note2{font-size:14px!important}
+.lst em,.cr em,.cuo .vd,.cuoh .vd,.cuoh .cs,.cuo.mn .cs,.cuo.prj .cs{font-size:13.5px!important}
+.sub,.hl,.cl{font-size:14px!important}
+.chip{font-size:12.5px!important}.chip.s{font-size:12px!important}.ar,.ci{font-size:12.5px!important}
+.rk .rv{font-size:12.5px!important}.rk b{font-size:13px!important}.pod .pn{font-size:13px!important}
+.nv button{font-size:12.5px!important}.chips button{font-size:14px!important}
+.cuo.mn .cs,.cuo.prj .cs{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
