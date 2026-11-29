@@ -1035,7 +1035,7 @@ function lineSVG(series,labels,o){
     let d='',last=-1; s.vals.forEach((v,i)=>{ if(v===null||v===undefined) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+Yp(v).toFixed(1); last=i; });
     if(!d) return; g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
     g+='<circle cx="'+X(last).toFixed(1)+'" cy="'+Yp(s.vals[last]).toFixed(1)+'" r="3.2" fill="'+s.color+'"/>';
-    if(s.tip){ const t=(o.fmt||fm)(s.vals[last]), tw=t.length*5.9+2, lx=Math.min(W-tw/2-1,Math.max(tw/2+1,X(last))), ty=s.tip==='up'?Math.max(10,Yp(s.vals[last])-8):Math.min(H-pb-1,Yp(s.vals[last])+15); TIPS.push('<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="'+s.color+'" paint-order="stroke" stroke="var(--card)" stroke-width="2.5">'+t+'</text>'); return; }
+    if(s.tip){ const t=(o.fmt||fm)(s.vals[last]), tw=t.length*5.9+2, lx=Math.min(W-tw/2-1,Math.max(tw/2+1,X(last))), ty=s.tip==='up'?Math.max(10,Yp(s.vals[last])-8):Math.min(H-pb-1,Yp(s.vals[last])+15); TIPS.push('<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="'+s.color+'">'+t+'</text>'); return; }
     EL.push({x:X(last),y:Yp(s.vals[last]),ty:Yp(s.vals[last])+3,t:(o.fmt||fm)(s.vals[last]),c:s.color});
   });
   /* etiquetas finales: se separan en vertical cuando quedan muy juntas */
