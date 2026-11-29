@@ -646,6 +646,10 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .nv button,.chips button{font-size:14px!important}
 .hm,.hc,.hm .hc{font-size:12px!important}
 .cuo.mn .cs,.cuo.prj .cs{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* v1.50 mapa de calor: letra grande con desplazamiento dentro de la tarjeta */
+.hmw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;max-width:100%}
+.hmw .hm{min-width:610px;grid-template-columns:40px repeat(12,minmax(44px,1fr))}
+.hmw .hc{letter-spacing:0!important;min-height:30px}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -1068,11 +1072,11 @@ function abK(v){ return v>=1e6?(v/1e6).toFixed(2).replace('.',',')+'M':v>=1000?M
 function heat(years,get,o){
   o=o||{}; const g=o.g!==false, cells=[]; years.forEach(y=>{ for(let m=0;m<12;m++){ const na=o.na&&o.na(y,m), v=na?0:get(y,m); cells.push({y,m,v,na,closed:!(o.cur&&o.cur(y,m))}); } });
   const mxv=Math.max(1,...cells.map(c=>c.v)), cl=cells.filter(c=>c.v>0&&c.closed), mnv=cl.length?Math.min(...cl.map(c=>c.v)):-1;
-  let h='<div class="hm"><div></div>'+MESS.map(m=>'<div class="hh">'+m.charAt(0).toUpperCase()+'</div>').join('');
+  let h='<div class="hmw"><div class="hm"><div></div>'+MESS.map(m=>'<div class="hh">'+m.charAt(0).toUpperCase()+'</div>').join('');
   years.forEach(y=>{ h+='<div class="hy">'+y+'</div>'; cells.filter(c=>c.y===y).forEach(c=>{ let st='',tx='–';
     if(c.v>0){ tx=g?abK(c.v):String(c.v); if(c.v===mxv) st='background:#d92d20;color:#fff;font-weight:800'; else if(c.v===mnv) st='background:#1f9d6b;color:#fff;font-weight:800'; else { const p=Math.round(c.v/mxv*100); st='background:color-mix(in srgb,var(--a) '+p+'%,transparent);'+(p>62?'color:#fff':''); } }
     h+='<div class="hc" style="'+st+'" title="'+(g?ff(c.v):us(c.v))+'">'+(c.na?'':tx)+'</div>'; }); });
-  return h+'</div><div class="ms" style="margin-top:8px">Rojo: el '+(g?'mes de mayor gasto':'mes con más usos')+' de toda la historia. Verde: el '+(g?'de menor gasto':'de menos usos')+' entre meses cerrados. Las celdas con "–" son meses sin datos, no '+(g?'gasto':'uso')+' cero. K son miles y M son millones.</div>';
+  return h+'</div></div><div class="ms" style="margin-top:8px">Rojo: el '+(g?'mes de mayor gasto':'mes con más usos')+' de toda la historia. Verde: el '+(g?'de menor gasto':'de menos usos')+' entre meses cerrados. Las celdas con "–" son meses sin datos, no '+(g?'gasto':'uso')+' cero. K son miles y M son millones.</div>';
 }
 function medalSVG(c,n){ return '<svg viewBox="0 0 28 38" width="30" height="40" aria-hidden="true"><path d="M6 0l7 14h3L9 0z" fill="#e5484d"/><path d="M22 0l-7 14h-3l7-14z" fill="#2f6df0"/><circle cx="14" cy="25" r="11" fill="'+c+'" stroke="rgba(0,0,0,.28)" stroke-width="1.4"/><circle cx="14" cy="25" r="8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/><text x="14" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#2b2200">'+n+'</text></svg>'; }
 function medalC(k,n,h){ const D=['#a67c00','#6b7686','#8a5522'][k], w=Math.round(h*46/52); return '<svg viewBox="0 0 46 52" width="'+w+'" height="'+h+'" aria-hidden="true"><path d="M14 2h18l-4 14H18z" fill="#fff" fill-opacity=".55"/><circle cx="23" cy="33" r="16" fill="'+D+'" stroke="#fff" stroke-opacity=".85" stroke-width="2.4"/><circle cx="23" cy="33" r="11.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><text x="23" y="39.5" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">'+n+'</text></svg>'; }
