@@ -675,6 +675,9 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .ovy .ovs{display:flex;justify-content:space-between;margin:2px 0 0 44px;padding-right:56px;font-size:13px;font-weight:800}
 .ovy .ovs .ca{color:var(--a)}.ovy .ovs .co{color:var(--o)}
 
+/* v1.61: el menu Elegir mes de la tarjeta rosada quedaba detras de las tarjetas siguientes (blur crea contexto de apilamiento) */
+.card.mcard{position:relative;z-index:20}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
