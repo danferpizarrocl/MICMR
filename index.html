@@ -654,6 +654,13 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .hmw .hm{min-width:610px;grid-template-columns:40px repeat(12,minmax(44px,1fr))}
 .hmw .hc{letter-spacing:0!important;min-height:30px}
 
+/* v1.54: formato estándar de compras en cuotas (nombre 17px negrita, pagadas y próxima cuota 15px) y Próximos pagos con el mismo diseño */
+.cu .cr1>span{font-size:17px!important;font-weight:700!important}
+.cu .cr2 strong{font-size:15px!important;font-weight:700!important}
+.cu .cnx{font-size:15px!important;font-weight:700!important}
+.pdg .pcm{margin-top:10px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--mu) 35%,transparent)}
+.pdg .pcm .cr1 b{font-size:19px;font-weight:800}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1488,7 +1495,7 @@ function cuotaDue(c,np){
   let k=1; while(k<c.c&&dt(k)<=hoy) k++;
   k=Math.max(k,Math.min(c.c,np+1));
   const D=dt(k), late=k>=c.c?Math.round((hoy-D)/864e5):0;
-  return {D:D,late:late};
+  return {D:D,late:late,k:k};
 }
 function cuotaNpag(c){ const known=c.pg!==null&&c.pg!==undefined, fr=known&&c.v>0?Math.min(1,(c.pg||0)/c.v):0; return known?Math.min(c.c,Math.round(fr*c.c)):0; }
 function cuotaNext(c,np){
@@ -1498,10 +1505,11 @@ function cuotaNext(c,np){
 function proxPagosCard(list,yv){
   /* una fila por fecha de vencimiento: suma de la próxima cuota de cada compra pendiente */
   const dk=c=>c.y*1e6+c.m*1e4+c.d*1e2, g={};
-  list.forEach(c=>{ const u=cuotaDue(c,cuotaNpag(c)), q=c.q||Math.round(c.v/c.c), k=+u.D; (g[k]=g[k]||{D:u.D,late:u.late,L:[],t:0}); g[k].L.push({c:c,q:q}); g[k].t+=q; g[k].late=Math.max(g[k].late,u.late); });
+  list.forEach(c=>{ const u=cuotaDue(c,cuotaNpag(c)), q=c.q||Math.round(c.v/c.c), k=+u.D; (g[k]=g[k]||{D:u.D,late:u.late,L:[],t:0}); g[k].L.push({c:c,q:q,k:u.k}); g[k].t+=q; g[k].late=Math.max(g[k].late,u.late); });
   const rows=Object.values(g).sort((a,b)=>a.D-b.D); if(!rows.length) return ''; rows.forEach(r=>r.L.sort((a,b)=>dk(b.c)-dk(a.c)));
   const tot=sum(rows.map(r=>r.t));
-  const h=rows.map(r=>'<div class="cu"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span><b>'+ff(r.t)+'</b></div><div class="ms"><b class="pnq">'+r.L.length+(r.L.length===1?' cuota:':' cuotas:')+'</b> '+r.L.map(x=>esc(x.c.n)+(typeof yv==='number'&&x.c.y!==yv?' ('+x.c.y+')':'')+' ('+ff(x.q)+')').join(' + ')+'</div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+'</div>').join('');
+  const h=rows.map(r=>'<div class="cu pdg"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span><b>'+ff(r.t)+'</b></div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+r.L.map(x=>{ const c=x.c, fc=c.d+' de '+MESL[c.m].toLowerCase()+(typeof yv==='number'&&c.y!==yv?' de '+c.y:'');
+    return '<div class="pcm"><div class="cr1"><span>'+esc(c.n)+'</span><b>'+ff(x.q)+'</b></div><div class="ms">Cuota '+x.k+' de '+c.c+' · compra del '+fc+'</div></div>'; }).join('')+'</div>').join('');
   return card('bell','Próximos pagos','o','<div class="lst">'+h+'</div><div class="ms ptot">Total de las próximas cuotas: <b>'+ff(tot)+'</b></div>');
 }
 function cuotaItem(c,i,arr){
