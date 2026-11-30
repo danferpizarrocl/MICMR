@@ -1017,7 +1017,7 @@ function bigBtn(go,c,title,sub,ic,extra){ return '<button class="big" data-go="'
 
 /* gráficos SVG */
 function barsSVG(series,labels,o){
-  o=o||{}; const W=340,H=o.h||150,pl=4,pr=4,pt=30,pb=18, n=labels.length; const gw=(W-pl-pr)/n, bw=Math.min(n<=4?48:n<=6?38:n<=8?30:22,gw*0.78/series.length), fs=n<=6?10.5:8.5;
+  o=o||{}; const W=340,H=o.h||150,pl=4,pr=4,pt=30,pb=o.pb||18, n=labels.length; const gw=(W-pl-pr)/n, bw=Math.min(o.bw||(n<=4?48:n<=6?38:n<=8?30:22),gw*(o.wr||0.78)/series.length), fs=o.fs||(n<=6?10.5:8.5);
   const mx=Math.max(1,...series.map(s=>Math.max(...s.vals.map(v=>v||0)))); let g='', L=[];
   for(let k=0;k<4;k++){ const y=pt+(H-pt-pb)*k/4; g+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)" stroke-width=".7"/>'; }
   const f=o.fmt||fm;
@@ -1531,7 +1531,7 @@ function cuoChart(tab,labels,cV,cN,dV,dN,ttl){
   if(!arr.some(v=>v>0)) return '';
   const all=arr.map((v,i)=>i).filter(i=>arr[i]>0), top=all.slice().sort((a,b)=>arr[b]-arr[a]).slice(0,3);
   const cols=arr.map((v,i)=>{ const k=top.indexOf(i); return k>=0?RK_UP[k]:CEL; });
-  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',barsSVG([{vals:arr,color:COL.o,cols,lbl:all}],labels,{fmt:f})+'<div class="ms">Rojo, naranja y amarillo marcan los tres '+(labels.length===12?'meses':'años')+' con más '+(g?'monto':'usos')+'.</div>');
+  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',barsSVG([{vals:arr,color:COL.o,cols,lbl:all}],labels,Object.assign({fmt:f},labels.length===12?{h:190,bw:25,wr:.97,fs:9.5,pb:20}:{}))+'<div class="ms">Rojo, naranja y amarillo marcan los tres '+(labels.length===12?'meses':'años')+' con más '+(g?'monto':'usos')+'.</div>');
 }
 function cuotasHist(tab){
   tab=tab==='d'?'d':'c'; const a=histAgg(), LAST=YEARS[YEARS.length-1];
