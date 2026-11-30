@@ -1531,7 +1531,12 @@ function cuoChart(tab,labels,cV,cN,dV,dN,ttl){
   if(!arr.some(v=>v>0)) return '';
   const all=arr.map((v,i)=>i).filter(i=>arr[i]>0), top=all.slice().sort((a,b)=>arr[b]-arr[a]).slice(0,3);
   const cols=arr.map((v,i)=>{ const k=top.indexOf(i); return k>=0?RK_UP[k]:CEL; });
-  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',barsSVG([{vals:arr,color:COL.o,cols,lbl:all}],labels,Object.assign({fmt:f},labels.length===12?{h:190,bw:25,wr:.97,fs:9.5,pb:20}:{}))+'<div class="ms">Rojo, naranja y amarillo marcan los tres '+(labels.length===12?'meses':'años')+' con más '+(g?'monto':'usos')+'.</div>');
+  const mes=labels.length===12, nota='Rojo, naranja y amarillo marcan los tres '+(mes?'meses':'años')+' con más '+(g?'monto':'usos')+'.';
+  if(!mes) return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',barsSVG([{vals:arr,color:COL.o,cols,lbl:all}],labels,{fmt:f})+'<div class="ms">'+nota+'</div>');
+  /* por mes: solo se dibujan los meses con registros, con nota de los que faltan */
+  const n=all.length, miss=labels.filter((m,i)=>!(arr[i]>0));
+  const svg=barsSVG([{vals:all.map(i=>arr[i]),color:COL.o,cols:all.map(i=>cols[i]),lbl:all.map((x,k)=>k)}],all.map(i=>labels[i]),{fmt:f,h:190,pb:20,fs:n<=6?10.5:9.5,bw:n<=4?48:n<=6?38:n<=8?30:25,wr:.9});
+  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',svg+'<div class="ms">'+nota+'</div>'+(miss.length?'<div class="ms" style="margin-top:6px"><b>Meses sin '+(c?'compras en cuotas':'devoluciones')+':</b> '+miss.join(', ')+'. Por eso no aparecen en el gráfico.</div>':''));
 }
 function cuotasHist(tab){
   tab=tab==='d'?'d':'c'; const a=histAgg(), LAST=YEARS[YEARS.length-1];
