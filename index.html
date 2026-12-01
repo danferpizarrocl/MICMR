@@ -1805,7 +1805,7 @@ function render(){
   const t=tabOf(ROUTE); document.querySelectorAll('.nv button').forEach((b,i)=>b.classList.toggle('on',i===t));
   window.scrollTo&&window.scrollTo(0,0); fitNotes();
   try{ const mw=document.querySelector('.mswrap'), ht=document.querySelector('.hdt'); if(mw&&ht){ const sg=mw.querySelector('.seg'); if(sg){ ht.classList.add('hasseg'); ht.appendChild(sg); } mw.remove(); } }catch(e){}
-  fitHome(); stuckUpd();
+  fitHome(); fitMes(); stuckUpd();
 }
 const SPOS={};
 function go(r,replace){ if(!replace){ SPOS[ROUTE]=window.scrollY||0; STACK.push(ROUTE); } ROUTE=r; render(); }
@@ -1872,6 +1872,9 @@ function fitHome(){ try{ const app=document.getElementById('app'), g=document.qu
   if(!g||!nv){ if(app) app.style.paddingBottom=''; return; }
   app.style.paddingBottom='0px'; const top=g.getBoundingClientRect().top+(window.scrollY||0); const hh=nv.getBoundingClientRect().top-top-14; g.style.height=Math.max(420,Math.round(hh))+'px'; }catch(e){} }
 window.addEventListener&&window.addEventListener('resize',fitHome);
+function fitMes(){ try{ const h=document.querySelector('.mcard .mrow .hero'), b=document.querySelector('.mcard .mpick'); if(!h||!b) return; h.style.fontSize='40px'; const w=h.scrollWidth, av=b.getBoundingClientRect().left-h.getBoundingClientRect().left-8; if(w>0&&av>0) h.style.fontSize=Math.max(18,Math.min(56,40*av/w)).toFixed(1)+'px'; }catch(e){} }
+window.addEventListener&&window.addEventListener('resize',fitMes);
+try{ document.fonts&&document.fonts.ready&&document.fonts.ready.then(fitMes); }catch(e){}
 function stuckUpd(){ try{ const h=document.querySelector('.hdt'); const hh=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdh',hh+'px'); if(h) h.classList.toggle('stuck',h.getBoundingClientRect().top<=1); const w=document.querySelector('.mswrap'); if(w) w.classList.toggle('stuck',w.getBoundingClientRect().top<=hh+1); }catch(e){} }
 window.addEventListener&&window.addEventListener('scroll',stuckUpd,{passive:true});
 document.addEventListener('keydown',e=>{ if(e.target&&e.target.id==='q'&&(e.key==='Enter'||e.keyCode===13)){ e.preventDefault(); e.target.blur(); } });
