@@ -1455,7 +1455,7 @@ function monthBlock(y,m,withMeta){
   const big=pos.reduce((a,c)=>(!a||c.v>a.v)?c:a,null), small=pos.reduce((a,c)=>(!a||c.v<a.v)?c:a,null);
   let h='';
   let body='<div class="hero">'+ff(t)+'</div><div class="ms">'+us(n)+(inprog?' · datos al '+String(cp.d).padStart(2,'0')+' '+MESS[m]:' · '+MESL[m]+' '+y)+'</div>';
-  const hs=ff(t), hsz=hs.length<=8?36:hs.length===9?32:hs.length===10?28:hs.length===11?25:22;
+  const hs=ff(t), hsz=hs.length<=8?40:hs.length===9?36:hs.length===10?33:hs.length===11?30:hs.length===12?27:24;
   const sub='<div class="ms">'+us(n)+(inprog?' · datos al '+String(cp.d).padStart(2,'0')+' '+MESS[m]:' · '+MESL[m]+' '+y)+'</div>';
   let mrow='<div class="mrow"><div class="hero" style="font-size:'+hsz+'px;white-space:nowrap;min-width:0">'+hs+'</div>';
   if(withMeta){ mrow+='<div class="mpw"><button class="mpick" data-act="mpick">Elegir mes '+svgI('chev',16,2.6)+'</button><div class="mlist" hidden>'+MESL.map((nm,k)=>{ const ok=d.mu[k]>0||d.mt[k]>0; return '<button data-act="msel:'+y+':'+k+'" class="'+(k===m?'on':'')+(ok?'':' off')+'" '+(ok?'':'disabled')+'>'+nm+'</button>'; }).join('')+'</div></div>'; }
