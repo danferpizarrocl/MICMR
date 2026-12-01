@@ -1,6 +1,6 @@
 {
-  "name": "MiCMR",
-  "short_name": "MiCMR",
+  "name": "Micrédito",
+  "short_name": "Micrédito",
   "description": "Tus gastos de la tarjeta CMR, con datos solo en tu celular.",
   "lang": "es",
   "start_url": "./",

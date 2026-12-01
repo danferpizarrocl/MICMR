@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>MiCMR</title>
+<html lang="es"><head><meta charset="utf-8"><title>Micrédito</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="bootbg">html{background:#2f6df0}</style>
 <meta name="theme-color" content="#2f6df0">
@@ -678,13 +678,28 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 /* v1.61: el menu Elegir mes de la tarjeta rosada quedaba detras de las tarjetas siguientes (blur crea contexto de apilamiento) */
 .card.mcard{position:relative;z-index:20}
 
+/* v1.67 Buscar: recuadros, barra a todo el ancho, boton de ano con borde */
+.mqs{display:grid;gap:8px;margin:12px 0 4px}.mqs.three{grid-template-columns:1fr 1fr}.mqs.three .mq.t{grid-column:1/-1}.mqs.one{grid-template-columns:1fr}
+.mq{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border:1.5px solid;min-width:0;color:var(--fg)}
+.mq .mql{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.mq strong{font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}.mqs.three .mq.t strong{font-size:26px}
+.mq.t{border-color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)}.mq.t .mql{color:color-mix(in srgb,var(--p) 78%,#000)}
+.mq.o{border-color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}.mq.o .mql{color:color-mix(in srgb,var(--a) 78%,#000)}
+.mq.f{border-color:var(--o);background:color-mix(in srgb,var(--o) 14%,transparent)}.mq.f .mql{color:color-mix(in srgb,var(--o) 62%,#000)}
+:root[data-theme="dark"] .mq.t .mql{color:#b9a8ff}:root[data-theme="dark"] .mq.o .mql{color:#8fb2ff}:root[data-theme="dark"] .mq.f .mql{color:#f5b740}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mq.t .mql{color:#b9a8ff}:root:not([data-theme="light"]) .mq.o .mql{color:#8fb2ff}:root:not([data-theme="light"]) .mq.f .mql{color:#f5b740}}
+#res>.ms.capw{display:block;width:100%;box-sizing:border-box;text-align:left;font-weight:800;margin:8px 0}
+.hdt.hasseg .mpick.sm{background:transparent;color:#5b3fd6;border:1.5px solid var(--p);box-shadow:none;padding:5.5px 9.5px}
+:root[data-theme="dark"] .hdt.hasseg .mpick.sm{color:#b9a8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hdt.hasseg .mpick.sm{color:#b9a8ff}}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
 <rect x="84" y="186" width="344" height="40" fill="#cfdcfb"/>
 <rect x="116" y="256" width="52" height="38" rx="9" fill="#f5b72f"/>
 <g fill="#2f6df0"><rect x="266" y="318" width="34" height="34" rx="7"/><rect x="312" y="296" width="34" height="56" rx="7"/><rect x="358" y="268" width="34" height="84" rx="7"/></g>
-<path d="M262 300 L322 270 L368 240" stroke="#e8573c" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></svg><div class="spn">MiCMR</div></div><div class="spv" id="spv"></div></div>
+<path d="M262 300 L322 270 L368 240" stroke="#e8573c" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></svg><div class="spn">Micrédito</div></div><div class="spv" id="spv"></div></div>
 <style>#splash{position:fixed;inset:0;z-index:9999;background:#2f6df0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease;font-family:'DM Sans',system-ui,sans-serif}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .spc{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-4vh}
@@ -1711,7 +1726,7 @@ function okCard(delay,y,d){
 function head(t,icon,c,sub){ return '<header class="hd"><div class="hdt">'+themeBtn()+ct(icon,t,c)+'</div>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</header>'; }
 function fcarga(iso){ const t=new Date(iso); if(isNaN(t)) return '–'; const p=n=>String(n).padStart(2,'0'); return p(t.getDate())+' '+MESS[t.getMonth()]+' '+t.getFullYear()+', '+p(t.getHours())+':'+p(t.getMinutes()); }
 const MBAR={y:['resumen','meses','donde','records','como','radio'],h:['meses','anios','acum','rubros','empresas'],c:['acum','prom','online']};
-function empty(){ return '<div class="card emp"><div class="eic">'+svgI('up',34,1.8)+'</div><h2>Carga tu Excel para empezar</h2><p>MiCMR parte en blanco. Toca el botón, elige tu archivo de CMR y listo.</p><button class="btn" data-act="load">Cargar Excel</button><button class="btn ghost" data-go="resp">Importar un respaldo</button></div>'; }
+function empty(){ return '<div class="card emp"><div class="eic">'+svgI('up',34,1.8)+'</div><h2>Carga tu Excel para empezar</h2><p>Micrédito parte en blanco. Toca el botón, elige tu archivo de CMR y listo.</p><button class="btn" data-act="load">Cargar Excel</button><button class="btn ghost" data-go="resp">Importar un respaldo</button></div>'; }
 function nextBtn(label,go){ return '<button class="btn wide" data-go="'+go+'">'+esc(label)+' '+svgI('chev',16,2.4)+'</button>'; }
 function hubGrid(list,pre,fill){ return '<div class="tg'+(fill?' fill':'')+'">'+list.map(s=>'<button class="tile" data-go="'+pre+s[0]+'" style="--cc:'+COL[s[4]]+';background:'+COL[s[4]]+'"><span class="ti">'+svgI(s[3],44,1.6)+'</span><span class="tt">'+esc(s[1])+'</span><span class="ts">'+esc(s[2])+'</span></button>').join('')+'</div>'; }
 function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===key); const nx=list[i+1]; return nx?'<div class="nx">'+nextBtn('Siguiente: '+nx[1],pre+nx[0])+'</div>':''; }
@@ -1777,24 +1792,26 @@ const SCR={
    return h;
  },
  resp(){
-   return head('Respaldo','box','t','Guarda o recupera tus datos')+card('down','Exportar','t','<p class="ms">Baja un archivo con tus datos. Sirve para cambiar de aparato o por si el navegador borra la memoria.</p><button class="btn wide" data-act="export">Exportar respaldo</button><div id="expbox"></div>')+card('up','Importar','a','<p class="ms">Elige un respaldo de MiCMR (.json). Reemplaza lo que hay cargado.</p><button class="btn ghost wide" data-act="import">Elegir archivo de respaldo</button>');
+   return head('Respaldo','box','t','Guarda o recupera tus datos')+card('down','Exportar','t','<p class="ms">Baja un archivo con tus datos. Sirve para cambiar de aparato o por si el navegador borra la memoria.</p><button class="btn wide" data-act="export">Exportar respaldo</button><div id="expbox"></div>')+card('up','Importar','a','<p class="ms">Elige un respaldo de Micrédito (.json). Reemplaza lo que hay cargado.</p><button class="btn ghost wide" data-act="import">Elegir archivo de respaldo</button>');
  }
 };
 function searchRes(){
   if(!DATA) return '';
   const q=norm(SEARCH.q.trim()), qn=q.replace(/[.$\s]/g,'');
-  let rows=DATA.compras.filter(c=>!c.dev&&c.v!==0);
-  if(SEARCH.y!=='all') rows=rows.filter(c=>String(c.y)===SEARCH.y);
-  if(SEARCH.t==='on') rows=rows.filter(c=>c.on); else if(SEARCH.t==='off') rows=rows.filter(c=>!c.on);
-  if(q) rows=rows.filter(c=>norm(c.n).includes(q)||(/^\d+$/.test(qn)&&String(Math.abs(c.v)).includes(qn)));
-  rows=rows.slice().sort((a,b)=>b.y-a.y||b.m-a.m||b.d-a.d||b.r-a.r);
-  const tot=sum(rows.filter(c=>!c.dev).map(c=>c.v));
+  let base=DATA.compras.filter(c=>!c.dev&&c.v!==0);
+  if(SEARCH.y!=='all') base=base.filter(c=>String(c.y)===SEARCH.y);
+  if(q) base=base.filter(c=>norm(c.n).includes(q)||(/^\d+$/.test(qn)&&String(Math.abs(c.v)).includes(qn)));
+  const srt=a=>a.slice().sort((a,b)=>b.y-a.y||b.m-a.m||b.d-a.d||b.r-a.r);
+  const onR=base.filter(c=>c.on), offR=base.filter(c=>!c.on);
+  const rows=srt(SEARCH.t==='on'?onR:SEARCH.t==='off'?offR:base);
+  const tile=(lab,a,cl)=>'<div class="mq '+cl+'"><span class="mql">'+lab+' · '+nn(a.length)+(a.length===1?' compra':' compras')+'</span><strong>'+ff(sum(a.map(c=>c.v)))+'</strong></div>';
+  const tiles='<div class="mqs '+(SEARCH.t==='all'?'three':'one')+'">'+(SEARCH.t==='all'?tile('Total',base,'t')+tile('Online',onR,'o')+tile('Tienda',offR,'f'):SEARCH.t==='on'?tile('Online',onR,'o'):tile('Tienda física',offR,'f'))+'</div>';
+  if(!rows.length) return tiles+'<div class="ms" style="margin:8px 0">Sin resultados</div>';
   const rowH=c=>'<div class="rw '+(c.on?'on':'off')+'"><span>'+esc(c.n)+'<em>'+fdate(c)+' '+c.y+' · '+(c.dev?'devolución':c.on?'online':'tienda')+(c.c?' · '+c.c+' cuotas':'')+'</em></span><b style="'+(c.dev?'color:var(--g)':'')+'">'+ff(c.v)+'</b></div>';
-  const lim=!q&&rows.length>7;
-  let h='<div class="ms" style="margin:8px 0">'+(lim?'Últimas 7 de '+nn(rows.length)+' compras'+(SEARCH.t==='on'?' online':SEARCH.t==='off'?' en tienda':''):nn(rows.length)+' resultados'+(SEARCH.t==='on'?' online':SEARCH.t==='off'?' en tienda':''))+' · '+ff(tot)+'</div>';
-  if(lim) return h+'<div class="lst">'+rows.slice(0,7).map(rowH).join('')+expand('Ver las '+nn(rows.length-7)+' restantes','Ocultar','<div class="xl">'+rows.slice(7).map(rowH).join('')+'</div>')+'</div>';
-  h+='<div class="lst">'+rows.map(rowH).join('')+'</div>';
-  return h+'</div>';
+  const top=rows.slice(0,10), n=top.length;
+  const bar='<div class="ms capw">'+(q?'Últimas '+n+(n===1?' coincidencia':' coincidencias'):'Últimas '+n+(n===1?' compra':' compras'))+' · '+ff(sum(top.map(c=>c.v)))+'</div>';
+  if(rows.length>10) return tiles+bar+'<div class="lst">'+top.map(rowH).join('')+expand('Ver las '+nn(rows.length-10)+' restantes','Ocultar','<div class="xl">'+rows.slice(10).map(rowH).join('')+'</div>')+'</div>';
+  return tiles+bar+'<div class="lst">'+rows.map(rowH).join('')+'</div>';
 }
 /* ---------- render y navegación ---------- */
 function render(){
@@ -1822,14 +1839,14 @@ async function loadExcel(file){
 }
 async function importJson(file){
   try{
-    const o=JSON.parse(await file.text()); if(!o||o.app!=='MiCMR'||!o.data||!Array.isArray(o.data.compras)||!o.data.compras.length) throw new Error('No parece un respaldo de MiCMR.');
+    const o=JSON.parse(await file.text()); if(!o||(o.app!=='MiCMR'&&o.app!=='Micrédito')||!o.data||!Array.isArray(o.data.compras)||!o.data.compras.length) throw new Error('No parece un respaldo de Micrédito.');
     DATA=o.data; LAY=(o.layout&&typeof o.layout==='object'&&!Array.isArray(o.layout))?o.layout:{}; laySave(); prep(); saveAll(); STACK=[]; ROUTE='home'; render(); toast('Respaldo recuperado: '+nn(DATA.compras.length)+' filas');
   }catch(e){ toast('No pude importar. '+e.message,true); }
 }
 async function doExport(){
   if(!DATA){ toast('Primero carga tu Excel',true); return; }
-  const txt=JSON.stringify({app:'MiCMR',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY});
-  const f='MiCMR-respaldo-'+new Date().toISOString().slice(0,10)+'.json';
+  const txt=JSON.stringify({app:'Micrédito',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY});
+  const f='Micrédito-respaldo-'+new Date().toISOString().slice(0,10)+'.json';
   try{
     const bl=new Blob([txt],{type:'application/json'}); const u=URL.createObjectURL(bl);
     const a=document.createElement('a'); a.href=u; a.download=f; document.body.appendChild(a); a.click(); a.remove();
