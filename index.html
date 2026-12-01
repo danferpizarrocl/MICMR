@@ -1460,7 +1460,7 @@ function monthBlock(y,m,withMeta){
   let mrow='<div class="mrow"><div class="hero" style="font-size:'+hsz+'px;white-space:nowrap;min-width:0">'+hs+'</div>';
   if(withMeta){ mrow+='<div class="mpw"><button class="mpick" data-act="mpick">Elegir mes '+svgI('chev',16,2.6)+'</button><div class="mlist" hidden>'+MESL.map((nm,k)=>{ const ok=d.mu[k]>0||d.mt[k]>0; return '<button data-act="msel:'+y+':'+k+'" class="'+(k===m?'on':'')+(ok?'':' off')+'" '+(ok?'':'disabled')+'>'+nm+'</button>'; }).join('')+'</div></div>'; }
   mrow+='</div>';
-  h+='<section class="card mcard">'+ct('cal',MESL[m]+' '+y,'k')+mrow+sub+'</section>';
+  h+='<section class="card mcard">'+ct('cal',MESL[m]+' '+y,'k')+mrow+'</section>';
   tilesBegin(); h+=''+mini('bill','Total de usos','s',nn(n),n?'Promedio por compra '+ff(t/n):'')+mini('cash','Promedio por día','a',ff(t/dim),'Gasto del mes ÷ '+dim+' días')+mini('clock','Usos por día','t',dec2(n/dim),'Usos del mes ÷ '+dim+' días');
   if(inprog) h+=mini('trend','Proyección de cierre','r',ff(Math.round(t/dn*dim)),'Ritmo de '+dn+' de '+dim+' días')+mini('trend','Proyección de usos','p',nn(Math.round(n/dn*dim)),'Ritmo de '+dn+' de '+dim+' días');
   h+=tilesEnd([['Total de usos','s',1],['Promedio por día','a'],['Usos por día','a'],['Proyección de cierre','t',1],['Proyección de usos','t',1]]);
