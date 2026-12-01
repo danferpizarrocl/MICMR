@@ -1564,7 +1564,7 @@ function cuoChart(tab,labels,cV,cN,dV,dN,ttl){
   /* por mes: solo se dibujan los meses con registros, con nota de los que faltan */
   const n=all.length, miss=labels.filter((m,i)=>!(arr[i]>0));
   const svg=barsSVG([{vals:all.map(i=>arr[i]),color:COL.o,cols:all.map(i=>cols[i]),lbl:all.map((x,k)=>k)}],all.map(i=>labels[i]),{fmt:f,h:190,pb:20,fs:n<=6?10.5:9.5,bw:n<=4?48:n<=6?38:n<=8?30:25,wr:.9});
-  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',svg+'<div class="ms">'+nota+'</div>'+(miss.length?'<div class="ms" style="margin-top:6px"><b>Meses sin '+(c?'compras en cuotas':'devoluciones')+':</b> '+miss.join(', ')+'. Por eso no aparecen en el gráfico.</div>':''));
+  return card('bars',(c?'Cuotas ':'Devoluciones ')+ttl,'o',svg+'<div class="ms">'+nota+'</div>'+(miss.length?'<div class="ms" style="margin-top:8px;font-size:14px;font-weight:700">Los meses que no aparecen no tienen '+(c?'compras en cuotas':'devoluciones')+'.</div>':''));
 }
 function cuotasHist(tab){
   tab=tab==='d'?'d':'c'; const a=histAgg(), LAST=YEARS[YEARS.length-1];
@@ -1733,7 +1733,7 @@ function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===ke
 
 const SCR={
  home(){
-   if(!DATA) return head('Inicio','home','a','MiCMR · '+VER)+empty();
+   if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
    const cp=curPos(), y=YEARS[YEARS.length-1], d=Y(y), a=histAgg();
    const dk=themeEff()==='dark';
    let h='<div class="anl full"><button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span><span class="bs b2">'+ff(d.tot)+'</span><span class="bs s b3">'+nn(d.n)+' · '+(y===cp.y?MESL[cp.m]:'Año cerrado')+'</span></button>'+
@@ -1777,7 +1777,7 @@ const SCR={
    let h=head('Más','more','a');
    const it=[['load','Cargar Excel','Actualizar los datos','up','a'],['orden','Ordenar pantallas','Mover tarjetas y bloques','list','p'],['resp','Respaldo','Exportar e importar','box','t']];
    h+='<div class="menu">'+it.map(m=>'<button class="mi" '+(m[0]==='load'?'data-act="load"':'data-go="'+m[0]+'"')+'><span class="mic" style="background:'+COL[m[4]]+'">'+svgI(m[3],18,2)+'</span><span><b>'+m[1]+'</b><em>'+m[2]+'</em></span>'+svgI('chev',18,2.2)+'</button>').join('')+'</div>';
-   h+='<p class="note">MiCMR '+VER+'. Los datos quedan guardados solo en este navegador. Para cambiar de aparato o proteger tus datos, usa Respaldo.</p>';
+   h+='<p class="note">Micrédito '+VER+'. Los datos quedan guardados solo en este navegador. Para cambiar de aparato o proteger tus datos, usa Respaldo.</p>';
    return h;
  },
  orden(key){
@@ -1808,9 +1808,9 @@ function searchRes(){
   const tiles='<div class="mqs '+(SEARCH.t==='all'?'three':'one')+'">'+(SEARCH.t==='all'?tile('Total',base,'t')+tile('Online',onR,'o')+tile('Tienda',offR,'f'):SEARCH.t==='on'?tile('Online',onR,'o'):tile('Tienda física',offR,'f'))+'</div>';
   if(!rows.length) return tiles+'<div class="ms" style="margin:8px 0">Sin resultados</div>';
   const rowH=c=>'<div class="rw '+(c.on?'on':'off')+'"><span>'+esc(c.n)+'<em>'+fdate(c)+' '+c.y+' · '+(c.dev?'devolución':c.on?'online':'tienda')+(c.c?' · '+c.c+' cuotas':'')+'</em></span><b style="'+(c.dev?'color:var(--g)':'')+'">'+ff(c.v)+'</b></div>';
-  const top=rows.slice(0,10), n=top.length;
-  const bar='<div class="ms capw">'+(q?'Últimas '+n+(n===1?' coincidencia':' coincidencias'):'Últimas '+n+(n===1?' compra':' compras'))+' · '+ff(sum(top.map(c=>c.v)))+'</div>';
-  if(rows.length>10) return tiles+bar+'<div class="lst">'+top.map(rowH).join('')+expand('Ver las '+nn(rows.length-10)+' restantes','Ocultar','<div class="xl">'+rows.slice(10).map(rowH).join('')+'</div>')+'</div>';
+  const top=q?rows:rows.slice(0,10), n=top.length;
+  const bar='<div class="ms capw">'+(q?n+(n===1?' coincidencia':' coincidencias'):'Últimas '+n+(n===1?' compra':' compras'))+' · '+ff(sum(top.map(c=>c.v)))+'</div>';
+  if(!q&&rows.length>10) return tiles+bar+'<div class="lst">'+top.map(rowH).join('')+expand('Ver las '+nn(rows.length-10)+' restantes','Ocultar','<div class="xl">'+rows.slice(10).map(rowH).join('')+'</div>')+'</div>';
   return tiles+bar+'<div class="lst">'+rows.map(rowH).join('')+'</div>';
 }
 /* ---------- render y navegación ---------- */
