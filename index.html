@@ -1054,7 +1054,7 @@ function barsSVG(series,labels,o){
   return '<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img">'+g+'</svg>';
 }
 function lineSVG(series,labels,o){
-  o=o||{}; const W=340,H=o.h||160,pl=6,pr=76,pt=16,pb=26,n=labels.length; const mx=Math.max(1,...series.map(s=>Math.max(...s.vals.map(v=>v||0))));
+  o=o||{}; const W=340,H=o.h||160,pl=6,pr=92,pt=16,pb=26,n=labels.length; const mx=Math.max(1,...series.map(s=>Math.max(...s.vals.map(v=>v||0))));
   const X=i=>pl+(W-pl-pr)*i/(n-1), Yp=v=>H-pb-(H-pt-pb)*v/mx; let g='';
   for(let k=0;k<4;k++){ const y=pt+(H-pt-pb)*k/4; g+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)" stroke-width=".7"/>'; }
   const EL=[], TIPS=[];
@@ -1062,13 +1062,13 @@ function lineSVG(series,labels,o){
     let d='',last=-1; s.vals.forEach((v,i)=>{ if(v===null||v===undefined) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+Yp(v).toFixed(1); last=i; });
     if(!d) return; g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
     g+='<circle cx="'+X(last).toFixed(1)+'" cy="'+Yp(s.vals[last]).toFixed(1)+'" r="3.2" fill="'+s.color+'"/>';
-    if(s.tip){ const t=(o.fmt||fm)(s.vals[last]), tw=t.length*9.5+2, lx=Math.min(W-tw/2-1,Math.max(tw/2+1,X(last))), ty=s.tip==='up'?Math.max(15,Yp(s.vals[last])-10):Math.min(H-pb-1,Yp(s.vals[last])+19); TIPS.push('<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="800" fill="'+s.color+'">'+t+'</text>'); return; }
+    if(s.tip){ const t=(o.fmt||fm)(s.vals[last]), tw=t.length*11.4+2, lx=Math.min(W-tw/2-1,Math.max(tw/2+1,X(last))), ty=s.tip==='up'?Math.max(15,Yp(s.vals[last])-10):Math.min(H-pb-1,Yp(s.vals[last])+19); TIPS.push('<text x="'+lx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" font-size="18" font-weight="800" fill="'+s.color+'">'+t+'</text>'); return; }
     EL.push({x:X(last),y:Yp(s.vals[last]),ty:Yp(s.vals[last])+5,t:(o.fmt||fm)(s.vals[last]),c:s.color});
   });
   /* etiquetas finales: se separan en vertical cuando quedan muy juntas */
-  EL.sort((p,q)=>p.y-q.y); for(let i=1;i<EL.length;i++){ if(EL[i].ty-EL[i-1].ty<18) EL[i].ty=EL[i-1].ty+18; }
+  EL.sort((p,q)=>p.y-q.y); for(let i=1;i<EL.length;i++){ if(EL[i].ty-EL[i-1].ty<21) EL[i].ty=EL[i-1].ty+21; }
   const over=EL.length?EL[EL.length-1].ty-(H-pb-1):0; if(over>0) EL.forEach(e=>{ e.ty-=over; });
-  EL.forEach(e=>{ if(Math.abs(e.ty-5-e.y)>2) g+='<line x1="'+(e.x+3).toFixed(1)+'" y1="'+e.y.toFixed(1)+'" x2="'+(e.x+8).toFixed(1)+'" y2="'+(e.ty-5).toFixed(1)+'" stroke="'+e.c+'" stroke-width="1" opacity=".7"/>'; g+='<text x="'+(e.x+9).toFixed(1)+'" y="'+e.ty.toFixed(1)+'" font-size="15" font-weight="800" fill="'+e.c+'">'+e.t+'</text>'; });
+  EL.forEach(e=>{ if(Math.abs(e.ty-5-e.y)>2) g+='<line x1="'+(e.x+3).toFixed(1)+'" y1="'+e.y.toFixed(1)+'" x2="'+(e.x+8).toFixed(1)+'" y2="'+(e.ty-5).toFixed(1)+'" stroke="'+e.c+'" stroke-width="1" opacity=".7"/>'; g+='<text x="'+(e.x+9).toFixed(1)+'" y="'+e.ty.toFixed(1)+'" font-size="18" font-weight="800" fill="'+e.c+'">'+e.t+'</text>'; });
   g+=TIPS.join('');
   labels.forEach((l,i)=>{ if(n>8&&i%2) return; g+='<text x="'+(i===0?'1':X(i).toFixed(1))+'" y="'+(H-7)+'" text-anchor="'+(i===0?'start':'middle')+'" font-size="12" fill="var(--mu)">'+esc(l)+'</text>'; });
   return '<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img">'+g+'</svg>';
@@ -1225,7 +1225,7 @@ function yResumen(y){
   const opn=[]; for(let i=0;i<=last;i++) opn.push(i); const opg=opn.filter(i=>d.mt[i]>0), opu=opn.filter(i=>d.mu[i]>0);
   const mx=pick(opg,d.mt,(a,b)=>a>b), mn=pick(cmg,d.mt,(a,b)=>a<b), cu=cm.filter(i=>d.mu[i]>0), ux=pick(opu,d.mu,(a,b)=>a>b), un=pick(cu,d.mu,(a,b)=>a<b);
   const tg=topN(d.rows,1,'v')[0], tu=topN(d.rows,1,'n')[0], nmz=Math.max(1,cmg.length);
-  let h=totTile('Total del año '+y,ff(d.tot),(delta(c,txt)||'Sin año anterior para comparar')+(inprog?' · datos al '+String(cp.d).padStart(2,'0')+' '+MESS[cp.m]:''),1);
+  let h=totTile('Total del año '+y,ff(d.tot),(delta(c,txt)||'Sin año anterior para comparar'),1);
   tilesBegin();
   let cn=null; if(py!==null){ const pd=Y(py), pn=inprog?pd.mu.slice(0,last+1).reduce((u,v)=>u+v,0):pd.n; cn=dl(d.n,pn); }
   h+=mini('box','Total de compras','p',nn(d.n),'Promedio '+ff(d.n?d.tot/d.n:0)+' c/u'+(cn!==null?'<br>'+delta(cn,txt):''),'',1);
