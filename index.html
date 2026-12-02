@@ -796,9 +796,9 @@ function normEmp(n){
   return s||String(n).trim();
 }
 function buildData(sheets){
-  const compras=[]; const years={}; let fechaTxt=null;
+  const compras=[]; const years={}; const sheetYears=[]; let fechaTxt=null;
   for(const name of Object.keys(sheets)){
-    const ym=/^CMR (\d{4})/.exec(name); if(!ym) continue; const y=+ym[1]; const rows=sheets[name];
+    const ym=/^CMR (\d{4})/.exec(name); if(!ym) continue; const y=+ym[1]; if(!sheetYears.includes(y)) sheetYears.push(y); const rows=sheets[name];
     const keys=Object.keys(rows).map(Number).sort((a,b)=>a-b);
     let tot=null, usos=null;
     if(rows[2]){ if(typeof rows[2].R==='number') tot=rows[2].R; if(typeof rows[2].J==='number') usos=rows[2].J; }
@@ -863,7 +863,7 @@ function buildData(sheets){
       if(!refs.length) continue; let n=0,v=0;
       compras.forEach(c=>{ if(refs.some(x=>x[0]===c.sh.trim()&&x[1]===c.rw)){ c.gen=1; n++; v+=c.v; } });
       if(n) gen={n,v}; } } } }
-  return {compras,years,fecha:fechaTxt,rubros:rub,base,rubGrp,gen,cargado:new Date().toISOString()};
+  return {compras,years,sheetYears:sheetYears.sort((a,b)=>a-b),fecha:fechaTxt,rubros:rub,base,rubGrp,gen,cargado:new Date().toISOString()};
 }
 if(typeof module!=='undefined') module.exports={readWorkbook,buildData,normEmp};
 
@@ -910,18 +910,21 @@ function canonEmp(){
   const best={}; Object.keys(cnt).forEach(l=>{ best[l]=Object.entries(cnt[l]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0][0]; });
   DATA.compras.forEach(c=>{ c.e=best[key(c).toLowerCase()]; });
 }
+/* v1.69: un año futuro (ej. 2027) se carga pero no se ve hasta el 1 de enero de ese año */
+function visY(){ const n=new Date().getFullYear(); return Math.max(n,(DATA&&DATA.fecha&&DATA.fecha.y)||0); }
 function prep(){
   pairDev(); canonEmp();
-  CACHE={}; YEARS=DATA?[...new Set(DATA.compras.map(c=>c.y))].sort((a,b)=>a-b):[];
+  CACHE={}; const vy=visY(); YEARS=DATA?[...new Set(DATA.compras.map(c=>c.y).concat(DATA.sheetYears||[]).filter(y=>y<=vy))].sort((a,b)=>a-b):[];
 }
+function dataYears(){ return YEARS.filter(y=>Y(y).n>0||Y(y).devs.length>0); }
 function curPos(){
   if(!DATA) return null;
-  if(DATA.fecha) return {y:DATA.fecha.y,m:DATA.fecha.m,d:DATA.fecha.d};
+  if(DATA.fecha){ const nw=new Date(); if(nw.getFullYear()>DATA.fecha.y&&YEARS.includes(nw.getFullYear())) return {y:nw.getFullYear(),m:nw.getMonth(),d:nw.getDate()}; return {y:DATA.fecha.y,m:DATA.fecha.m,d:DATA.fecha.d}; }
   const ly=YEARS[YEARS.length-1]; const r=DATA.compras.filter(c=>c.y===ly); const lm=r.length?r[r.length-1].m:0; return {y:ly,m:lm,d:1};
 }
 function Y(y){
   if(CACHE[y]) return CACHE[y];
-  const all=DATA.compras.filter(c=>c.y===y), rows=all.filter(c=>!c.dev), devs=all.filter(c=>c.dev);
+  const all=y>visY()?[]:DATA.compras.filter(c=>c.y===y), rows=all.filter(c=>!c.dev), devs=all.filter(c=>c.dev);
   const mt=Array(12).fill(0), mu=Array(12).fill(0), mon=Array(12).fill(0);
   rows.forEach(c=>{ mt[c.m]+=c.v; mu[c.m]++; if(c.on) mon[c.m]+=c.v; });
   const tot=sum(mt), n=rows.length, on=rows.filter(c=>c.on);
@@ -959,7 +962,7 @@ function sinRubroNota(rows){ const R=DATA&&DATA.rubGrp; if(!R||!R.length) return
 function sinEmpNota(rows){ const B=empBase(); if(!B) return ''; const ws=B.map(b=>b.k.toLowerCase()), m=rows.filter(c=>{ const s=String(c.n).toLowerCase(); return !ws.some(w=>hasEmp(s,w)); });
   return '<div class="ms" style="margin-top:6px">Compras sin empresa de la lista: '+nn(m.length)+' usos · '+ff(sum(m.map(c=>c.v)))+' gastados. No aparecen en este ranking.</div>'+ebayNota(rows); }
 function ebayNota(rows){ const g=rows.filter(c=>c.gen); if(!g.length) return ''; return '<div class="ms" style="margin-top:6px">Las compras de eBay se dividen en TCG y compras generales: '+nn(g.length)+' '+(g.length===1?'compra general':'compras generales')+' · '+ff(sum(g.map(c=>c.v)))+' (no cuentan en TCG).</div>'; }
-function allRows(){ return DATA.compras.filter(c=>!c.dev); }
+function allRows(){ const vy=visY(); return DATA.compras.filter(c=>!c.dev&&c.y<=vy); }
 function prevYear(y){ const i=YEARS.indexOf(y); return i>0?YEARS[i-1]:null; }
 function seasonAvg(){ // promedio por mes de años cerrados (sin el primero, parcial, ni el actual)
   const cp=curPos(); let ys=YEARS.filter(y=>y<cp.y); if(ys.length>=3) ys=ys.slice(1); if(!ys.length) ys=YEARS.slice();
@@ -1683,20 +1686,20 @@ function jHitos(oldA,newA,added){
   return H;
 }
 function jCards(OLD,d){
-  const N=d.compras, tl=ct('card','Excel cargado','g');
+  const vy=visY(), N=d.compras.filter(c=>c.y<=vy), tl=ct('card','Excel cargado','g');
   if(!OLD||!OLD.compras||!OLD.compras.length) return [{t:tl,b:'<ul class="jl"><li><span>Compras cargadas</span><b>'+nn(N.length)+'</b></li><li><span>Años</span><b>'+YEARS[0]+' a '+YEARS[YEARS.length-1]+'</b></li></ul>'+(SAVE_OK?'':'<p class="jw">No se pudo guardar en este navegador, haz un respaldo.</p>')}];
-  const df=jDiff(OLD.compras,N), ok=c=>!c.dev, aN=df.added.filter(ok).length, rN=df.removed.filter(ok).length;
+  const OLDC=OLD.compras.filter(c=>c.y<=vy), df=jDiff(OLDC,N), ok=c=>!c.dev, aN=df.added.filter(ok).length, rN=df.removed.filter(ok).length;
   const cards=[], warn=SAVE_OK?'':'<p class="jw">No se pudo guardar en este navegador, haz un respaldo.</p>';
   if(!df.added.length&&!df.removed.length) cards.push({t:tl,b:'<p class="jp">Sin cambios: el Excel es igual al que ya tenías.</p>'+warn});
   else{
-    const rows=N.filter(ok), L=Math.max.apply(null,rows.map(c=>c.y)), tn=jSum(rows.filter(c=>c.y===L)), to=jSum(OLD.compras.filter(c=>!c.dev&&c.y===L));
+    const rows=N.filter(ok), L=Math.max.apply(null,rows.map(c=>c.y)), tn=jSum(rows.filter(c=>c.y===L)), to=jSum(OLDC.filter(c=>!c.dev&&c.y===L));
     const last=rows.filter(c=>c.v>0).reduce((a,c)=>(!a||(c.y*10000+c.m*100+c.d)>(a.y*10000+a.m*100+a.d))?c:a,null);
     let li='<li><span>Compras nuevas</span><b>+'+nn(aN)+'</b></li><li><span>Compras que ya no están</span><b>'+nn(rN)+'</b></li>';
     if(tn!==to) li+='<li><span>Diferencia desde la última carga</span><b>'+(tn>to?'▲ ':'▼ ')+ff(Math.abs(tn-to))+'</b></li>';
     if(last) li+='<li class="jlast"><span>Última compra</span><b>'+jFecha(last)+'</b><em>'+esc(last.n)+' · '+ff(last.v)+'</em></li>';
     cards.push({t:tl,b:'<ul class="jl">'+li+'</ul>'+warn});
   }
-  const H=jHitos(OLD.compras,N,df.added), np=Math.ceil(H.length/3);
+  const H=jHitos(OLDC,N,df.added), np=Math.ceil(H.length/3);
   for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh">'+H.slice(p*3,p*3+3).map(h=>'<li><i>'+svgI(h.ic,22,2)+'</i><span>'+h.t+'</span></li>').join('')+'</ul>'});
   return cards;
 }
@@ -1731,6 +1734,7 @@ function nextBtn(label,go){ return '<button class="btn wide" data-go="'+go+'">'+
 function hubGrid(list,pre,fill){ return '<div class="tg'+(fill?' fill':'')+'">'+list.map(s=>'<button class="tile" data-go="'+pre+s[0]+'" style="--cc:'+COL[s[4]]+';background:'+COL[s[4]]+'"><span class="ti">'+svgI(s[3],44,1.6)+'</span><span class="tt">'+esc(s[1])+'</span><span class="ts">'+esc(s[2])+'</span></button>').join('')+'</div>'; }
 function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===key); const nx=list[i+1]; return nx?'<div class="nx">'+nextBtn('Siguiente: '+nx[1],pre+nx[0])+'</div>':''; }
 
+function noYear(y){ return card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
 const SCR={
  home(){
    if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
@@ -1754,12 +1758,12 @@ const SCR={
  hist(){ return '<header class="hd"><div class="hdt hasseg hr">'+themeBtn()+ct('trend','Todo el histórico '+YEARS[0]+' a '+YEARS[YEARS.length-1],'p')+'</div></header>'+hubGrid(HSEC,'hsec:',1); },
  hsec(k){ const s=HSEC.find(x=>x[0]===k); const fn={resumen:hResumen,meses:hMeses,anios:hAnios,acum:hAcum,rubros:hRubros,empresas:hEmpresas}[k]; return head(s[1],s[3],s[4],'Histórico '+YEARS[0]+'–'+YEARS[YEARS.length-1])+edBtn(k==='resumen'?'hres':'')+(MBAR.h.includes(k)?modeBar():'')+fn()+chain(HSEC,k,'hsec:','hist','Volver a Histórico'); },
  year(y){ y=+y; return head('Año '+y,'cal','a')+hubGrid(YSEC,'ysec:'+y+':',1); },
- ysec(y,k){ y=+y; const s=YSEC.find(x=>x[0]===k); const fn={resumen:yResumen,meses:yMeses,donde:yDonde,como:yComo,records:yRecords,radio:yRadio}[k]; return (k==='resumen'?head(s[1],s[3],s[4],'Año '+y):head(s[1]+' · '+y,s[3],s[4]))+edBtn({resumen:'yres',radio:'pulso',meses:'mes'}[k])+(MBAR.y.includes(k)?modeBar():'')+fn(y)+chain(YSEC,k,'ysec:'+y+':','year:'+y,'Volver a '+y); },
- cuotas(y,tab){ if(y==='hist') return head('Devoluciones y cuotas','ret','o','Histórico '+YEARS[0]+'–'+YEARS[YEARS.length-1])+cuotasHist(tab); y=+y; return head('Devoluciones y cuotas','ret','o','Año '+y)+cuotasDetail(y,tab); },
+ ysec(y,k){ y=+y; const s=YSEC.find(x=>x[0]===k); const emp=!(Y(y).n>0||Y(y).devs.length>0); const fn={resumen:yResumen,meses:yMeses,donde:yDonde,como:yComo,records:yRecords,radio:yRadio}[k]; return (k==='resumen'?head(s[1],s[3],s[4],'Año '+y):head(s[1]+' · '+y,s[3],s[4]))+(emp?'':edBtn({resumen:'yres',radio:'pulso',meses:'mes'}[k])+(MBAR.y.includes(k)?modeBar():''))+(emp?noYear(y):fn(y))+chain(YSEC,k,'ysec:'+y+':','year:'+y,'Volver a '+y); },
+ cuotas(y,tab){ if(y==='hist') return head('Devoluciones y cuotas','ret','o','Histórico '+YEARS[0]+'–'+YEARS[YEARS.length-1])+cuotasHist(tab); y=+y; return head('Devoluciones y cuotas','ret','o','Año '+y)+((Y(y).n>0||Y(y).devs.length>0)?cuotasDetail(y,tab):noYear(y)); },
  cmp(){
    let h=head('Comparar','scale','t','Elige los dos años');
-   const A=MSEL.cA||YEARS[YEARS.length-1], B=MSEL.cB||(YEARS.length>1?YEARS[YEARS.length-2]:YEARS[0]);
-   const dd=(lbl,key,sel,dis,c)=>'<div class="cpd"><h3 class="sec" style="color:'+c+'">'+lbl+'</h3><div class="mpw"><button class="mpick cb" data-act="mpick" style="background:'+c+'">'+sel+' '+svgI('chev',18,2.6)+'</button><div class="mlist" hidden>'+YEARS.slice().reverse().map(y=>'<button data-act="cpick:'+key+':'+y+'" class="'+(y===sel?'on':'')+'" '+(y===dis?'disabled':'')+'>'+y+'</button>').join('')+'</div></div></div>';
+   const DY=dataYears(), A=MSEL.cA||DY[DY.length-1], B=MSEL.cB||(DY.length>1?DY[DY.length-2]:DY[0]);
+   const dd=(lbl,key,sel,dis,c)=>'<div class="cpd"><h3 class="sec" style="color:'+c+'">'+lbl+'</h3><div class="mpw"><button class="mpick cb" data-act="mpick" style="background:'+c+'">'+sel+' '+svgI('chev',18,2.6)+'</button><div class="mlist" hidden>'+dataYears().slice().reverse().map(y=>'<button data-act="cpick:'+key+':'+y+'" class="'+(y===sel?'on':'')+'" '+(y===dis?'disabled':'')+'>'+y+'</button>').join('')+'</div></div></div>';
    h+='<div class="cpr">'+dd('Año A','cA',A,B,'var(--a)')+dd('Año B','cB',B,A,'var(--b)')+'</div>';
    if(A!==B) h+='<div class="pick">'+A+'  vs  '+B+'</div><button class="btn wide" data-go="cmpv:'+A+':'+B+'">Comparar '+svgI('chev',16,2.4)+'</button>'; else h+='<div class="ms">Elige dos años distintos</div>';
    return h;
@@ -1767,7 +1771,7 @@ const SCR={
  cmpv(a,b){ return head(a+' vs '+b,'scale','t')+hubGrid(CSEC,'csec:'+a+':'+b+':')+'<button class="wideb" data-act="back"><span><b>Cambiar años</b><em>'+a+' vs '+b+'</em></span>'+svgI('scale',20,2)+'</button>'; },
  csec(a,b,k){ a=+a; b=+b; const s=CSEC.find(x=>x[0]===k); const fn={resumen:cResumen,meses:cMeses,acum:cAcum,prom:cProm,online:cOnline,top:cTop}[k]; return head(s[1],s[3],s[4],a+' vs '+b)+(MBAR.c.includes(k)?modeBar():'')+fn(a,b)+chain(CSEC,k,'csec:'+a+':'+b+':','cmpv:'+a+':'+b,'Volver a '+a+' vs '+b); },
  buscar(){
-   const mp=DATA?'<div class="mpw"><button class="mpick sm" data-act="mpick">'+(SEARCH.y==='all'?'Todos':SEARCH.y)+' '+svgI('chev',16,2.6)+'</button><div class="mlist" hidden><button data-act="sy:all" class="'+(SEARCH.y==='all'?'on':'')+'">Todos</button>'+YEARS.slice().reverse().map(y=>'<button data-act="sy:'+y+'" class="'+(SEARCH.y===String(y)?'on':'')+'">'+y+'</button>').join('')+'</div></div>':'';
+   const mp=DATA?'<div class="mpw"><button class="mpick sm" data-act="mpick">'+(SEARCH.y==='all'?'Todos':SEARCH.y)+' '+svgI('chev',16,2.6)+'</button><div class="mlist" hidden><button data-act="sy:all" class="'+(SEARCH.y==='all'?'on':'')+'">Todos</button>'+dataYears().slice().reverse().map(y=>'<button data-act="sy:'+y+'" class="'+(SEARCH.y===String(y)?'on':'')+'">'+y+'</button>').join('')+'</div></div>':'';
    let h='<header class="hd"><div class="hdt'+(mp?' hasseg':'')+'">'+themeBtn()+ct('search','Buscar compra','p')+mp+'</div><p class="sub">Por nombre, monto o año</p></header>';
    if(!DATA) return h+empty();
    h+='<div class="sbox">'+svgI('search',26,2.2)+'<input id="q" class="inp" type="search" placeholder="Ej: Ebay, Unimarc, 279251" value="'+esc(SEARCH.q)+'" autocomplete="off"></div><div id="fx">'+[['all','t','Todas'],['on','o','Online'],['off','f','Tienda física']].map(x=>'<button class="'+x[1]+(SEARCH.t===x[0]?' on':'')+'" data-act="st:'+x[0]+'">'+x[2]+'</button>').join('')+'</div><div id="res"><div id="res">'+searchRes()+'</div>';
@@ -1798,7 +1802,7 @@ const SCR={
 function searchRes(){
   if(!DATA) return '';
   const q=norm(SEARCH.q.trim()), qn=q.replace(/[.$\s]/g,'');
-  let base=DATA.compras.filter(c=>!c.dev&&c.v!==0);
+  let base=allRows().filter(c=>c.v!==0);
   if(SEARCH.y!=='all') base=base.filter(c=>String(c.y)===SEARCH.y);
   if(q) base=base.filter(c=>norm(c.n).includes(q)||(/^\d+$/.test(qn)&&String(Math.abs(c.v)).includes(qn)));
   const srt=a=>a.slice().sort((a,b)=>b.y-a.y||b.m-a.m||b.d-a.d||b.r-a.r);
