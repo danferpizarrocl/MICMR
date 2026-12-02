@@ -696,6 +696,8 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 /* v1.70 cápsula AÑO ACTUAL de Inicio en rojo fuerte */
 .anl .big.xl .chip{background:#e0101e;color:#fff}
 
+.ci{background:#e0101e;color:#fff}.chip{background:#e0101e}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1486,7 +1488,8 @@ function monthBlock(y,m,withMeta){
   if(inprog) h+=mini('trend','Proyección de cierre','r',ff(Math.round(t/dn*dim)),'Ritmo de '+dn+' de '+dim+' días')+mini('trend','Proyección de usos','p',nn(Math.round(n/dn*dim)),'Ritmo de '+dn+' de '+dim+' días');
   h+=tilesEnd([['Total de usos','s',1],['Promedio por día','a'],['Usos por día','a'],['Proyección de cierre','t',1],['Proyección de usos','t',1]]);
   { const cuL=rows.filter(c=>c.c); h+=cuoBtns(y,cu,sum(cuL.map(c=>c.v)),devs.length,Math.abs(sum(devs.map(c=>c.v))),'en el mes'); }
-  h+=card('swap','Online vs tienda física · '+MESL[m].toLowerCase(),'t',split('Online',onV,'Tienda',offV,'a','o',true)+'<div style="height:10px"></div>'+split('Online',onN,'Tienda',offN,'a','o',false));
+  { const ovr=(lab,vo,vf,f)=>{ const tt=vo+vf, p=tt?vo/tt:0, sa=p<.27, sb=(1-p)<.27; return '<div class="ovy"><div class="stk"><span>'+lab+'</span><div class="sp s ovb"><div class="ova" style="width:'+(p*100).toFixed(2)+'%">'+(sa?'':f(vo))+'</div><div class="ovo">'+(sb?'':f(vf))+'</div></div><b>'+pc(p)+'</b></div>'+((sa||sb)?'<div class="ovs">'+(sa?'<span class="ca">Online '+f(vo)+'</span>':'<span></span>')+(sb?'<span class="co">Tienda '+f(vf)+'</span>':'')+'</div>':'')+'</div>'; };
+   h+=card('swap','Online vs tienda física · '+MESL[m].toLowerCase(),'t','<div class="lst">'+ovr('Gasto',onV,offV,ff)+ovr('Usos',onN,offN,nn)+'</div>'+legend([{color:COL.a,name:'Online'},{color:COL.o,name:'Tienda física'}])); }
   // compras destacadas: una sola fila y un solo gráfico de diferencia
   let dest='<div class="mm"><div><span>Compra máxima</span><b>'+(big?ff(big.v):'–')+'</b><em>'+(big?esc(big.n):'')+'</em></div><div class="r"><span>Compra mínima</span><b>'+(small?ff(small.v):'–')+'</b><em>'+(small?esc(small.n):'')+'</em></div></div>';
   if(big&&small&&big.v!==small.v){ const pm=small.v/big.v*100;
