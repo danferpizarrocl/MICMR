@@ -705,6 +705,10 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 /* v1.78 compras destacadas: color mas visible (sin cambiar tamano) */
 .mm span,.mm em{color:var(--fg)}
 
+/* v1.79 compras destacadas: maxima en rojo, minima en verde */
+.mm>div:first-child span,.mm>div:first-child b,.mm>div:first-child em{color:var(--r)}
+.mm>div.r span,.mm>div.r b,.mm>div.r em{color:var(--g)}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1509,7 +1513,7 @@ function monthBlock(y,m,withMeta){
   if(big&&small&&big.v!==small.v){ const pm=small.v/big.v*100;
     dest+='<div class="ms" style="margin-top:4px">Diferencia entre la máxima y la mínima</div><div class="dif"><div style="width:'+pm.toFixed(2)+'%;background:var(--o)"></div><div style="flex:1;background:var(--p)"></div></div><div class="spl"><span><i style="background:var(--o)"></i>Mínima <b>'+ff(small.v)+'</b></span><span><i style="background:var(--p)"></i>Diferencia <b>'+ff(big.v-small.v)+'</b></span></div><div class="ms">La máxima es '+dec2(big.v/small.v)+' veces la mínima.</div>'; }
   else dest+='<div class="ms">No hay diferencia que comparar: el mes tiene una sola compra o ambas son del mismo monto.</div>';
-  h+=card('star','Compras destacadas','o',dest);
+  h+=card('star','Compras destacadas','a',dest);
   // comparaciones (con interruptor Gasto/Usos)
   const arr=g?d.mt:d.mu, last=lastMonthIdx(y), opts=[]; for(let i=0;i<=last;i++) if(d.mt[i]>0||d.mu[i]>0) opts.push(i);
   const cur=arr[m], avg=opts.length?sum(opts.map(i=>arr[i]))/opts.length:0, rk=opts.slice().sort((a,b)=>arr[b]-arr[a]).indexOf(m)+1;
