@@ -1435,7 +1435,7 @@ function topEmpCard(rows,g){ let h='';
   return h; }
 function hEmpresas(){
   const g=MODE===0, rows=allRows(), L=groupEmp(rows,1).filter(z=>g?z.v>0:z.n>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v));
-  return topEmpCard(rows,g)+card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:10,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
+  return topEmpCard(rows,g)+card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:3,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
 }
 /* ---------- COMPARAR ---------- */
 function cResumen(a,b){
