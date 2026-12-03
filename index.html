@@ -702,6 +702,9 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .kv span{color:var(--fg);font-size:16px;font-weight:600}
 .cr>span{color:var(--fg);font-size:15px;font-weight:600}
 
+/* v1.78 compras destacadas: color mas visible (sin cambiar tamano) */
+.mm span,.mm em{color:var(--fg)}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1517,7 +1520,7 @@ function monthBlock(y,m,withMeta){
   if(rk) cmpR.push(['Lugar por '+(g?'gasto':'usos')+' en el año','<span style="'+(rk<=3?'color:'+RKT[rk-1]+';font-weight:800':'')+'">'+rk+' de '+opts.length+'</span>'+(g?' (1 es el más caro)':' (1 es el de más usos)')]);
   const ord=opts.slice().sort((a,b)=>arr[b]-arr[a]||a-b), mxv=Math.max(1,...ord.map(i=>arr[i]));
   const cpn=curPos(), RC=['#f2c230','#aab3c0','#cd8b52'];
-  const cols=ord.map((i,j)=>{ const on=i===m, col=on?'var(--a)':(j<3?RC[j]:'var(--b)'), w=Math.max(3,Math.round(arr[i]/mxv*100));
+  const cols=ord.map((i,j)=>{ const on=i===m, col=on?'var(--a)':(j<3?RC[j]:'var(--t)'), w=Math.max(3,Math.round(arr[i]/mxv*100));
     return '<div class="rkr'+(on?' on':'')+'"><span class="rkn" style="background:'+col+'">'+(j+1)+'°</span><div class="rkb"><div class="rkt"><b>'+MESL[i]+(y===cpn.y&&i===cpn.m?' <i class="ci">en curso</i>':'')+'</b><span>'+fv(arr[i])+'</span></div><div class="rkl"><i style="width:'+w+'%;background:'+col+'"></i></div></div></div>'; }).join('');
   h+=card('gauge','Comparaciones · '+(g?'gasto':'usos'),'a',modeSw()+rowsKV(cmpR)+'<div class="ms" style="margin-top:4px">Ranking de meses por '+(g?'gasto':'usos')+' (de mayor a menor)</div><div class="rkrs">'+cols+'</div>'+(inprog?'<div class="ms">'+MESL[m]+' sigue en curso, así que aún suma menos que los meses cerrados.</div>':''));
   // otros años
