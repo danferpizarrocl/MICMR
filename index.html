@@ -1316,7 +1316,7 @@ function yRecords(y){
   const d=Y(y), cp=curPos(), g=MODE===0, arr=g?d.mt:d.mu, fv=FV(), open=lastMonthIdx(y), cur=y===cp.y, py=prevYear(y), parr=py!==null?(g?Y(py).mt:Y(py).mu):null;
   const msA=arr.map((v,i)=>[i,v]).filter(x=>x[0]<=open&&x[1]>0), ms=msA.filter(x=>!(cur&&x[0]===cp.m)), srtA=msA.slice().sort((a,b)=>b[1]-a[1]), srt=ms.slice().sort((a,b)=>b[1]-a[1]), nm=x=>({label:MESL[x[0]],v:x[1]});
   let mes;
-  if(srt.length>=6) mes='<div class="sh2">'+(g?'Más caros':'Más usos')+'</div>'+hbars(srtA.slice(0,3).map((x,i)=>Object.assign(nm(x),{color:RK_UP[i]})),{fmt:fv,nonote:1,medal:1})+'<div class="sh2">'+(g?'Más baratos':'Menos usos')+'</div>'+hbars(srt.slice(-3).map((x,i)=>Object.assign(nm(x),{color:[...RK_DN].reverse()[i]})),{fmt:fv,nonote:1});
+  if(srt.length>=6) mes='<div class="sh2">'+(g?'Más caros':'Más usos')+'</div>'+hbars(srtA.slice(0,3).map((x,i)=>Object.assign(nm(x),{color:RK_UP[i]})),{fmt:fv,nonote:1,medal:1})+'<div class="sh2">'+(g?'Más baratos':'Menos usos')+'</div>'+hbars(srt.slice(-3).map((x,i)=>Object.assign(nm(x),{color:[...RK_DN].reverse()[i]})).reverse(),{fmt:fv,nonote:1});
   else mes=srtA.length?hbars(srtA.map(nm),{fmt:fv,nonote:1,medal:1}):'<div class="ms">Sin datos</div>';
   let h=card('star',g?'Meses más caros y más baratos':'Meses con más y menos usos','g',modeSw()+mes);
   const qs=[0,1,2,3].filter(q=>q*3<=open).map(q=>({l:'T'+(q+1),r:MC[q*3]+'–'+MC[q*3+2],v:sum(arr.slice(q*3,q*3+3)),part:q*3+2>open})), qc=rankCols(qs.map(x=>x.v)), qt=sum(qs.map(x=>x.v))||1;
@@ -1344,13 +1344,13 @@ function yRadio(y){
   const R=[['Top 5 comercios',pc(d.tot?top5/d.tot:0)+' del gasto'],['Compra más grande',(d.big&&d.tot?pc(d.big.v/d.tot):'–')+' del gasto'],['Compras online',pc(d.n?d.onN/d.n:0)+' de las compras'],['Gasto online',pc(d.tot?d.onV/d.tot:0)+' del gasto'],['Compras en cuotas',pc(d.n?d.cuotas.length/d.n:0)+' de las compras'],['Devoluciones',pc(d.n?d.devs.length/d.n:0)+' de las compras']];
   if(tb>=0) R.push(['Mes con mayor gasto por compra',MESL[tb]+' · '+ff(tv)]);
   if(cl.length) R.push(['Meses sobre el promedio',ms.filter(x=>x[1]>av).length+' de '+cl.length],['Racha más larga bajo el promedio',bs+(bs===1?' mes':' meses')]);
-  h+=card('gauge','Pulso del año','r',rowsKV(R));
+  h+=card('gauge','Indicadores clave del año','r',rowsKV(R));
   if(y===cp.y) h+=semaforoCard();
   { const g=MODE===0, arr=g?d.mt:d.mu, oth=g?d.mu:d.mt, cv=ms.map(x=>arr[x[0]]).filter(v=>v>0), avg=cv.length?sum(cv)/cv.length:0, top3=d.mt.map((v,k)=>k).filter(k=>k<=open&&arr[k]>0).sort((p,q)=>arr[q]-arr[p]).slice(0,3);
     h+=card('list',g?'Gasto y usos por mes':'Usos y gasto por mes','a','<div class="lst">'+MESL.map((m,i)=>{ const rk=top3.indexOf(i), isCur=y===cp.y&&i===cp.m; let ic='';
       if(rk>=0) ic='<i class="mdl">'+miniMedal(MEDC[rk],rk+1)+'</i>'; else if(!isCur&&i<=open&&arr[i]>0&&cv.length) ic=arr[i]>avg?'<i class="ar up">▲</i>':'<i class="ar dn">▼</i>';
       if(isCur&&d.mt[i]>0) ic+='<i class="ci">en curso</i>';
-      return '<div><span><span class="mw">'+ic+m+'</span><em>'+(g?us(d.mu[i]):ff(d.mt[i]))+'</em></span><b>'+(g?ff(d.mt[i]):us(d.mu[i]))+'</b></div>'; }).join('')+'</div>'); }
+      return '<div><span><span class="mw">'+ic+m+'</span><em>'+(g?us(d.mu[i]):ff(d.mt[i]))+'</em></span><b>'+(g?ff(d.mt[i]):us(d.mu[i]))+'</b></div>'; }).join('')+'</div><div class="ms" style="margin-top:8px"><span class="ar up">▲</span> rojo: mes sobre el promedio de los meses con datos del año · <span class="ar dn">▼</span> verde: mes bajo ese promedio. La medalla marca los tres meses con '+(g?'mayor gasto':'más usos')+'.</div>'); }
   return wrapLay('pulso',h);
 }
 /* ---------- HISTÓRICO ---------- */
@@ -1376,9 +1376,11 @@ function hResumen(){
 }
 function hMeses(){
   const g=MODE===0, fv=FV(), cp=curPos(), get=(y,m)=>(g?Y(y).mt:Y(y).mu)[m];
-  let h=card('cal',g?'Mapa de calor: gasto por mes y año':'Mapa de calor: usos por mes y año','a',modeSw()+heat(YEARS.slice().reverse(),get,{g,na:(y,m)=>y===cp.y&&m>lastMonthIdx(y),cur:(y,m)=>y===cp.y&&m===cp.m}));
+  const heatC=card('cal',g?'Mapa de calor: gasto por mes y año':'Mapa de calor: usos por mes y año','a',modeSw()+heat(YEARS.slice().reverse(),get,{g,na:(y,m)=>y===cp.y&&m>lastMonthIdx(y),cur:(y,m)=>y===cp.y&&m===cp.m}));
+  let h='';
   const all=[]; YEARS.forEach(y=>(g?Y(y).mt:Y(y).mu).forEach((v,m)=>{ if(v>0&&!(y===cp.y&&m>lastMonthIdx(y))) all.push({y,m,v}); })); all.sort((a,b)=>b.v-a.v);
   h+=card('up','Los 10 meses '+(g?'con más gasto':'con más usos'),'r',modeSw()+hbars(all.slice(0,10).map(o=>({label:MESL[o.m]+' '+o.y,v:o.v})),{rank:true,fmt:fv,tier:true}));
+  h+=heatC;
   return h;
 }
 function hProm(){
@@ -1417,18 +1419,23 @@ function hAcum(){
 function hRubros(){
   const g=MODE===0, fv=g?ff:nn, rows=allRows(), val=z=>g?z.v:z.n, den=g?sum(rows.map(c=>c.v)):sum(rows.map(c=>c.v>0?1:0));
   const rub=(rubGroups(rows,1)||groupBy(rows,c=>rubroOf(c))).filter(z=>z.k!=='Otros'&&val(z)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v)), tot=sum(rub.map(val))||1;
-  let h=card('tag',g?'Distribución del gasto por rubro':'Distribución de usos por rubro','g',hbars(rub.map(z=>({label:z.k,v:val(z),sub:g?pc(z.v/tot):pc(z.n/tot)})),{fmt:fv,tier:true,limit:3})+sinRubroNota(rows));
-  if(g){ const top=groupEmp(rows,1).filter(z=>z.v>0).sort((a,b)=>b.v-a.v||b.n-a.n).slice(0,10), us=z=>nn(z.n)+(z.n===1?' uso':' usos');
-    h+=card('star','Top 5 mayores gastos históricos','o',(top.length>=3?podium(top.slice(0,3).map(z=>({k:z.k,v:z.v})),ff)+hbars(top.slice(3).map(z=>({label:z.k,v:z.v,sub:us(z)})),{rank:true,fmt:ff,tier:true,start:3,nonote:1,limit:2}):hbars(top.map(z=>({label:z.k,v:z.v,sub:us(z)})),{rank:true,fmt:ff,tier:true}))); }
-  else { const top=groupEmp(rows,1).filter(z=>z.n>0).sort((a,b)=>b.n-a.n||b.v-a.v).slice(0,10);
-    h+=card('star','Top 5 más usos históricos','o',(top.length>=3?podium(top.slice(0,3).map(z=>({k:z.k,v:z.n})),nn)+hbars(top.slice(3).map(z=>({label:z.k,v:z.n,sub:ff(z.v)})),{rank:true,fmt:nn,tier:true,start:3,nonote:1,limit:2}):hbars(top.map(z=>({label:z.k,v:z.n,sub:ff(z.v)})),{rank:true,fmt:nn,tier:true}))); }
+  const usr=z=>g?pc(z.v/tot):pc(z.n/tot);
+  let h=rub.length>=3?card('star',g?'Top 5 rubros con más gasto':'Top 5 rubros con más usos','o',podium(rub.slice(0,3).map(z=>({k:z.k,v:val(z)})),fv)+hbars(rub.slice(3).map(z=>({label:z.k,v:val(z),sub:usr(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2})):'';
+  h+=card('tag',g?'Distribución del gasto por rubro':'Distribución de usos por rubro','g',hbars(rub.map(z=>({label:z.k,v:val(z),sub:g?pc(z.v/tot):pc(z.n/tot)})),{fmt:fv,tier:true,limit:3})+sinRubroNota(rows));
   const mxr=rub[0]?val(rub[0]):1;
   h+=card('tag',g?'Mapa de rubros por tamaño del gasto':'Mapa de rubros por tamaño del uso','p','<div class="bub">'+rub.map((z,i)=>{ const dd=Math.round(40+90*Math.sqrt(val(z)/mxr)); return '<div style="width:'+Math.max(dd,70)+'px"><div style="width:'+dd+'px;height:'+dd+'px;--bc:'+BUBC[i%BUBC.length]+';font-size:'+(dd>80?13:10.5)+'px">'+pc(val(z)/tot)+'</div><span>'+esc(z.k)+'</span></div>'; }).join('')+'</div><div class="ms">Cada rubro tiene su propio color para distinguirlo mejor.</div>');
   return h;
 }
+/* podio de empresas (movido desde Rubros) */
+function topEmpCard(rows,g){ let h='';
+  if(g){ const top=groupEmp(rows,1).filter(z=>z.v>0).sort((a,b)=>b.v-a.v||b.n-a.n).slice(0,10), us=z=>nn(z.n)+(z.n===1?' uso':' usos');
+    h+=card('star','Top 5 mayores gastos históricos','o',(top.length>=3?podium(top.slice(0,3).map(z=>({k:z.k,v:z.v})),ff)+hbars(top.slice(3).map(z=>({label:z.k,v:z.v,sub:us(z)})),{rank:true,fmt:ff,tier:true,start:3,nonote:1,limit:2}):hbars(top.map(z=>({label:z.k,v:z.v,sub:us(z)})),{rank:true,fmt:ff,tier:true}))); }
+  else { const top=groupEmp(rows,1).filter(z=>z.n>0).sort((a,b)=>b.n-a.n||b.v-a.v).slice(0,10);
+    h+=card('star','Top 5 más usos históricos','o',(top.length>=3?podium(top.slice(0,3).map(z=>({k:z.k,v:z.n})),nn)+hbars(top.slice(3).map(z=>({label:z.k,v:z.n,sub:ff(z.v)})),{rank:true,fmt:nn,tier:true,start:3,nonote:1,limit:2}):hbars(top.map(z=>({label:z.k,v:z.n,sub:ff(z.v)})),{rank:true,fmt:nn,tier:true}))); }
+  return h; }
 function hEmpresas(){
   const g=MODE===0, rows=allRows(), L=groupEmp(rows,1).filter(z=>g?z.v>0:z.n>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v));
-  return card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:10,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
+  return topEmpCard(rows,g)+card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:10,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
 }
 /* ---------- COMPARAR ---------- */
 function cResumen(a,b){
@@ -1621,7 +1628,7 @@ function semaforoCard(){
   const v=Y(sy).mt[sm], others=YEARS.filter(y=>y<sy&&Y(y).mt[sm]>0), avg=others.length?sum(others.map(y=>Y(y).mt[sm]))/others.length:null; let inner;
   if(avg){ const r=v/avg; inner='<div class="gw">'+gauge(r)+'<div class="gc"><b>'+ff(v)+'</b><span>'+MESL[sm]+'</span></div></div><div class="gt"><span class="chip" style="background:'+(r<=1?'var(--g)':r<=1.25?'var(--o)':'var(--r)')+'">'+(r>=1?'▲ ':'▼ ')+pc(Math.abs(r-1))+(r>=1?' sobre':' bajo')+'</span><div>el promedio de '+MESL[sm].toLowerCase()+'</div><div class="ms">('+ff(avg)+' · '+others.length+(others.length===1?' año':' años')+')</div></div>'; }
   else inner='<div class="mv">'+ff(v)+'</div><div class="ms">Sin años anteriores para comparar</div>';
-  const det=avg?'<div class="ms" style="margin-top:10px">Se compara con '+MESL[sm].toLowerCase()+' de cada año anterior que tiene datos:</div>'+rowsKV(others.map(k=>[String(k),ff(Y(k).mt[sm])]).concat([['Promedio de '+others.length+(others.length===1?' año':' años'),'<span style="color:var(--al)">'+ff(avg)+'</span>']]))+'<div class="ms">Verde: igual o bajo el promedio · naranja: hasta 25% sobre · rojo: más de 25% sobre.</div>':'';
+  const det=avg?'<div class="ms" style="margin-top:10px">Se compara con '+MESL[sm].toLowerCase()+' de cada año anterior que tiene datos:</div>'+rowsKV(others.slice().reverse().map(k=>[String(k),ff(Y(k).mt[sm])]).concat([['Promedio de '+others.length+(others.length===1?' año':' años'),'<span style="color:var(--al)">'+ff(avg)+'</span>']]))+'<div class="ms">Verde: igual o bajo el promedio · naranja: hasta 25% sobre · rojo: más de 25% sobre.</div>':'';
   return card('gauge','Semáforo del último mes cerrado','o','<div class="sem">'+inner+'</div>'+det);
 }
 function ultimasCard(y){
