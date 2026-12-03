@@ -1420,7 +1420,7 @@ function hRubros(){
   const g=MODE===0, fv=g?ff:nn, rows=allRows(), val=z=>g?z.v:z.n, den=g?sum(rows.map(c=>c.v)):sum(rows.map(c=>c.v>0?1:0));
   const rub=(rubGroups(rows,1)||groupBy(rows,c=>rubroOf(c))).filter(z=>z.k!=='Otros'&&val(z)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v)), tot=sum(rub.map(val))||1;
   const usr=z=>g?pc(z.v/tot):pc(z.n/tot);
-  let h=rub.length>=3?card('star',g?'Top 5 rubros con más gasto':'Top 5 rubros con más usos','o',podium(rub.slice(0,3).map(z=>({k:z.k,v:val(z)})),fv)+hbars(rub.slice(3).map(z=>({label:z.k,v:val(z),sub:usr(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2})):'';
+  let h=rub.length>=3?card('star',g?'Top 5 rubros con más gasto':'Top 5 rubros con más usos','o',podium(rub.slice(0,3).map(z=>({k:z.k,v:val(z)})),fv)+hbars(rub.slice(3,10).map(z=>({label:z.k,v:val(z),sub:usr(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2})):'';
   h+=card('tag',g?'Distribución del gasto por rubro':'Distribución de usos por rubro','g',hbars(rub.map(z=>({label:z.k,v:val(z),sub:g?pc(z.v/tot):pc(z.n/tot)})),{fmt:fv,tier:true,limit:3})+sinRubroNota(rows));
   const mxr=rub[0]?val(rub[0]):1;
   h+=card('tag',g?'Mapa de rubros por tamaño del gasto':'Mapa de rubros por tamaño del uso','p','<div class="bub">'+rub.map((z,i)=>{ const dd=Math.round(40+90*Math.sqrt(val(z)/mxr)); return '<div style="width:'+Math.max(dd,70)+'px"><div style="width:'+dd+'px;height:'+dd+'px;--bc:'+BUBC[i%BUBC.length]+';font-size:'+(dd>80?13:10.5)+'px">'+pc(val(z)/tot)+'</div><span>'+esc(z.k)+'</span></div>'; }).join('')+'</div><div class="ms">Cada rubro tiene su propio color para distinguirlo mejor.</div>');
