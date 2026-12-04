@@ -2098,6 +2098,7 @@ function rwFxHtml(s){ if(rwReduced()) return '';
     h+='<svg class="wv" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(14,390,0)+'"/></svg><svg class="wv w2" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(10,195,1.6)+'"/></svg>'; }
   else if(kind==='wavy'){ for(i=0;i<4;i++){ let d='M0,20'; const ph=rnd(0,6); for(let x=10;x<=780;x+=10) d+=' L'+x+','+(20+11*Math.sin(2*Math.PI*x/(390/(1+i%2))+ph)).toFixed(1);
       h+='<svg class="wl" style="top:'+(14+i*21)+'%;animation-duration:'+(11+i*3)+'s;animation-direction:'+(i%2?'reverse':'normal')+'" viewBox="0 0 780 40" preserveAspectRatio="none"><path d="'+d+'"/></svg>'; } }
+  else if(kind==='meteor'){ for(i=0;i<7;i++) h+='<span class="ss" style="left:'+Math.round(rnd(0,70))+'%;top:'+Math.round(rnd(2,48))+'%;animation-delay:'+(i*0.55).toFixed(2)+'s;animation-duration:3.6s"></span>'; }
   else if(kind==='fly'){ for(i=0;i<18;i++) h+='<span class="fl" style="left:'+Math.round(rnd(2,96))+'%;top:'+Math.round(rnd(8,88))+'%;--dx:'+Math.round(rnd(-26,26))+'px;animation-delay:'+rnd(0,3.5).toFixed(2)+'s;animation-duration:'+rnd(2.6,4.6).toFixed(2)+'s"></span>'; }
   else if(kind==='rain'){ const dg='0123456789$'; for(i=0;i<24;i++) h+='<b class="dg" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.4,6.4).toFixed(2))+'">'+dg[Math.floor(R()*dg.length)]+'</b>'; }
   else if(kind==='rays'){ h+='<span class="ry"></span>'; }
@@ -2110,7 +2111,7 @@ function rwFxHtml(s){ if(rwReduced()) return '';
   else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
     for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
   return h+'</div>'; }
-function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw','📋':'star'}, SOFT={'🧾':'card','🪙':'coin','🎢':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','fly','card','rays','star']; let prev='', pi=0;
+function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw','📋':'meteor'}, SOFT={'🧾':'card','🪙':'coin','🎢':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','fly','card','rays','star']; let prev='', pi=0;
   S.forEach(function(s,i){ let f=FIX[s.em]||SOFT[s.em]||''; const nx=S[i+1]?(FIX[S[i+1].em]||''):'';
     if(!f||f===prev){ for(let k=0;k<POOL.length;k++){ const c=POOL[(pi+k)%POOL.length]; if(c!==prev&&c!==nx){ f=c; pi=(pi+k+1)%POOL.length; break; } } }
     s.fx=f; prev=f; }); }
