@@ -754,6 +754,9 @@ body.rwopen{overflow:hidden}
 #rw .rft{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;font-weight:700;opacity:.8;z-index:3}
 #rw .rtp{position:absolute;top:calc(100px + env(safe-area-inset-top,0px));bottom:60px;z-index:2}
 
+/* 1.89 botón ver de nuevo en la última pantalla del Rewind */
+#rw .rrp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:5;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:9px 20px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1810,7 +1813,7 @@ function jRender(){
   o.innerHTML='<div class="jc" role="dialog" aria-label="Aviso de carga"><button class="jx" type="button" aria-label="Cerrar todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+c.t+c.b+'<div class="jn">'+(c.n?c.n+' · ':'')+(fin?'Toca para cerrar':'Toca para continuar')+'</div></div>';
 }
 
-/* ===== 1.86 Rewind "Tu año en Micrédito" (pantalla completa, 27 pantallas, música en bucle) ===== */
+/* ===== 1.86 Rewind "Tu año en Micrédito" (pantalla completa, hasta 31 pantallas, música en bucle) ===== */
 const RW_PREVIEW=true; /* true = entrada de prueba en Más; poner false para dejar solo la ventana 31 dic - 1 ene */
 const K_RWSEEN='micmr.rw.seen.v1';
 function rwNow(){ return new Date(); }
@@ -1855,6 +1858,9 @@ function rwSlides0(y){
   /* 2 */ { let b2=null; if(pd&&pd.tot>0){ const df=tot-pd.tot; b2=B('Contra '+py,(df>=0?'▲ ':'▼ ')+pc(Math.abs(df)/pd.tot),ff(Math.abs(df))+(df>=0?' más':' menos')+' que en '+py); }
     add(BL,'DINERO','💸',[B('Gastaste en '+y,ff(tot),nn(n)+' compras'),b2]); }
   /* 3 */ add(BL,'DINERO','🧮',[B('Promedio por mes',ff(tot/nm),'por compra: '+ff(tot/n)),B('Gasto por día',ff(tot/days),'en promedio')]);
+  /* 3b · comparación histórica */ { const ys=dataYears(), tl=ys.map(k=>({y:k,t:Y(k).tot})).filter(z=>z.t>0), srt=tl.slice().sort((a,b)=>b.t-a.t), pos=srt.findIndex(z=>z.y===y)+1;
+    if(tl.length>=2&&pos>0){ const mxz=srt[0], mnz=srt[srt.length-1];
+      add(BL,'DINERO','🏛️',[B('Tu '+y+' fue el año',pos===1?'más caro':pos===srt.length?'más barato':pos+'.º más caro',pos===1||pos===srt.length?'de los '+tl.length+' años que tienes':'de '+tl.length+' años que tienes'),B(pos===1?'El más barato fue':'El año más caro fue',String(pos===1?mnz.y:mxz.y),ff(pos===1?mnz.t:mxz.t))]); } }
   /* 4 */ { const mx=top(mon,i=>d.mt[i]), mn=low(mon,i=>d.mt[i]); const above=mon.filter(i=>d.mt[i]>avgM).length;
     add(BL,'DINERO','📅',[B('Mes más caro'+(nm>1?' y más barato':''),MESL[mx],ff(d.mt[mx])+(nm>1&&mn!==mx?' · el más barato: '+MESL[mn]+', '+ff(d.mt[mn]):'')),nm>1?B('Meses sobre tu promedio',above+' de '+nm,''):null]); }
   /* 5 */ { const mc=top(mon,i=>d.mu[i]), avgU=n/nm, cand=mon.filter(i=>d.mu[i]<=avgU), mp=cand.length?top(cand,i=>d.mt[i]):null;
@@ -1878,8 +1884,14 @@ function rwSlides0(y){
     add(OR,'COMPRAS','🎂',[B('Primera y última compra',fd(f.m,f.d)+' · '+fd(l.m,l.d),esc(f.n)+' y '+esc(l.n)),b2]); }
   /* 12 */ { const pend=d.cuotas.filter(c=>c.fa>0), pv=sum(pend.map(c=>c.fa||0));
     add(OR,'COMPRAS','💳',[pend.length?B('Cuotas que pasan a '+(y+1),pend.length+(pend.length===1?' compra':' compras'),ff(pv)+' comprometidos'):null,d.devs.length?B('Devoluciones',d.devs.length,ff(d.devV)+' recuperados'):null]); }
+  /* 12b · cuotas del año */ { const cu=d.cuotas.filter(c=>c.v>0); if(cu.length){ const pg=sum(cu.map(c=>c.pg||0)), fa=sum(cu.map(c=>c.fa||0));
+      add(OR,'COMPRAS','🧾',[B('Compras en cuotas',cu.length,ff(sum(cu.map(c=>c.v)))+' en total'),B('Ya pagado de ellas',ff(pg),fa>0?'te falta pagar '+ff(fa):'todas pagadas')]); } }
+  /* 12c · devoluciones por mes */ { if(d.devs.length){ const dm={}; d.devs.forEach(c=>{ const o=dm[c.m]||(dm[c.m]={n:0,v:0}); o.n++; o.v+=Math.abs(c.v); }); const km=maxKey(Object.fromEntries(Object.keys(dm).map(k=>[k,dm[k].v]))), mg=top(d.devs,c=>Math.abs(c.v));
+      add(OR,'COMPRAS','↩️',[B('Mes con más devoluciones',MESL[+km],dm[km].n+(dm[km].n===1?' devolución · ':' devoluciones · ')+ff(dm[km].v)),mg?B('Mayor devolución',ff(Math.abs(mg.v)),esc(mg.n)):null]); } }
   /* 13 */ { const h=rows.filter(c=>c.v<5000), g=rows.filter(c=>c.v>=100000);
     add(OR,'COMPRAS','🐜',[h.length?B('Compras hormiga (menos de $5.000)',nn(h.length),'suman '+ff(sum(h.map(c=>c.v)))):null,g.length?B('Compras sobre $100.000',nn(g.length),'suman '+ff(sum(g.map(c=>c.v)))):null]); }
+  /* 13b · compra más barata */ { const mn=top(rows,c=>-c.v), bj=rows.filter(c=>c.v<1000);
+    if(mn) add(OR,'COMPRAS','🪙',[B('Compra más barata',ff(mn.v),esc(mn.n)+' · '+fd(mn.m,mn.d)),bj.length?B('Compras bajo $1.000',nn(bj.length),'suman '+ff(sum(bj.map(c=>c.v)))):null]); }
   /* 14 */ { const cv=cnt(rows,c=>c.v), kv=maxKey(cv), ce=cnt(rows.filter(emp),c=>emp(c)), ke=maxKey(ce);
     add(OR,'COMPRAS','🎯',[cv[kv]>=2?B('Tu compra típica',ff(+kv),'el monto que más se repite'):null,ce[ke]>=2?B('Tu compra más repetida',esc(ke),ce[ke]+' veces'):null]); }
   /* 15 */ { const WD=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], wd=c=>new Date(y,c.m,c.d).getDay(), ws=sumBy(rows,wd), kw=maxKey(ws), fin=sum(rows.filter(c=>{ const w=wd(c); return w===0||w===6; }).map(c=>c.v))/tot;
@@ -1890,6 +1902,8 @@ function rwSlides0(y){
     add(GR,'DÓNDE','🏆',[te?B('Empresa favorita',esc(te.k),ff(te.v)+(tn&&tn.k!==te.k?' · la más visitada: '+esc(tn.k)+', '+tn.n+' veces':'')):null,tr?B('Rubro favorito',esc(tr.k),pc(tr.v/tot)+' del total'):null]); }
   /* 18 */ { const nEmp=new Set(rows.filter(emp).map(c=>emp(c).toLowerCase())).size;
     add(TE,'DÓNDE','🌐',[B('Online versus tienda',pc(d.onV/tot),'online · tienda física: '+pc(d.offV/tot)),B('Empresas distintas',nEmp,'usaste este año')]); }
+  /* 18b · online mes a mes */ { if(nm>1&&d.onV>0){ const on={}; rows.forEach(c=>{ if(c.on) on[c.m]=(on[c.m]||0)+c.v; }); const sh=mon.map(m=>({m:m,s:(on[m]||0)/d.mt[m],v:on[m]||0})), hi=top(sh,z=>z.s), lo=low(sh,z=>z.s);
+      if(hi&&lo&&hi.m!==lo.m&&hi.s>0) add(TE,'DÓNDE','🛒',[B('Tu mes más online',MESL[hi.m],pc(hi.s)+' de ese mes · '+ff(hi.v)),B('Tu mes más de tienda',MESL[lo.m],pc(1-lo.s)+' de ese mes en tienda')]); } }
   /* 19 */ { let b1=null,b2=null; const prevRows=DATA.compras.filter(c=>!c.dev&&c.y<y&&c.v>0&&emp(c));
     if(prevRows.length){ const seen=new Set(prevRows.map(c=>emp(c).toLowerCase())), nuevas=rows.filter(c=>emp(c)&&!seen.has(emp(c).toLowerCase())); 
       if(nuevas.length){ const sv=sumBy(nuevas,c=>emp(c).toLowerCase()), kn=maxKey(sv), f=nuevas.filter(c=>emp(c).toLowerCase()===kn).sort((a,b)=>(a.m*100+a.d)-(b.m*100+b.d))[0]; b1=B('Empresa nueva del año',esc(emp(f)),'desde el '+f.d+' de '+lg(f.m)); }
@@ -1969,7 +1983,7 @@ function rwDraw(){
   const ico=RW.muted?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   const bl=s.b.map(x=>'<div class="rb"><div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(rwSz(x.v)+(one?8:0))+'px">'+x.v+'</div><div class="rs">'+x.s+'</div></div>').join('');
   const ft=RW.i===0?'Toca para empezar':RW.i===N-1?'Toca para cerrar':'Toca para continuar';
-  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+'<div class="rct"><div class="rem">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div><div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>';
+  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+'<div class="rct"><div class="rem">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>';
 }
 function rwOpen(){
   if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
@@ -1977,6 +1991,7 @@ function rwOpen(){
   o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rw]'); if(!t) return; ev.stopPropagation(); const a=t.dataset.rw;
     if(a==='x'){ rwClose(); } else if(a==='snd'){ RW.muted=!RW.muted; if(!RWA&&!RW.muted) rwMusicStart(); if(RWA) RWA.g.gain.value=RW.muted?0:.35; rwDraw(); }
     else if(a==='prev'){ if(RW.i>0){ RW.i--; rwDraw(); } }
+    else if(a==='again'){ RW.i=0; rwDraw(); }
     else if(a==='next'){ if(RW.i===0) rwMusicStart(); if(RW.i<RW.S.length-1){ RW.i++; rwDraw(); } else rwClose(); } });
   document.body.classList.add('rwopen'); rwDraw();
 }
