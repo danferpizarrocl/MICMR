@@ -2018,7 +2018,9 @@ function rwSlides0(y){
     add(MA,'CURIOSIDADES','🏅',[rec.length?B('Récords que rompiste',rec.length+(rec.length===1?' récord':' récords'),rec.join(' · ')):null,b2]); }
   /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
-  /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),'','💰'),B('Compras',nn(ar.length),'','🧾')]); }
+  /* 27 · desde el principio (histórico, sin Empalme): primera/última compra registradas y luego totales */ { const ar=allRows().filter(c=>c.v>0&&!hasEmp(c.n,'empalme')); if(ar.length){ const kk=c=>c.y*1e4+c.m*100+c.d, od=ar.slice().sort((a,b)=>kk(a)-kk(b)), f0=od[0], l0=od[od.length-1], fy=c=>c.d+' '+MESL[c.m].toLowerCase().slice(0,3)+' '+c.y;
+    add(DK,'DESDE EL PRINCIPIO','📖',[B('Primera compra registrada',fy(f0),esc(f0.n)+' · '+ff(f0.v),'🚀'),B('Última compra registrada',fy(l0),esc(l0.n)+' · '+ff(l0.v),'🏁')]);
+    add(DK,'DESDE EL PRINCIPIO','📚',[B('Tu historia',ff(sum(ar.map(c=>c.v))),'','💰'),B('Compras',nn(ar.length),'','🧾')]); } }
   /* 28 · resumen final */ { const tg=groupEmp(rows,false).filter(z=>z.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(z=>[esc(z.k),ff(z.v)]), rg2=rubGroups(rows,false), tr3=(rg2||[]).filter(z=>z.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(z=>[esc(z.k),ff(z.v)]);
     const mx2=top(mon,i=>d.mt[i]), dsum=sumBy(rows,c=>c.m*100+c.d), kdd=maxKey(dsum), nom2=(tr3.length?(rg2.filter(z=>z.v>0).sort((a,b)=>b.v-a.v)[0].k):(tg.length?tg[0][0]:null));
     if(tg.length||tr3.length) S.push({c:'#7b3fe4',ch:'',em:'📋',sum:{y:y,emp:tg,rub:tr3,tot:ff(tot),n:nn(n),mes:MESL[mx2],dia:fd(Math.floor(kdd/100),kdd%100),ap:nom2?'El Rey de '+esc(nom2):''},b:[]}); }
