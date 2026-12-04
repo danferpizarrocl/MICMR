@@ -833,6 +833,10 @@ body.rwopen{overflow:hidden}
 #rw .st span{font-size:11px;font-weight:700;opacity:.9}#rw .st b{display:block;font-size:20px;letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}#rw .st b.rv{font-size:20px;margin:2px 0 0}
 #rw .sa{text-align:center;font-size:14px;font-weight:700;margin-top:2px}#rw .sa b{display:block;font-size:21px;margin-top:1px}
 
+/* 1.94 luciérnagas */
+#rw .rfx span.fl{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe066;box-shadow:0 0 10px 3px rgba(255,224,102,.7);opacity:0;animation:rwfly ease-in-out infinite}
+@keyframes rwfly{0%{opacity:0;transform:translate(0,0) scale(.6)}50%{opacity:1;transform:translate(var(--dx),-26px) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx)*-1),-56px) scale(.6)}}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1991,8 +1995,8 @@ function rwSlides0(y){
     add(TE,'DÓNDE','❤️',[mm[kf]&&mm[kf].size>=2?B('Empresa más fiel',esc(kf),mm[kf].size+' de '+nm+' meses'):null,b2]); }
   /* 21 */ { let b1=null,b2=null; if(pd){ const em=c=>emp(c), a=sumBy(rows.filter(emp),em), p=sumBy(pd.rows.filter(c=>c.v>0&&emp(c)),em), df={}; Object.keys(a).forEach(k=>{ df[k]=a[k]-(p[k]||0); }); Object.keys(p).forEach(k=>{ if(!(k in df)) df[k]=-p[k]; });
       const ks=Object.keys(df), up=ks.reduce((x,k)=>(x===null||df[k]>df[x])?k:x,null), dn=ks.reduce((x,k)=>(x===null||df[k]<df[x])?k:x,null);
-      if(up!==null&&df[up]>0) b1=B('La que más subió',esc(up),'▲ '+ff(df[up])); if(dn!==null&&df[dn]<0) b2=B('La que más bajó',esc(dn),'▼ '+ff(-df[dn])); }
-    add(GR,'DÓNDE','📈',[b1,b2]); }
+      if(up!==null&&df[up]>0) b1=B('La que más subió',esc(up),'▲ '+ff(df[up]),'📈'); if(dn!==null&&df[dn]<0) b2=B('La que más bajó',esc(dn),'▼ '+ff(-df[dn]),'📉'); }
+    add(GR,'DÓNDE','🎢',[b1,b2]); }
   /* 22 */ { let b1=null,b2=null; let best=0,bm=-1,bk=null; mon.forEach(m=>{ const s=sumBy(rows.filter(c=>c.m===m&&emp(c)),c=>emp(c)), k=maxKey(s); if(d.mu[m]>=5&&s[k]/d.mt[m]>best){ best=s[k]/d.mt[m]; bm=m; bk=k; } });
     if(best>.5) b1=B('Mes de un solo lugar',MESL[bm],esc(bk)+': '+pc(best)+' del gasto');
     const byDay={}; rows.filter(emp).forEach(c=>{ const k=c.m*100+c.d; (byDay[k]=byDay[k]||new Set()).add(emp(c)); }); const pr={};
@@ -2081,7 +2085,7 @@ let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
 /* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
-const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing'};
+const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
   const kind=s.fx||''; if(!kind) return '';
@@ -2094,6 +2098,7 @@ function rwFxHtml(s){ if(rwReduced()) return '';
     h+='<svg class="wv" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(14,390,0)+'"/></svg><svg class="wv w2" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(10,195,1.6)+'"/></svg>'; }
   else if(kind==='wavy'){ for(i=0;i<4;i++){ let d='M0,20'; const ph=rnd(0,6); for(let x=10;x<=780;x+=10) d+=' L'+x+','+(20+11*Math.sin(2*Math.PI*x/(390/(1+i%2))+ph)).toFixed(1);
       h+='<svg class="wl" style="top:'+(14+i*21)+'%;animation-duration:'+(11+i*3)+'s;animation-direction:'+(i%2?'reverse':'normal')+'" viewBox="0 0 780 40" preserveAspectRatio="none"><path d="'+d+'"/></svg>'; } }
+  else if(kind==='fly'){ for(i=0;i<18;i++) h+='<span class="fl" style="left:'+Math.round(rnd(2,96))+'%;top:'+Math.round(rnd(8,88))+'%;--dx:'+Math.round(rnd(-26,26))+'px;animation-delay:'+rnd(0,3.5).toFixed(2)+'s;animation-duration:'+rnd(2.6,4.6).toFixed(2)+'s"></span>'; }
   else if(kind==='rain'){ const dg='0123456789$'; for(i=0;i<24;i++) h+='<b class="dg" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.4,6.4).toFixed(2))+'">'+dg[Math.floor(R()*dg.length)]+'</b>'; }
   else if(kind==='rays'){ h+='<span class="ry"></span>'; }
   else if(kind==='star'){ for(i=0;i<10;i++) h+='<b class="sp" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(1.6,3.2).toFixed(2))+';top:'+Math.round(rnd(8,88))+'%">✨</b>';
@@ -2105,7 +2110,7 @@ function rwFxHtml(s){ if(rwReduced()) return '';
   else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
     for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
   return h+'</div>'; }
-function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw'}, SOFT={'🧾':'card','🪙':'coin','📈':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','wavy','card','rays','star']; let prev='', pi=0;
+function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw','📋':'star'}, SOFT={'🧾':'card','🪙':'coin','🎢':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','fly','card','rays','star']; let prev='', pi=0;
   S.forEach(function(s,i){ let f=FIX[s.em]||SOFT[s.em]||''; const nx=S[i+1]?(FIX[S[i+1].em]||''):'';
     if(!f||f===prev){ for(let k=0;k<POOL.length;k++){ const c=POOL[(pi+k)%POOL.length]; if(c!==prev&&c!==nx){ f=c; pi=(pi+k+1)%POOL.length; break; } } }
     s.fx=f; prev=f; }); }
