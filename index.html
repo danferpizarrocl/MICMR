@@ -735,6 +735,25 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .nt .jp{margin:4px 0;font-size:15px;font-weight:600}.nt .jw{margin:8px 0 0;font-size:13px;font-weight:800}
 .nt>.btn{margin:12px 0 90px;width:100%}
 
+/* 1.86 Rewind */
+.rwb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:14px;border-radius:18px;border:2.5px solid #d93a36;background:color-mix(in srgb,#d93a36 12%,var(--card));color:var(--fg)}
+.rwb .rwi{width:46px;height:46px;border-radius:14px;background:#e0101e;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.rwb .rwt{flex:1;font-size:17px;font-weight:800;line-height:1.2}.rwb .rwt em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--mu)}
+.rwb .rwc{background:#e0101e;color:#fff;border-radius:10px;font-size:12px;font-weight:800;padding:3px 10px;letter-spacing:.4px}
+body.rwopen{overflow:hidden}
+#rw{position:fixed;inset:0;z-index:10000;color:#fff;font-family:inherit;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#rw .rbar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:2px;z-index:3}
+#rw .rbar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}#rw .rbar i.f{background:#fff}
+#rw .rbt{position:absolute;top:calc(28px + env(safe-area-inset-top,0px));width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;z-index:5;padding:0}
+#rw .rtag{position:absolute;top:calc(36px + env(safe-area-inset-top,0px));left:16px;font-size:12px;font-weight:800;letter-spacing:.6px;opacity:.9;z-index:3}
+#rw .rnt{position:absolute;top:calc(72px + env(safe-area-inset-top,0px));right:14px;font-size:11px;font-weight:700;background:rgba(0,0,0,.35);padding:3px 9px;border-radius:10px;z-index:4}
+#rw .rct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:76px 26px 56px;z-index:1}
+#rw .rem{font-size:90px;line-height:1;margin-bottom:22px}#rw .rl{font-size:17px;font-weight:700;opacity:.92;margin-bottom:4px}
+#rw .rv{font-weight:800;line-height:1.05;letter-spacing:-.8px;margin:0 0 6px;overflow-wrap:anywhere}#rw .rs{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#rw .rb{padding-bottom:14px}#rw .rb+.rb{border-top:2px solid rgba(255,255,255,.35);padding-top:16px;margin-top:6px}
+#rw .rft{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12px;font-weight:700;opacity:.8;z-index:3}
+#rw .rtp{position:absolute;top:calc(100px + env(safe-area-inset-top,0px));bottom:60px;z-index:2}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1789,6 +1808,178 @@ function jRender(){
   o.innerHTML='<div class="jc" role="dialog" aria-label="Aviso de carga"><button class="jx" type="button" aria-label="Cerrar todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+c.t+c.b+'<div class="jn">'+(c.n?c.n+' · ':'')+(fin?'Toca para cerrar':'Toca para continuar')+'</div></div>';
 }
 
+/* ===== 1.86 Rewind "Tu año en Micrédito" (pantalla completa, 27 pantallas, música en bucle) ===== */
+const RW_PREVIEW=true; /* true = entrada de prueba en Más; poner false para dejar solo la ventana 31 dic - 1 ene */
+const K_RWSEEN='micmr.rw.seen.v1';
+function rwNow(){ return new Date(); }
+function rwInWindow(){ const n=rwNow(), m=n.getMonth(), d=n.getDate(); return (m===11&&d===31)||(m===0&&d===1); }
+function rwYear(){
+  const n=rwNow(), m=n.getMonth(), d=n.getDate(); let y=null;
+  if(m===11&&d===31) y=n.getFullYear(); else if(m===0&&d===1) y=n.getFullYear()-1;
+  if(y===null||!YEARS.includes(y)||Y(y).n===0){ const ys=dataYears(); y=ys.length?ys[ys.length-1]:null; }
+  return y;
+}
+function rwSeenGet(){ try{ return localStorage.getItem(K_RWSEEN); }catch(e){ return null; } }
+function rwSeenSet(v){ try{ localStorage.setItem(K_RWSEEN,String(v)); }catch(e){} }
+function rwHomeCard(){
+  if(!DATA||!rwInWindow()) return '';
+  const y=rwYear(); if(!y) return '';
+  return '<button class="rwb" type="button" data-act="rw"><span class="rwi">'+svgI('clock',26,2.2)+'</span><span class="rwt">Tu año en Micrédito<em>Mira cómo fue tu '+y+'</em></span><span class="rwc">REWIND</span></button>';
+}
+function rwAuto(){
+  if(!DATA||!rwInWindow()) return;
+  const y=rwYear(); if(!y||rwSeenGet()===String(y)) return;
+  rwSeenSet(y); rwOpen();
+}
+/* ---------- cálculo de las pantallas ---------- */
+function rwSlides(y){
+  const d=Y(y), rows=d.rows.filter(c=>c.v>0), n=rows.length, tot=sum(rows.map(c=>c.v));
+  if(!n) return [];
+  const py=prevYear(y), pd=py?Y(py):null, now=rwNow();
+  const sh=m=>MESL[m].toLowerCase().slice(0,3), lg=m=>MESL[m].toLowerCase(), fd=(m,dd)=>dd+' '+sh(m);
+  const doy=(yy,m,dd)=>Math.floor((Date.UTC(yy,m,dd)-Date.UTC(yy,0,1))/864e5)+1;
+  const fromDoy=k=>{ const t=new Date(Date.UTC(y,0,k)); return {m:t.getUTCMonth(),d:t.getUTCDate()}; };
+  const leap=(y%4===0&&y%100!==0)||y%400===0, diy=leap?366:365, days=(y===now.getFullYear())?doy(y,now.getMonth(),now.getDate()):diy;
+  const mon=[...Array(12).keys()].filter(i=>d.mu[i]>0), nm=mon.length, avgM=tot/nm;
+  const B=(l,v,s)=>({l:l,v:String(v),s:s||''});
+  const top=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)>f(a))?c:a,null), low=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)<f(a))?c:a,null);
+  const cnt=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+1; }); return o; };
+  const sumBy=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+c.v; }); return o; };
+  const maxKey=o=>{ let bk=null; for(const k in o) if(bk===null||o[k]>o[bk]) bk=k; return bk; };
+  const B0=empBase(), emc=new Map(); const emp=c=>{ if(emc.has(c)) return emc.get(c); let r=null; if(B0){ const nm0=String(c.n).toLowerCase(); for(const b of B0){ if(hasEmp(nm0,b.k.toLowerCase())){ r=b.k; break; } } } else r=c.e||c.n; emc.set(c,r); return r; };
+  const S=[]; const add=(c,ch,em,blocks)=>{ blocks=blocks.filter(Boolean); if(blocks.length) S.push({c:c,ch:ch,em:em,b:blocks}); };
+  const BL='#1b4fd8',OR='#e8590c',PU='#7b3fe4',GR='#0f8a6a',TE='#0b7fa8',MA='#c2188a',DK='#2b3445',RD='#e0101e';
+  /* 2 */ { let b2=null; if(pd&&pd.tot>0){ const df=tot-pd.tot; b2=B('Contra '+py,(df>=0?'▲ ':'▼ ')+pc(Math.abs(df)/pd.tot),ff(Math.abs(df))+(df>=0?' más':' menos')+' que en '+py); }
+    add(BL,'DINERO','💸',[B('Gastaste en '+y,ff(tot),nn(n)+' compras'),b2]); }
+  /* 3 */ add(BL,'DINERO','🧮',[B('Promedio por mes',ff(tot/nm),'por compra: '+ff(tot/n)),B('Gasto por día',ff(tot/days),'en promedio')]);
+  /* 4 */ { const mx=top(mon,i=>d.mt[i]), mn=low(mon,i=>d.mt[i]); const above=mon.filter(i=>d.mt[i]>avgM).length;
+    add(BL,'DINERO','📅',[B('Mes más caro'+(nm>1?' y más barato':''),MESL[mx],ff(d.mt[mx])+(nm>1&&mn!==mx?' · el más barato: '+MESL[mn]+', '+ff(d.mt[mn]):'')),nm>1?B('Meses sobre tu promedio',above+' de '+nm,''):null]); }
+  /* 5 */ { const mc=top(mon,i=>d.mu[i]), avgU=n/nm, cand=mon.filter(i=>d.mu[i]<=avgU), mp=cand.length?top(cand,i=>d.mt[i]):null;
+    add(BL,'DINERO','📊',[B('Mes con más compras',MESL[mc],d.mu[mc]+' compras'),(mp!==null&&mp!==mc)?B('Menos compras, más plata',MESL[mp],d.mu[mp]+' compras · '+ff(d.mt[mp])):null]); }
+  /* 6 */ { const q=low(mon,i=>d.mu[i]), it=top(mon,i=>d.mu[i]); const wk=sumBy(rows,c=>Math.floor((doy(y,c.m,c.d)-1)/7)), wkk=maxKey(wk);
+    let b2=null; if(wkk!==null){ const a=fromDoy(+wkk*7+1), z=fromDoy(Math.min(diy,+wkk*7+7)); b2=B('Semana más cara',a.m===z.m?(a.d+' al '+z.d+' '+sh(z.m)):(fd(a.m,a.d)+' al '+fd(z.m,z.d)),ff(wk[wkk])); }
+    add(BL,'DINERO','🧘',[q!==it?B('Mes más tranquilo y más intenso',MESL[q]+' · '+MESL[it],d.mu[q]+' y '+d.mu[it]+' compras'):null,b2]); }
+  /* 7 */ { const big=d.big, small=d.small;
+    add(OR,'COMPRAS','🛍️',[big?B('Compra más grande',ff(big.v),esc(big.n)+(small&&small!==big?' · la más pequeña: '+ff(small.v):'')):null,big?B('Tu año equivale a',(tot/big.v).toFixed(2).replace('.',',')+' veces','tu compra más grande'):null]); }
+  /* 8 */ { const ds=sumBy(rows,c=>c.m*100+c.d), dc=cnt(rows,c=>c.m*100+c.d), k1=maxKey(ds), k2=maxKey(dc), lab=k=>fd(Math.floor(k/100),k%100);
+    const dm=cnt(rows,c=>c.d), kd=maxKey(dm);
+    add(OR,'COMPRAS','🗓️',[B('Día con más gasto'+(k1!==k2?' y con más compras':''),k1===k2?lab(k1):lab(k1)+' · '+lab(k2),ff(ds[k1])+(k1!==k2?' y '+dc[k2]+' compras':' · '+dc[k1]+' compras')),B('Día del mes favorito','El '+kd,dm[kd]+' compras')]); }
+  /* 9 */ { const ds=[...new Set(rows.map(c=>doy(y,c.m,c.d)))].sort((a,b)=>a-b); let gap=0,gs=0,ge=0,run=1,rs=ds[0],rb=1,rbs=ds[0],rbe=ds[0];
+    for(let i=1;i<ds.length;i++){ const g=ds[i]-ds[i-1]-1; if(g>gap){ gap=g; gs=ds[i-1]+1; ge=ds[i]-1; } if(ds[i]===ds[i-1]+1){ run++; if(run>rb){ rb=run; rbs=rs; rbe=ds[i]; } } else { run=1; rs=ds[i]; } }
+    const rng=(a,z)=>{ const A=fromDoy(a), Z=fromDoy(z); return A.m===Z.m?('del '+A.d+' al '+Z.d+' de '+lg(Z.m)):('del '+fd(A.m,A.d)+' al '+fd(Z.m,Z.d)); };
+    add(OR,'COMPRAS','🔥',[gap>0?B('Racha sin comprar',gap+(gap===1?' día':' días'),rng(gs,ge)):null,rb>1?B('Racha comprando',rb+' días seguidos',rng(rbs,rbe)):null]); }
+  /* 10 */ { const k=new Set(rows.map(c=>doy(y,c.m,c.d))).size; add(OR,'COMPRAS','📆',[B('Días con al menos una compra',k,'de '+days+' días'),B('Días sin gastar',Math.max(0,days-k),'')]); }
+  /* 11 */ { const key=c=>c.y*1e4+c.m*100+c.d, ord=rows.slice().sort((a,b)=>key(a)-key(b)), f=ord[0], l=ord[ord.length-1];
+    const x=sum(rows.filter(c=>c.m===11&&c.d===25).map(c=>c.v)), bd=sum(rows.filter(c=>c.m===5&&c.d>=14&&c.d<=16).map(c=>c.v));
+    let b2; if(x+bd>0) b2=B('Navidad y cumpleaños',ff(x+bd),'Navidad: '+(x?ff(x):'sin compras')+' · '+(bd?'cumpleaños: '+ff(bd):'No compraste nada en tu cumpleaños')); else b2=B('Navidad y cumpleaños','Sin compras','No compraste nada en tu cumpleaños ni en Navidad');
+    add(OR,'COMPRAS','🎂',[B('Primera y última compra',fd(f.m,f.d)+' · '+fd(l.m,l.d),esc(f.n)+' y '+esc(l.n)),b2]); }
+  /* 12 */ { const pend=d.cuotas.filter(c=>c.fa>0), pv=sum(pend.map(c=>c.fa||0));
+    add(OR,'COMPRAS','💳',[pend.length?B('Cuotas que pasan a '+(y+1),pend.length+(pend.length===1?' compra':' compras'),ff(pv)+' comprometidos'):null,d.devs.length?B('Devoluciones',d.devs.length,ff(d.devV)+' recuperados'):null]); }
+  /* 13 */ { const h=rows.filter(c=>c.v<5000), g=rows.filter(c=>c.v>=100000);
+    add(OR,'COMPRAS','🐜',[h.length?B('Compras hormiga (menos de $5.000)',nn(h.length),'suman '+ff(sum(h.map(c=>c.v)))):null,g.length?B('Compras sobre $100.000',nn(g.length),'suman '+ff(sum(g.map(c=>c.v)))):null]); }
+  /* 14 */ { const cv=cnt(rows,c=>c.v), kv=maxKey(cv), ce=cnt(rows.filter(emp),c=>emp(c)), ke=maxKey(ce);
+    add(OR,'COMPRAS','🎯',[cv[kv]>=2?B('Tu compra típica',ff(+kv),'el monto que más se repite'):null,ce[ke]>=2?B('Tu compra más repetida',esc(ke),ce[ke]+' veces'):null]); }
+  /* 15 */ { const WD=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], wd=c=>new Date(y,c.m,c.d).getDay(), ws=sumBy(rows,wd), kw=maxKey(ws), fin=sum(rows.filter(c=>{ const w=wd(c); return w===0||w===6; }).map(c=>c.v))/tot;
+    add(PU,'TIEMPO','🗒️',[B('Día de la semana más gastador',WD[kw],ff(ws[kw])),B('Fin de semana contra semana',pc(fin)+' · '+pc(1-fin),'del gasto')]); }
+  /* 16 */ { const q1=sum(rows.filter(c=>c.d<=15).map(c=>c.v))/tot, SE=c=>[0,1,11].includes(c.m)?'Verano':c.m<=4?'Otoño':c.m<=7?'Invierno':'Primavera', ss=sumBy(rows,SE), ks=maxKey(ss);
+    add(PU,'TIEMPO','🍂',[B('Quincena que más gastas',q1>=.5?'La primera':'La segunda',pc(Math.max(q1,1-q1))+' · la otra: '+pc(Math.min(q1,1-q1))),B('Estación más gastadora',ks,ff(ss[ks]))]); }
+  /* 17 */ { const ge=groupEmp(rows,false).filter(z=>z.v>0), te=top(ge,z=>z.v), ce2=cnt(rows.filter(emp),c=>emp(c)), kn2=maxKey(ce2), tn=kn2?{k:kn2,n:ce2[kn2]}:null, rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null;
+    add(GR,'DÓNDE','🏆',[te?B('Empresa favorita',esc(te.k),ff(te.v)+(tn&&tn.k!==te.k?' · la más visitada: '+esc(tn.k)+', '+tn.n+' veces':'')):null,tr?B('Rubro favorito',esc(tr.k),pc(tr.v/tot)+' del total'):null]); }
+  /* 18 */ { const nEmp=new Set(rows.filter(emp).map(c=>emp(c).toLowerCase())).size;
+    add(TE,'DÓNDE','🌐',[B('Online versus tienda',pc(d.onV/tot),'online · tienda física: '+pc(d.offV/tot)),B('Empresas distintas',nEmp,'usaste este año')]); }
+  /* 19 */ { let b1=null,b2=null; const prevRows=DATA.compras.filter(c=>!c.dev&&c.y<y&&c.v>0&&emp(c));
+    if(prevRows.length){ const seen=new Set(prevRows.map(c=>emp(c).toLowerCase())), nuevas=rows.filter(c=>emp(c)&&!seen.has(emp(c).toLowerCase())); 
+      if(nuevas.length){ const sv=sumBy(nuevas,c=>emp(c).toLowerCase()), kn=maxKey(sv), f=nuevas.filter(c=>emp(c).toLowerCase()===kn).sort((a,b)=>(a.m*100+a.d)-(b.m*100+b.d))[0]; b1=B('Empresa nueva del año',esc(emp(f)),'desde el '+f.d+' de '+lg(f.m)); }
+      const g1=rubGroups(rows,false), g0=rubGroups(prevRows,false);
+      if(g1&&g0){ const ns=g1.filter(z=>z.v>0&&!(g0.find(q=>q.k===z.k)||{v:0}).v); if(ns.length){ const t=top(ns,z=>z.v); b2=B('Rubro nuevo',esc(t.k),'nuevo este año · '+ff(t.v)); } } }
+    add(GR,'DÓNDE','🆕',[b1,b2]); }
+  /* 20 */ { const em=c=>emp(c), mm={}; rows.filter(emp).forEach(c=>{ const k=em(c); (mm[k]=mm[k]||new Set()).add(c.m); }); let kf=null; for(const k in mm) if(kf===null||mm[k].size>mm[kf].size) kf=k;
+    let b2=null; if(pd){ const pr=pd.rows.filter(c=>c.v>0&&emp(c)), cur=new Set(rows.filter(emp).map(c=>em(c).toLowerCase())), ps=sumBy(pr.filter(c=>!cur.has(em(c).toLowerCase())),c=>em(c)), kk=maxKey(ps); if(kk!==null) b2=B('La que dejaste',esc(kk),'la usaste en '+py+', este año no'); }
+    add(TE,'DÓNDE','💙',[mm[kf]&&mm[kf].size>=2?B('Empresa más fiel',esc(kf),mm[kf].size+' de '+nm+' meses'):null,b2]); }
+  /* 21 */ { let b1=null,b2=null; if(pd){ const em=c=>emp(c), a=sumBy(rows.filter(emp),em), p=sumBy(pd.rows.filter(c=>c.v>0&&emp(c)),em), df={}; Object.keys(a).forEach(k=>{ df[k]=a[k]-(p[k]||0); }); Object.keys(p).forEach(k=>{ if(!(k in df)) df[k]=-p[k]; });
+      const ks=Object.keys(df), up=ks.reduce((x,k)=>(x===null||df[k]>df[x])?k:x,null), dn=ks.reduce((x,k)=>(x===null||df[k]<df[x])?k:x,null);
+      if(up!==null&&df[up]>0) b1=B('La que más subió',esc(up),'▲ '+ff(df[up])); if(dn!==null&&df[dn]<0) b2=B('La que más bajó',esc(dn),'▼ '+ff(-df[dn])); }
+    add(GR,'DÓNDE','📈',[b1,b2]); }
+  /* 22 */ { let b1=null,b2=null; let best=0,bm=-1,bk=null; mon.forEach(m=>{ const s=sumBy(rows.filter(c=>c.m===m&&emp(c)),c=>emp(c)), k=maxKey(s); if(d.mu[m]>=5&&s[k]/d.mt[m]>best){ best=s[k]/d.mt[m]; bm=m; bk=k; } });
+    if(best>.5) b1=B('Mes de un solo lugar',MESL[bm],esc(bk)+': '+pc(best)+' del gasto');
+    const byDay={}; rows.filter(emp).forEach(c=>{ const k=c.m*100+c.d; (byDay[k]=byDay[k]||new Set()).add(emp(c)); }); const pr={};
+    Object.values(byDay).forEach(s=>{ const a=[...s].sort(); for(let i=0;i<a.length;i++) for(let j=i+1;j<a.length;j++){ const k=a[i]+'\u0001'+a[j]; pr[k]=(pr[k]||0)+1; } });
+    const kp=maxKey(pr); if(kp!==null&&pr[kp]>=2){ const p=kp.split('\u0001'); b2=B('Combo del año',esc(p[0])+' + '+esc(p[1]),'el mismo día, '+pr[kp]+' veces'); }
+    add(TE,'DÓNDE','🎪',[b1,b2]); }
+  /* 23 */ { let b1=null,b2=null; const g1=rubGroups(rows,false), g0=pd?rubGroups(pd.rows.filter(c=>c.v>0),false):null;
+    if(g1&&g0){ const df=g1.map(z=>({k:z.k,df:z.v-((g0.find(q=>q.k===z.k)||{v:0}).v)})), up=top(df,z=>z.df), dn=low(df,z=>z.df); if(up&&dn&&up.df>0&&dn.df<0) b1=B('Rubro que más creció y que más cayó',esc(up.k)+' ▲ · '+esc(dn.k)+' ▼','+'+ff(up.df)+' y −'+ff(-dn.df)); }
+    const rv={}; rows.forEach(c=>{ const r=DATA.rubros&&DATA.rubros[(c.e||'').toLowerCase()]; if(r) (rv[c.m]=rv[c.m]||new Set()).add(rubroName(r)); }); const km=maxKey(Object.fromEntries(Object.keys(rv).map(k=>[k,rv[k].size])));
+    if(km!==null&&rv[km].size>=2) b2=B('Mes con más variedad de rubros',MESL[+km],rv[km].size+' rubros distintos');
+    add(GR,'DÓNDE','🌱',[b1,b2]); }
+  /* 24 */ { const rd=rows.filter(c=>c.v>=10000&&c.v%10000===0), r=top(rd,c=>c.v); let b2=null; const rr={}; rows.forEach(c=>{ const x=DATA.rubros&&DATA.rubros[(c.e||'').toLowerCase()]; if(x){ const k=rubroName(x); (rr[k]=rr[k]||new Set()).add(c.m); } });
+    const ka=Object.keys(rr).filter(k=>rr[k].size===nm&&nm>=3); if(ka.length) b2=B('Rubro de todos los meses',esc(ka[0]),nm+' de '+nm+' meses');
+    add(MA,'CURIOSIDADES','🔮',[r?B('Compra redonda',ff(r.v),esc(r.n)+' · '+fd(r.m,r.d)):null,b2]); }
+  /* 25 */ { const rec=[]; const prior=DATA.compras.filter(c=>!c.dev&&c.y<y); if(prior.length){
+      const pm=Math.max.apply(null,YEARS.filter(k=>k<y).map(k=>Math.max.apply(null,Y(k).mt))), mx=top(mon,i=>d.mt[i]); if(d.mt[mx]>pm) rec.push('Mes más caro de la historia: '+MESL[mx]);
+      const pb=Math.max.apply(null,YEARS.filter(k=>k<y).map(k=>Y(k).big?Y(k).big.v:0)); if(d.big&&d.big.v>pb) rec.push('Compra más grande de la historia: '+esc(d.big.n)); }
+    let b2=null; if(d.big){ const k=rows.filter(c=>c.m===d.big.m&&c.d===d.big.d).length; if(k>1) b2=B('Compras el día de tu compra más grande',k,fd(d.big.m,d.big.d)); }
+    add(MA,'CURIOSIDADES','🏅',[rec.length?B('Récords que rompiste',rec.length+(rec.length===1?' récord':' récords'),rec.join(' · ')):null,b2]); }
+  /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
+    const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
+  S.unshift({c:RD,ch:'',em:'⏪',b:[B('Tu año en','Micrédito',String(y))]});
+  S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el 31 de diciembre de '+(y+1))]});
+  return S;
+}
+/* ---------- música H: keygen alegre, generada en el celular y en bucle ---------- */
+let RWA=null;
+function rwMake(){
+  const SR=22050,bpm=132,beat=60/bpm,s16=beat/4,bars=16,trans=2,MIN=[0,3,7],MAJ=[0,4,7],prog=[[48,MAJ],[55,MAJ],[57,MIN],[53,MAJ]];
+  const LD=[[[0,1],[2,1],[1,2],[2,1],[0,1],[1,1],[2,1],[1,2]],[[2,1],[1,1],[0,1],[1,1],[2,1],[0,2],[2,1],[1,1]],[[0,2],[0,2],[2,1],[1,2],[0,2],[2,1],[1,1],[2,1]],[[1,2],[0,2],[2,1],[0,2],[1,2],[2,2],[0,2],[2,1]]];
+  const out=new Float32Array(Math.floor(bars*4*beat*SR)+SR), midi=n=>440*Math.pow(2,(n-69)/12);
+  const put=(x,at)=>{ const i0=Math.floor(at*SR); for(let k=0;k<x.length&&i0+k<out.length;k++) out[i0+k]+=x[k]; };
+  const adsr=(n,a,dd,s,r)=>{ const e=new Float32Array(n).fill(1),A=Math.floor(a*SR); let D=Math.floor(dd*SR); const R=Math.min(Math.floor(r*SR),n);
+    for(let k=0;k<A&&k<n;k++) e[k]=k/A; D=Math.min(D,Math.max(0,n-A)); for(let k=0;k<D;k++) e[A+k]=1+(s-1)*(k/Math.max(1,D-1)); for(let k=A+D;k<n;k++) e[k]=s;
+    for(let k=0;k<R;k++) e[n-R+k]*=1-k/Math.max(1,R-1); return e; };
+  const note=(f,dur,kind,vol,o)=>{ o=o||{}; const n=Math.floor(dur*SR),y=new Float32Array(n),e=adsr(n,o.a||.003,o.d||.06,o.s==null?.6:o.s,o.r||.04); let ph=0;
+    for(let k=0;k<n;k++){ const ff2=o.vib?f*(1+o.vib*Math.sin(2*Math.PI*5.5*k/SR)):f; ph=(ph+ff2/SR)%1; let w; if(kind==='pulse') w=(ph<(o.duty||.5)?1:-1)*.5; else if(kind==='saw') w=(2*ph-1)*.6; else w=(4*Math.abs(ph-.5)-1)*.9; y[k]=w*e[k]*vol; } return y; };
+  const kick=()=>{ const n=Math.floor(.22*SR),y=new Float32Array(n); let ph=0; for(let k=0;k<n;k++){ const t=k/SR; ph+=(140*Math.exp(-t*22)+45)/SR; y[k]=Math.sin(2*Math.PI*ph)*Math.exp(-t*13)*.8; } return y; };
+  const snare=()=>{ const n=Math.floor(.16*SR),y=new Float32Array(n); for(let k=0;k<n;k++){ const t=k/SR; y[k]=((Math.random()*2-1)*.33+Math.sin(2*Math.PI*190*t)*.4)*Math.exp(-t*24)*.45; } return y; };
+  const hat=()=>{ const n=Math.floor(.04*SR),y=new Float32Array(n); for(let k=0;k<n;k++) y[k]=(Math.random()*2-1)*.5*Math.exp(-k/SR*90)*.12; return y; };
+  for(let b=0;b<bars;b++){ const pr=prog[b%4],root=pr[0]+trans,ch=pr[1],t0=b*4*beat;
+    for(let k=0;k<16;k++){ const tt=t0+k*s16,arp=[0,1,2,1][k%4];
+      put(note(midi(root+24+ch[arp]),s16*.95,'pulse',.2,{duty:.5,d:.03,s:.5,r:.02}),tt);
+      if(k%2===0) put(note(midi(Math.floor(k/2)%4!==3?root-12:root-5),s16*1.9,'tri',.42,{a:.002,d:.05,s:.7,r:.03}),tt);
+      if(k%4===0) put(kick(),tt); if(k%8===4) put(snare(),tt); if(k%2===1) put(hat(),tt); }
+    if(b>=4) LD[b%4].forEach((p,k)=>put(note(midi(root+12+ch[p[0]]+12*(p[1]-1)+12),beat*.5,'saw',.19,{vib:.004,a:.004,d:.1,s:.5,r:.06}),t0+k*beat/2)); }
+  const len=Math.floor(bars*4*beat*SR),y=out.slice(0,len); let pk=0; for(let k=0;k<len;k++) pk=Math.max(pk,Math.abs(y[k])); for(let k=0;k<len;k++) y[k]=y[k]/pk*.85;
+  return {y:y,SR:SR};
+}
+function rwMusicStart(){
+  if(RWA) return;
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; const ctx=new AC(), m=rwMake(), buf=ctx.createBuffer(1,m.y.length,m.SR); buf.copyToChannel(m.y,0);
+    const g=ctx.createGain(); g.gain.value=RW.muted?0:.35; g.connect(ctx.destination); const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.connect(g); s.start(); RWA={ctx:ctx,g:g,s:s}; }catch(e){ RWA=null; }
+}
+function rwMusicStop(){ try{ if(RWA){ RWA.s.stop(); RWA.ctx.close(); } }catch(e){} RWA=null; }
+/* ---------- pantalla completa ---------- */
+let RW={S:[],i:0,muted:false};
+function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
+function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
+function rwDraw(){
+  const o=document.getElementById('rw'); if(!o) return; const N=RW.S.length, s=RW.S[RW.i], one=s.b.length===1;
+  o.style.background='linear-gradient(165deg,'+s.c+','+rwDark(s.c)+')';
+  let segs=''; for(let j=0;j<N;j++) segs+='<i class="'+(j<=RW.i?'f':'')+'"></i>';
+  const ico=RW.muted?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const bl=s.b.map(x=>'<div class="rb"><div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(rwSz(x.v)+(one?8:0))+'px">'+x.v+'</div><div class="rs">'+x.s+'</div></div>').join('');
+  const ft=RW.i===0?'Toca para empezar':RW.i===N-1?'Toca para cerrar':'Toca para continuar';
+  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+'<div class="rct"><div class="rem">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div><div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>';
+}
+function rwOpen(){
+  if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
+  rwClose(); RW.S=S; RW.i=0; const o=document.createElement('div'); o.id='rw'; document.body.appendChild(o);
+  o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rw]'); if(!t) return; ev.stopPropagation(); const a=t.dataset.rw;
+    if(a==='x'){ rwClose(); } else if(a==='snd'){ RW.muted=!RW.muted; if(!RWA&&!RW.muted) rwMusicStart(); if(RWA) RWA.g.gain.value=RW.muted?0:.35; rwDraw(); }
+    else if(a==='prev'){ if(RW.i>0){ RW.i--; rwDraw(); } }
+    else if(a==='next'){ if(RW.i===0) rwMusicStart(); if(RW.i<RW.S.length-1){ RW.i++; rwDraw(); } else rwClose(); } });
+  document.body.classList.add('rwopen'); rwDraw();
+}
+function rwClose(){ rwMusicStop(); const o=document.getElementById('rw'); if(o) o.remove(); document.body.classList.remove('rwopen'); }
+document.addEventListener('visibilitychange',function(){ try{ if(!RWA) return; if(document.hidden) RWA.ctx.suspend(); else RWA.ctx.resume(); }catch(e){} });
+
 /* ===== MiCMR beta · pantallas, rutas y eventos ===== */
 const $=id=>document.getElementById(id);
 function tabOf(r){ const k=r.split(':')[0]; if(k==='buscar') return 1; if(['mas','resp','orden'].includes(k)) return 2; return 0; }
@@ -1816,7 +2007,7 @@ const SCR={
    if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
    const cp=curPos(), y=YEARS[YEARS.length-1], d=Y(y), a=histAgg();
    const dk=themeEff()==='dark';
-   let h='<div class="anl full"><button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span><span class="bs b2">'+ff(d.tot)+'</span><span class="bs s b3">'+nn(d.n)+' · '+(y===cp.y?MESL[cp.m]:'Año cerrado')+'</span></button>'+
+   let h=rwHomeCard()+'<div class="anl full"><button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span><span class="bs b2">'+ff(d.tot)+'</span><span class="bs s b3">'+nn(d.n)+' · '+(y===cp.y?MESL[cp.m]:'Año cerrado')+'</span></button>'+
     '<div class="anr"><button class="big l" data-go="histyears" style="--cc:var(--p);background:var(--p)"><span class="tgl in p" role="button" tabindex="0" data-act="theme" aria-label="'+(dk?'Cambiar a tema claro':'Cambiar a tema oscuro')+'">'+svgI(dk?'sun':'moon',28,2)+'</span><span class="bic">'+svgI('trend',112,1.3)+'</span><span class="bt">Histórico</span></button>'+
     '<button class="big l" data-go="cmp" style="--cc:var(--t);background:var(--t)"><span class="bic">'+svgI('scale',112,1.3)+'</span><span class="bt">Comparar dos años</span><span class="bs s">Un año contra otro</span></button></div></div>';
    if(!OKT) OKT=Date.now()+(window.SPL||0);
@@ -1856,7 +2047,8 @@ const SCR={
  mas(){
    let h=head('Más','more','a');
    const it=[['load','Cargar Excel','Actualizar los datos','up','a'],['orden','Ordenar pantallas','Mover tarjetas y bloques','list','p'],['resp','Respaldo','Exportar e importar','box','t']];
-   h+='<div class="menu">'+it.map(m=>'<button class="mi" '+(m[0]==='load'?'data-act="load"':'data-go="'+m[0]+'"')+'><span class="mic" style="background:'+COL[m[4]]+'">'+svgI(m[3],18,2)+'</span><span><b>'+m[1]+'</b><em>'+m[2]+'</em></span>'+svgI('chev',18,2.2)+'</button>').join('')+'</div>';
+   if(RW_PREVIEW||rwInWindow()) it.splice(1,0,['rw','Tu año en Micrédito','Ver el Rewind'+(RW_PREVIEW?' (prueba)':''),'star','r']);
+   h+='<div class="menu">'+it.map(m=>'<button class="mi" '+(m[0]==='load'?'data-act="load"':m[0]==='rw'?'data-act="rw"':'data-go="'+m[0]+'"')+'><span class="mic" style="background:'+COL[m[4]]+'">'+svgI(m[3],18,2)+'</span><span><b>'+m[1]+'</b><em>'+m[2]+'</em></span>'+svgI('chev',18,2.2)+'</button>').join('')+'</div>';
    h+='<p class="note">Micrédito '+VER+'. Los datos quedan guardados solo en este navegador. Para cambiar de aparato o proteger tus datos, usa Respaldo.</p>';
    return h;
  },
@@ -1944,6 +2136,7 @@ document.addEventListener('click',e=>{
   if(a==='nread'){ nRead(); render(); }
   else if(a==='menu'){ const q=ROUTE.split(':'), k=q[0], hub=k==='ysec'?'year:'+q[1]:k==='hsec'?'hist':'cmpv:'+q[1]+':'+q[2]; const i=STACK.lastIndexOf(hub); if(i>=0) STACK=STACK.slice(0,i); ROUTE=hub; render(); window.scrollTo&&window.scrollTo(0,SPOS[hub]||0); stuckUpd(); }
   else if(a==='back'){ ROUTE=STACK.pop()||'home'; render(); window.scrollTo&&window.scrollTo(0,SPOS[ROUTE]||0); stuckUpd(); }
+  else if(a==='rw') rwOpen();
   else if(a==='load') $('xl').click();
   else if(a==='import') $('xj').click();
   else if(a==='export') doExport();
@@ -1981,7 +2174,7 @@ document.addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
   if(e.target.id==='xl') loadExcel(f); else if(e.target.id==='xj') importJson(f); e.target.value='';
 });
-themeApply(); loadAll(); render();
+themeApply(); loadAll(); render(); try{ rwAuto(); }catch(e){}
 
 
 (function(){document.querySelectorAll('.nv button').forEach(function(b){var m=b.innerHTML.match(/@@(\w+)@@/);if(m)b.innerHTML=b.innerHTML.replace(m[0],svgI(m[1],22,2));});})();
