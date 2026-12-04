@@ -1894,7 +1894,7 @@ function jRender(){
 }
 
 /* ===== 1.86 Rewind "Tu año en Micrédito" (pantalla completa, hasta 31 pantallas, música en bucle) ===== */
-const RW_PREVIEW=true; /* true = entrada de prueba en Más; poner false para dejar solo la ventana 31 dic - 1 ene */
+const RW_PREVIEW=false; /* true = entrada de prueba en Más; poner false para dejar solo la ventana 31 dic - 1 ene */
 const K_RWSEEN='micmr.rw.seen.v1';
 function rwNow(){ return new Date(); }
 function rwInWindow(){ const n=rwNow(), m=n.getMonth(), d=n.getDate(); return (m===11&&d===31)||(m===0&&d===1); }
