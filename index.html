@@ -1010,7 +1010,7 @@ function cumSeries(y){ const d=Y(y), last=lastMonthIdx(y); const out=[]; let s=0
 function rubroOf(c){ return rubroName(DATA.rubros[c.e.toLowerCase()]); }
 function groupBy(rows,keyf){ const m={}; rows.forEach(c=>{ const k=keyf(c); const kk=k.toLowerCase(); const o=m[kk]||(m[kk]={k,v:0,n:0}); o.v+=c.v; o.n++; }); return Object.values(m); }
 const COLEC=['amiibo'];
-const EMP_IGN=['empalme']; /* empresas ignoradas en rankings de empresas y rubros (siguen contando en totales, usos y búsqueda) */
+const EMP_IGN=[]; /* empresas ignoradas en rankings (vacía = todo se muestra; el Rewind agrega 'empalme' solo mientras arma sus pantallas) */
 function empIgn(k){ return EMP_IGN.indexOf(String(k).toLowerCase())>=0; }
 function empBase(){ const b=(DATA&&Array.isArray(DATA.base)&&DATA.base.length)?DATA.base:null; return b?b.filter(x=>!empIgn(x.k)):null; }
 /* Ranking por empresa: usa la lista de la hoja BASE DATOS (hist=1 → costo y usos tal cual la hoja; si no, regla "contiene" como el SUMIF del Excel) */
@@ -1834,7 +1834,8 @@ function rwAuto(){
   rwSeenSet(y); rwOpen();
 }
 /* ---------- cálculo de las pantallas ---------- */
-function rwSlides(y){
+function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ return rwSlides0(y); } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+function rwSlides0(y){
   const d=Y(y), rows=d.rows.filter(c=>c.v>0), n=rows.length, tot=sum(rows.map(c=>c.v));
   if(!n) return [];
   const py=prevYear(y), pd=py?Y(py):null, now=rwNow();
