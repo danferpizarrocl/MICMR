@@ -1759,22 +1759,23 @@ const K_NOT='micmr.notif.v1'; let NOT=[];
 function nLoad(){ try{ const o=JSON.parse(localStorage.getItem(K_NOT)||'[]'); NOT=Array.isArray(o)?o:[]; }catch(e){ NOT=[]; } }
 function nSave(){ try{ localStorage.setItem(K_NOT,JSON.stringify(NOT)); }catch(e){} }
 function nUnread(){ let n=0; NOT.forEach(e=>{ if(!e.read) n+=e.cards.length; }); return n; }
-function nRead(){ NOT.forEach(e=>{ e.read=true; }); nSave(); }
-function jShow(cards){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); }
+function nRead(){ NOT=[]; nSave(); }
+let NSHOW=[];
+function jShow(cards){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); JCARDS=cards; JI=0; jRender(); }
 function nScreen(){
-  nLoad(); const un=nUnread();
+  nLoad(); if(NOT.length){ NSHOW=NOT.slice(); nRead(); }
   let h='<div class="nt">'+ct('bell','Notificaciones','r');
-  if(!NOT.length) return h+'<div class="card"><p class="ms">No tienes notificaciones. Aparecen aquí cada vez que cargas tu Excel.</p></div></div>';
-  NOT.forEach(e=>{ const d=new Date(e.ts), fe=d.getDate()+' '+MESL[d.getMonth()].toLowerCase().slice(0,3)+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    h+='<div class="ms ntd">Carga del '+fe+(e.read?'':' · <b class="ntn">nuevo</b>')+'</div>';
-    e.cards.forEach(c=>{ h+='<section class="card cc'+(e.read?'':' ntu')+'" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
-  if(un>0) h+='<button class="btn" data-act="nread" type="button">Marcar como leídas</button>';
-  return h+'</div>';
+  if(!NSHOW.length) return h+'<div class="card"><p class="ms">No tienes notificaciones nuevas. Aparecen aquí cada vez que cargas tu Excel.</p></div></div>';
+  NSHOW.forEach(e=>{ const d=new Date(e.ts), fe=d.getDate()+' '+MESL[d.getMonth()].toLowerCase().slice(0,3)+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    h+='<div class="ms ntd">Carga del '+fe+'</div>';
+    e.cards.forEach(c=>{ h+='<section class="card cc" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
+  return h+'<div style="height:90px"></div></div>';
 }
 function bellUpd(){
   let b=document.getElementById('bell'); const k=ROUTE.split(':')[0];
-  if(!DATA||k==='notif'){ if(b) b.remove(); return; }
+  if(k!=='notif') NSHOW=[];
   nLoad(); const un=nUnread();
+  if(!DATA||k==='notif'||un===0){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement('button'); b.id='bell'; b.type='button'; b.setAttribute('data-go','notif'); document.body.appendChild(b); }
   b.className=un>0?'on':''; b.setAttribute('aria-label','Notificaciones'+(un>0?', '+un+' sin leer':''));
   b.innerHTML=svgI('bell',24,2)+(un>0?'<span>'+un+'</span>':'');
