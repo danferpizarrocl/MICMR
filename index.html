@@ -815,6 +815,24 @@ body.rwopen{overflow:hidden}
 @keyframes rwcard{0%{transform:translateX(0) rotate(-12deg)}100%{transform:translateX(115vw) rotate(12deg)}}
 @keyframes rwshine{0%{transform:translateX(0)}70%,100%{transform:translateX(400%)}}
 
+/* 1.93 efectos: olas, líneas onduladas, lluvia de números, rayos; lámina de resumen */
+#rw .rfx svg.wv{position:absolute;left:0;bottom:0;width:200%;height:140px;fill:rgba(255,255,255,.13);animation:rwwave 9s linear infinite}
+#rw .rfx svg.wv.w2{fill:rgba(255,255,255,.09);animation-duration:14s;animation-direction:reverse}
+#rw .rfx svg.wl{position:absolute;left:0;width:200%;height:40px;fill:none;stroke:rgba(255,255,255,.25);stroke-width:2.5;animation:rwwave linear infinite}
+#rw .rfx svg.wl path{vector-effect:non-scaling-stroke;fill:none}
+#rw .rfx b.dg{font-size:16px;font-weight:700;opacity:.35;font-family:ui-monospace,Menlo,Consolas,monospace}
+#rw .rfx span.ry{position:absolute;left:-360px;top:-360px;width:720px;height:720px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.14) 0deg 10deg,transparent 10deg 30deg);animation:rwrot 30s linear infinite}
+@keyframes rwwave{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes rwrot{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+#rw .rct.sm{justify-content:flex-start;align-items:stretch;text-align:left;padding:74px 18px 48px;gap:8px;overflow-y:auto}
+#rw .sh1{font-size:32px;font-weight:800;letter-spacing:-.8px;line-height:1}#rw .sh1 small{display:block;font-size:13px;font-weight:700;opacity:.85;letter-spacing:0;margin-bottom:3px}
+#rw .sb{background:rgba(255,255,255,.14);border-radius:16px;padding:9px 13px}#rw .sb h2{margin:0 0 3px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;opacity:.9}
+#rw .sr{display:flex;align-items:baseline;gap:9px;padding:3px 0;border-top:1px solid rgba(255,255,255,.18)}#rw .sb h2+.sr{border-top:0}
+#rw .sn{font-size:19px;font-weight:800;width:18px}#rw .sk{flex:1;font-size:16px;font-weight:800;overflow-wrap:anywhere}#rw .sv{font-size:13px;font-weight:700;opacity:.92}
+#rw .s2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rw .st{background:rgba(255,255,255,.14);border-radius:16px;padding:9px 12px}
+#rw .st span{font-size:11px;font-weight:700;opacity:.9}#rw .st b{display:block;font-size:20px;letter-spacing:-.4px;margin-top:2px;overflow-wrap:anywhere}#rw .st b.rv{font-size:20px;margin:2px 0 0}
+#rw .sa{text-align:center;font-size:14px;font-weight:700;margin-top:2px}#rw .sa b{display:block;font-size:21px;margin-top:1px}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1905,7 +1923,7 @@ function rwSlides0(y){
   const fromDoy=k=>{ const t=new Date(Date.UTC(y,0,k)); return {m:t.getUTCMonth(),d:t.getUTCDate()}; };
   const leap=(y%4===0&&y%100!==0)||y%400===0, diy=leap?366:365, days=(y===now.getFullYear())?doy(y,now.getMonth(),now.getDate()):diy;
   const mon=[...Array(12).keys()].filter(i=>d.mu[i]>0), nm=mon.length, avgM=tot/nm;
-  const B=(l,v,s,i)=>({l:l,v:String(v),s:s||'',i:i||''});
+  const B=(l,v,s,i,iz)=>({l:l,v:String(v),s:s||'',i:i||'',iz:iz||0});
   const top=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)>f(a))?c:a,null), low=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)<f(a))?c:a,null);
   const cnt=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+1; }); return o; };
   const sumBy=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+c.v; }); return o; };
@@ -1938,8 +1956,8 @@ function rwSlides0(y){
   /* 10 */ { const k=new Set(rows.map(c=>doy(y,c.m,c.d))).size; add(OR,'COMPRAS','📆',[B('Días con al menos una compra',k,'de '+days+' días'),B('Días sin gastar',Math.max(0,days-k),'')]); }
   /* 11 */ { const key=c=>c.y*1e4+c.m*100+c.d, ord=rows.slice().sort((a,b)=>key(a)-key(b)), f=ord[0], l=ord[ord.length-1];
     const x=sum(rows.filter(c=>c.m===11&&c.d===25).map(c=>c.v)), bd=sum(rows.filter(c=>c.m===5&&c.d>=14&&c.d<=16).map(c=>c.v));
-    let b2; if(x+bd>0) b2=B('Navidad y cumpleaños',ff(x+bd),'Navidad: '+(x?ff(x):'sin compras')+' · '+(bd?'cumpleaños: '+ff(bd):'No compraste nada en tu cumpleaños')); else b2=B('Navidad y cumpleaños','Sin compras','No compraste nada en tu cumpleaños ni en Navidad');
-    add(OR,'COMPRAS','🎂',[B('Primera y última compra',fd(f.m,f.d)+' · '+fd(l.m,l.d),esc(f.n)+' ('+ff(f.v)+') y '+esc(l.n)+' ('+ff(l.v)+')'),b2]); }
+    add(OR,'COMPRAS','📍',[B('Primera compra',fd(f.m,f.d),esc(f.n)+' · '+ff(f.v),'🚀'),B('Última compra',fd(l.m,l.d),esc(l.n)+' · '+ff(l.v),'🏁')]);
+    add(OR,'COMPRAS','🎁',[B('Tu cumpleaños',bd>0?ff(bd):'Sin compras',bd>0?'compras del 14 al 16 de junio':'No compraste nada en tu cumpleaños','🎂'),B('Navidad',x>0?ff(x):'Sin compras',x>0?'compras del 25 de diciembre':'No compraste nada en Navidad','🎄')]); }
   /* 12 */ { const pend=d.cuotas.filter(c=>c.fa>0), pv=sum(pend.map(c=>c.fa||0));
     add(OR,'COMPRAS','💳',[pend.length?B('Cuotas que pasan a '+(y+1),pend.length+(pend.length===1?' compra':' compras'),ff(pv)+' comprometidos'):null,d.devs.length?B('Devoluciones',d.devs.length,ff(d.devV)+' recuperados'):null]); }
   /* 12b · cuotas del año */ { const cu=d.cuotas.filter(c=>c.v>0); if(cu.length){ const pg=sum(cu.map(c=>c.pg||0)), fa=sum(cu.map(c=>c.fa||0));
@@ -1969,8 +1987,8 @@ function rwSlides0(y){
       if(g1&&g0){ const ns=g1.filter(z=>z.v>0&&!(g0.find(q=>q.k===z.k)||{v:0}).v); if(ns.length){ const t=top(ns,z=>z.v); b2=B('Rubro nuevo',esc(t.k),'nuevo este año · '+ff(t.v)); } } }
     add(GR,'DÓNDE','🆕',[b1,b2]); }
   /* 20 */ { const em=c=>emp(c), mm={}; rows.filter(emp).forEach(c=>{ const k=em(c); (mm[k]=mm[k]||new Set()).add(c.m); }); let kf=null; for(const k in mm) if(kf===null||mm[k].size>mm[kf].size) kf=k;
-    let b2=null; if(pd){ const pr=pd.rows.filter(c=>c.v>0&&emp(c)), cur=new Set(rows.filter(emp).map(c=>em(c).toLowerCase())), ps=sumBy(pr.filter(c=>!cur.has(em(c).toLowerCase())),c=>em(c)), kk=maxKey(ps); if(kk!==null) b2=B('La que dejaste',esc(kk),'la usaste en '+py+', este año no'); }
-    add(TE,'DÓNDE','💙',[mm[kf]&&mm[kf].size>=2?B('Empresa más fiel',esc(kf),mm[kf].size+' de '+nm+' meses'):null,b2]); }
+    let b2=null; if(pd){ const pr=pd.rows.filter(c=>c.v>0&&emp(c)), cur=new Set(rows.filter(emp).map(c=>em(c).toLowerCase())), ps=sumBy(pr.filter(c=>!cur.has(em(c).toLowerCase())),c=>em(c)), kk=maxKey(ps); if(kk!==null) b2=B('La que dejaste',esc(kk),'la usaste en '+py+', este año no','💔',28); }
+    add(TE,'DÓNDE','❤️',[mm[kf]&&mm[kf].size>=2?B('Empresa más fiel',esc(kf),mm[kf].size+' de '+nm+' meses'):null,b2]); }
   /* 21 */ { let b1=null,b2=null; if(pd){ const em=c=>emp(c), a=sumBy(rows.filter(emp),em), p=sumBy(pd.rows.filter(c=>c.v>0&&emp(c)),em), df={}; Object.keys(a).forEach(k=>{ df[k]=a[k]-(p[k]||0); }); Object.keys(p).forEach(k=>{ if(!(k in df)) df[k]=-p[k]; });
       const ks=Object.keys(df), up=ks.reduce((x,k)=>(x===null||df[k]>df[x])?k:x,null), dn=ks.reduce((x,k)=>(x===null||df[k]<df[x])?k:x,null);
       if(up!==null&&df[up]>0) b1=B('La que más subió',esc(up),'▲ '+ff(df[up])); if(dn!==null&&df[dn]<0) b2=B('La que más bajó',esc(dn),'▼ '+ff(-df[dn])); }
@@ -1997,6 +2015,9 @@ function rwSlides0(y){
   /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
   /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),'','💰'),B('Compras',nn(ar.length),'','🧾')]); }
+  /* 28 · resumen final */ { const tg=groupEmp(rows,false).filter(z=>z.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(z=>[esc(z.k),ff(z.v)]), rg2=rubGroups(rows,false), tr3=(rg2||[]).filter(z=>z.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(z=>[esc(z.k),ff(z.v)]);
+    const mx2=top(mon,i=>d.mt[i]), dsum=sumBy(rows,c=>c.m*100+c.d), kdd=maxKey(dsum), nom2=(tr3.length?(rg2.filter(z=>z.v>0).sort((a,b)=>b.v-a.v)[0].k):(tg.length?tg[0][0]:null));
+    if(tg.length||tr3.length) S.push({c:'#7b3fe4',ch:'',em:'📋',sum:{y:y,emp:tg,rub:tr3,tot:ff(tot),n:nn(n),mes:MESL[mx2],dia:fd(Math.floor(kdd/100),kdd%100),ap:nom2?'El Rey de '+esc(nom2):''},b:[]}); }
   S.unshift({c:RD,ch:'',em:'⏪',b:[B('Tu año en','Micrédito',String(y))]});
   S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el próximo año<br><span style="opacity:.75">Cada compra será un capítulo nuevo.</span>')]});
   rwAssignFx(S);
@@ -2004,40 +2025,63 @@ function rwSlides0(y){
 }
 /* ---------- música H: keygen alegre, generada en el celular y en bucle ---------- */
 let RWA=null;
-function rwMake(){
-  const SR=22050,bpm=132,beat=60/bpm,s16=beat/4,bars=16,trans=2,MIN=[0,3,7],MAJ=[0,4,7],prog=[[48,MAJ],[55,MAJ],[57,MIN],[53,MAJ]];
+const RW_TRK=['H','F','G','B']; /* pistas en orden: se reparten en tramos iguales entre todas las pantallas */
+const RW_CFG={
+  H:{bpm:132,trans:2,prog:[[48,'M'],[55,'M'],[57,'m'],[53,'M']],ls:4,duty:[.5,.5],b16:false,dk:false,lv:.19,av:.2,sus:false},
+  F:{bpm:112,trans:-2,prog:[[57,'m'],[53,'M'],[48,'M'],[52,'M']],ls:2,duty:[.5,.25],b16:false,dk:false,lv:.2,av:.16,sus:true},
+  G:{bpm:150,trans:-5,prog:[[57,'m'],[57,'m'],[55,'M'],[53,'M']],ls:4,duty:[.125,.25],b16:true,dk:true,lv:.16,av:.2,sus:false}};
+function rwMake(id){
+  const SR=22050, MIN=[0,3,7], MAJ=[0,4,7], midi=n=>440*Math.pow(2,(n-69)/12), B_=id==='B', cf=RW_CFG[id]||RW_CFG.H;
+  const bpm=B_?118:cf.bpm, beat=60/bpm, s16=beat/4, bars=B_?8:16;
   const LD=[[[0,1],[2,1],[1,2],[2,1],[0,1],[1,1],[2,1],[1,2]],[[2,1],[1,1],[0,1],[1,1],[2,1],[0,2],[2,1],[1,1]],[[0,2],[0,2],[2,1],[1,2],[0,2],[2,1],[1,1],[2,1]],[[1,2],[0,2],[2,1],[0,2],[1,2],[2,2],[0,2],[2,1]]];
-  const out=new Float32Array(Math.floor(bars*4*beat*SR)+SR), midi=n=>440*Math.pow(2,(n-69)/12);
+  const out=new Float32Array(Math.floor(bars*4*beat*SR)+SR);
   const put=(x,at)=>{ const i0=Math.floor(at*SR); for(let k=0;k<x.length&&i0+k<out.length;k++) out[i0+k]+=x[k]; };
   const adsr=(n,a,dd,s,r)=>{ const e=new Float32Array(n).fill(1),A=Math.floor(a*SR); let D=Math.floor(dd*SR); const R=Math.min(Math.floor(r*SR),n);
     for(let k=0;k<A&&k<n;k++) e[k]=k/A; D=Math.min(D,Math.max(0,n-A)); for(let k=0;k<D;k++) e[A+k]=1+(s-1)*(k/Math.max(1,D-1)); for(let k=A+D;k<n;k++) e[k]=s;
     for(let k=0;k<R;k++) e[n-R+k]*=1-k/Math.max(1,R-1); return e; };
   const note=(f,dur,kind,vol,o)=>{ o=o||{}; const n=Math.floor(dur*SR),y=new Float32Array(n),e=adsr(n,o.a||.003,o.d||.06,o.s==null?.6:o.s,o.r||.04); let ph=0;
-    for(let k=0;k<n;k++){ const ff2=o.vib?f*(1+o.vib*Math.sin(2*Math.PI*5.5*k/SR)):f; ph=(ph+ff2/SR)%1; let w; if(kind==='pulse') w=(ph<(o.duty||.5)?1:-1)*.5; else if(kind==='saw') w=(2*ph-1)*.6; else w=(4*Math.abs(ph-.5)-1)*.9; y[k]=w*e[k]*vol; } return y; };
+    for(let k=0;k<n;k++){ const ff2=o.vib?f*(1+o.vib*Math.sin(2*Math.PI*5.5*k/SR)):f; ph=(ph+ff2/SR)%1; let w; if(kind==='pulse') w=(ph<(o.duty||.5)?1:-1)*.5; else if(kind==='saw') w=(2*ph-1)*.6; else if(kind==='sin3') w=Math.sin(2*Math.PI*ph)+.3*Math.sin(4*Math.PI*ph)+.1*Math.sin(6*Math.PI*ph); else w=(4*Math.abs(ph-.5)-1)*.9; y[k]=w*e[k]*vol; } return y; };
   const kick=()=>{ const n=Math.floor(.22*SR),y=new Float32Array(n); let ph=0; for(let k=0;k<n;k++){ const t=k/SR; ph+=(140*Math.exp(-t*22)+45)/SR; y[k]=Math.sin(2*Math.PI*ph)*Math.exp(-t*13)*.8; } return y; };
+  const kickB=()=>{ const n=Math.floor(.25*SR),y=new Float32Array(n); let ph=0; for(let k=0;k<n;k++){ const t=k/SR; ph+=(120*Math.exp(-t*18)+40)/SR; y[k]=Math.sin(2*Math.PI*ph)*Math.exp(-t*12)*.7; } return y; };
   const snare=()=>{ const n=Math.floor(.16*SR),y=new Float32Array(n); for(let k=0;k<n;k++){ const t=k/SR; y[k]=((Math.random()*2-1)*.33+Math.sin(2*Math.PI*190*t)*.4)*Math.exp(-t*24)*.45; } return y; };
   const hat=()=>{ const n=Math.floor(.04*SR),y=new Float32Array(n); for(let k=0;k<n;k++) y[k]=(Math.random()*2-1)*.5*Math.exp(-k/SR*90)*.12; return y; };
-  for(let b=0;b<bars;b++){ const pr=prog[b%4],root=pr[0]+trans,ch=pr[1],t0=b*4*beat;
+  const hatB=()=>{ const n=Math.floor(.06*SR),y=new Float32Array(n); for(let k=0;k<n;k++) y[k]=(Math.random()+Math.random()+Math.random()-1.5)*2*Math.exp(-k/SR*70)*.12; return y; };
+  if(B_){ const PB=[[57,[57,60,64]],[53,[53,57,60]],[48,[48,52,55]],[55,[55,59,62]]];
+    for(let b=0;b<bars;b++){ const root=PB[b%4][0], ch=PB[b%4][1], t0=b*4*beat;
+      for(let k=0;k<4;k++){ put(kickB(),t0+k*beat); put(hatB(),t0+k*beat+beat/2); put(note(midi(root-12),beat*.45,'tri',.45,{a:.005,d:.1,s:.6,r:.08}),t0+k*beat+beat/2); }
+      for(let k=0;k<16;k++){ const nn2=ch[[0,1,2,1][k%4]]+12+(k%8>=4?12:0); put(note(midi(nn2),beat*.5,'sin3',.2,{a:.005,d:.1,s:.1,r:.15}),t0+k*beat/4); } } }
+  else for(let b=0;b<bars;b++){ const pr=cf.prog[b%4],root=pr[0]+cf.trans,ch=pr[1]==='m'?MIN:MAJ,t0=b*4*beat;
     for(let k=0;k<16;k++){ const tt=t0+k*s16,arp=[0,1,2,1][k%4];
-      put(note(midi(root+24+ch[arp]),s16*.95,'pulse',.2,{duty:.5,d:.03,s:.5,r:.02}),tt);
-      if(k%2===0) put(note(midi(Math.floor(k/2)%4!==3?root-12:root-5),s16*1.9,'tri',.42,{a:.002,d:.05,s:.7,r:.03}),tt);
-      if(k%4===0) put(kick(),tt); if(k%8===4) put(snare(),tt); if(k%2===1) put(hat(),tt); }
-    if(b>=4) LD[b%4].forEach((p,k)=>put(note(midi(root+12+ch[p[0]]+12*(p[1]-1)+12),beat*.5,'saw',.19,{vib:.004,a:.004,d:.1,s:.5,r:.06}),t0+k*beat/2)); }
+      put(note(midi(root+24+ch[arp]),s16*.95,'pulse',cf.av,{duty:cf.duty[Math.floor(k/4)%2],d:.03,s:.5,r:.02}),tt);
+      if(cf.b16||k%2===0) put(note(midi(Math.floor(k/2)%4!==3?root-12:root-5),s16*(cf.b16?.95:1.9),'tri',.42,{a:.002,d:.05,s:.7,r:.03}),tt);
+      if(k%4===0) put(kick(),tt); if(cf.dk&&k%8===6) put(kick(),tt); if(k%8===4) put(snare(),tt); if(k%2===1) put(hat(),tt); }
+    if(b>=cf.ls) LD[b%4].forEach((p,k)=>put(note(midi(root+12+ch[p[0]]+12*(p[1]-1)+12),beat*(cf.sus?.95:.5),'saw',cf.lv,{vib:.004,a:.004,d:.1,s:.5,r:.06}),t0+k*beat/2)); }
   const len=Math.floor(bars*4*beat*SR),y=out.slice(0,len); let pk=0; for(let k=0;k<len;k++) pk=Math.max(pk,Math.abs(y[k])); for(let k=0;k<len;k++) y[k]=y[k]/pk*.85;
   return {y:y,SR:SR};
 }
+/* reparto equitativo: la pista depende de la posición de la pantalla entre todas (tramos iguales) */
+function rwTrackFor(i,n){ return RW_TRK[Math.min(RW_TRK.length-1,Math.floor(i*RW_TRK.length/Math.max(1,n)))]; }
+function rwBuf(id){ if(!RWA) return null; if(!RWA.tr[id]){ const m=rwMake(id), b=RWA.ctx.createBuffer(1,m.y.length,m.SR); b.copyToChannel(m.y,0); RWA.tr[id]=b; } return RWA.tr[id]; }
+function rwPlay(id){ if(!RWA||RWA.cur===id) return; const ctx=RWA.ctx, now=ctx.currentTime, FD=1;
+  const gn=ctx.createGain(); gn.gain.setValueAtTime(RWA.cur?0:1,now); if(RWA.cur) gn.gain.linearRampToValueAtTime(1,now+FD); gn.connect(RWA.g);
+  const s=ctx.createBufferSource(); s.buffer=rwBuf(id); s.loop=true; s.connect(gn); s.start();
+  if(RWA.src){ const o=RWA.src; try{ o.gn.gain.cancelScheduledValues(now); o.gn.gain.setValueAtTime(o.gn.gain.value,now); o.gn.gain.linearRampToValueAtTime(0,now+FD); o.s.stop(now+FD+.1); }catch(e){} }
+  RWA.src={s:s,gn:gn}; RWA.cur=id; }
+function rwMusicSync(){ if(!RWA||!RW||!RW.S.length) return; try{ rwPlay(rwTrackFor(RW.i,RW.S.length)); }catch(e){} }
 function rwMusicStart(){
   if(RWA) return;
-  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; const ctx=new AC(), m=rwMake(), buf=ctx.createBuffer(1,m.y.length,m.SR); buf.copyToChannel(m.y,0);
-    const g=ctx.createGain(); g.gain.value=RW.muted?0:.35; g.connect(ctx.destination); const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.connect(g); s.start(); RWA={ctx:ctx,g:g,s:s}; }catch(e){ RWA=null; }
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; const ctx=new AC(); const g=ctx.createGain(); g.gain.value=RW.muted?0:.35; g.connect(ctx.destination);
+    RWA={ctx:ctx,g:g,tr:{},cur:null,src:null}; rwMusicSync();
+    const pre=function(k){ if(!RWA||k>=RW_TRK.length) return; setTimeout(function(){ try{ rwBuf(RW_TRK[k]); }catch(e){} pre(k+1); },2500); }; pre(1);
+  }catch(e){ RWA=null; }
 }
-function rwMusicStop(){ try{ if(RWA){ RWA.s.stop(); RWA.ctx.close(); } }catch(e){} RWA=null; }
+function rwMusicStop(){ try{ if(RWA){ if(RWA.src) RWA.src.s.stop(); RWA.ctx.close(); } }catch(e){} RWA=null; }
 /* ---------- pantalla completa ---------- */
 let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
 /* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
-const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','💙':'pulse','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing'};
+const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
   const kind=s.fx||''; if(!kind) return '';
@@ -2046,21 +2090,30 @@ function rwFxHtml(s){ if(rwReduced()) return '';
   if(kind==='conf'){ for(i=0;i<28;i++) h+='<i class="cf" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.2,6.2).toFixed(2))+';background:'+cols[i%6]+'"></i>'; }
   else if(kind==='fw'){ for(i=0;i<5;i++){ const x=rnd(15,85).toFixed(1), y=rnd(14,50).toFixed(1), dl=(i*0.7).toFixed(2);
       for(k=0;k<14;k++){ const a=k/14*Math.PI*2, r=rnd(70,125); h+='<i class="fw" style="left:'+x+'%;top:'+y+'%;background:'+cols[(i+k)%6]+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px;animation-delay:'+dl+'s"></i>'; } } }
-  else if(kind==='rip'){ for(i=0;i<4;i++) h+='<span class="rp" style="animation-delay:'+(i*0.75).toFixed(2)+'s"></span>'; }
+  else if(kind==='wave'){ const sp=function(a,pe,ph){ let d='M0,140 L0,'+(60+a*Math.sin(ph)).toFixed(1); for(let x=10;x<=780;x+=10) d+=' L'+x+','+(60+a*Math.sin(2*Math.PI*x/pe+ph)).toFixed(1); return d+' L780,140 Z'; };
+    h+='<svg class="wv" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(14,390,0)+'"/></svg><svg class="wv w2" viewBox="0 0 780 140" preserveAspectRatio="none"><path d="'+sp(10,195,1.6)+'"/></svg>'; }
+  else if(kind==='wavy'){ for(i=0;i<4;i++){ let d='M0,20'; const ph=rnd(0,6); for(let x=10;x<=780;x+=10) d+=' L'+x+','+(20+11*Math.sin(2*Math.PI*x/(390/(1+i%2))+ph)).toFixed(1);
+      h+='<svg class="wl" style="top:'+(14+i*21)+'%;animation-duration:'+(11+i*3)+'s;animation-direction:'+(i%2?'reverse':'normal')+'" viewBox="0 0 780 40" preserveAspectRatio="none"><path d="'+d+'"/></svg>'; } }
+  else if(kind==='rain'){ const dg='0123456789$'; for(i=0;i<24;i++) h+='<b class="dg" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.4,6.4).toFixed(2))+'">'+dg[Math.floor(R()*dg.length)]+'</b>'; }
+  else if(kind==='rays'){ h+='<span class="ry"></span>'; }
   else if(kind==='star'){ for(i=0;i<10;i++) h+='<b class="sp" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(1.6,3.2).toFixed(2))+';top:'+Math.round(rnd(8,88))+'%">✨</b>';
     for(i=0;i<3;i++) h+='<span class="ss" style="left:'+Math.round(rnd(0,55))+'%;top:'+Math.round(rnd(5,40))+'%;animation-delay:'+(i*1.4).toFixed(1)+'s"></span>'; }
   else if(kind==='line'){ let d='', y=210; for(i=0;i<9;i++){ y=Math.max(40,Math.min(230,y-rnd(-22,34))); d+=(i?'L':'M')+(i*48.75).toFixed(0)+','+y.toFixed(0)+' '; }
     h+='<svg class="ln" viewBox="0 0 390 260" preserveAspectRatio="none"><path d="'+d+'"/></svg>'; }
   else if(kind==='bars'){ for(i=0;i<16;i++) h+='<span class="br" style="left:'+(i*6.25).toFixed(2)+'%;animation-delay:'+rnd(0,1.6).toFixed(2)+'s;animation-duration:'+rnd(1.2,2.4).toFixed(2)+'s"></span>'; }
   else if(kind==='card'){ for(i=0;i<5;i++) h+='<b class="cd" style="top:'+Math.round(rnd(10,86))+'%;animation-delay:'+(i*1.1).toFixed(1)+'s;animation-duration:'+rnd(4,6.5).toFixed(2)+'s">💳</b>'; }
-  else if(kind==='shine'){ h+='<span class="sh"></span>'; }
   else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
     for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
   return h+'</div>'; }
-function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎂':'bal','🍂':'leaf','📖':'conf','🎬':'fw'}, SOFT={'🧾':'card','🪙':'coin','📈':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','rip','line','bars','shine','card','star']; let prev='', pi=0;
+function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw'}, SOFT={'🧾':'card','🪙':'coin','📈':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','wavy','card','rays','star']; let prev='', pi=0;
   S.forEach(function(s,i){ let f=FIX[s.em]||SOFT[s.em]||''; const nx=S[i+1]?(FIX[S[i+1].em]||''):'';
     if(!f||f===prev){ for(let k=0;k<POOL.length;k++){ const c=POOL[(pi+k)%POOL.length]; if(c!==prev&&c!==nx){ f=c; pi=(pi+k+1)%POOL.length; break; } } }
     s.fx=f; prev=f; }); }
+function rwSumHtml(m){ const rows=function(a){ return a.map(function(z,i){ return '<div class="sr"><span class="sn">'+(i+1)+'</span><span class="sk">'+z[0]+'</span><span class="sv">'+z[1]+'</span></div>'; }).join(''); };
+  return '<div class="sh1"><small>Tu año en resumen</small>'+m.y+'</div>'+(m.emp.length?'<div class="sb"><h2>🏆 Empresas</h2>'+rows(m.emp)+'</div>':'')+(m.rub.length?'<div class="sb"><h2>🏷️ Rubros</h2>'+rows(m.rub)+'</div>':'')
+   +'<div class="s2"><div class="st"><span>💰 Gastaste</span><b class="rv">'+m.tot+'</b></div><div class="st"><span>🛍️ Compras</span><b class="rv">'+m.n+'</b></div></div>'
+   +'<div class="s2"><div class="st"><span>📅 Mes más caro</span><b>'+m.mes+'</b></div><div class="st"><span>🗓️ Día más caro</span><b>'+m.dia+'</b></div></div>'
+   +(m.ap?'<div class="sa">😎 Tu apodo del año<b>'+m.ap+'</b></div>':''); }
 function rwRip(o){ const e=o.querySelector('.rem'), rs=o.querySelectorAll('.rfx span.rp'); if(!e||!rs.length) return; rs.forEach(function(r){ r.style.left=(e.offsetLeft+e.offsetWidth/2)+'px'; r.style.top=(e.offsetTop+e.offsetHeight/2)+'px'; }); }
 function rwCount(o){ if(rwReduced()) return;
   o.querySelectorAll('.rv').forEach(function(el){ const t=el.textContent, m=t.match(/^(\$?)([\d.]+)(?:,(\d+))?(%?)$/); if(!m) return;
@@ -2071,13 +2124,13 @@ function rwCount(o){ if(rwReduced()) return;
     (function st(now){ if(!document.body.contains(el)) return; const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3); el.textContent=k<1?fmt(target*e):t; if(k<1) requestAnimationFrame(st); })(t0); }); }
 function rwDraw(){
   const o=document.getElementById('rw'); if(!o) return; const N=RW.S.length, s=RW.S[RW.i], one=s.b.length===1;
-  o.style.background='linear-gradient(165deg,'+s.c+','+rwDark(s.c)+')';
+  o.style.background=s.sum?'linear-gradient(165deg,#7b3fe4,#c2188a 70%,#650a48)':'linear-gradient(165deg,'+s.c+','+rwDark(s.c)+')';
   let segs=''; for(let j=0;j<N;j++) segs+='<i class="'+(j<=RW.i?'f':'')+'"></i>';
   const ico=RW.muted?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   const eqs=s.b.length>1&&s.b.every(x=>x.i)?Math.min.apply(null,s.b.map(x=>rwSz(x.v)))+6:0;
-   const bl=s.b.map(x=>'<div class="rb">'+(x.i?'<div class="rbi">'+x.i+'</div>':'')+'<div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(eqs||(rwSz(x.v)+(one?8:0)))+'px">'+x.v+'</div>'+(x.s?'<div class="rs">'+x.s+'</div>':'')+'</div>').join('');
+   const bl=s.b.map(x=>'<div class="rb">'+(x.i?'<div class="rbi"'+(x.iz?' style="font-size:'+x.iz+'px"':'')+'>'+x.i+'</div>':'')+'<div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(eqs||(rwSz(x.v)+(one?8:0)))+'px">'+x.v+'</div>'+(x.s?'<div class="rs">'+x.s+'</div>':'')+'</div>').join('');
   const ft=RW.i===0?'Toca para empezar':RW.i===N-1?'Toca para cerrar':'Toca para continuar';
-  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct"><div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o); rwRip(o);
+  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct'+(s.sum?' sm':'')+'">'+(s.sum?rwSumHtml(s.sum):'<div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl)+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o); rwRip(o); rwMusicSync();
 }
 function rwOpen(){
   if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
