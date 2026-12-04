@@ -721,6 +721,20 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 /* v1.83 capsula en curso: una sola linea y mas compacta */
 .ci{font-size:12px!important;white-space:nowrap;display:inline-block}
 
+/* 1.84 campana flotante y pantalla Notificaciones */
+#bell{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:1.5px solid var(--bd);background:var(--card);color:var(--mu);display:flex;align-items:center;justify-content:center;z-index:22;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#bell.on{background:#e0101e;border-color:#e0101e;color:#fff}
+#bell span{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--card);color:#e0101e;border:1.5px solid #e0101e;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.nt .ntd{margin:12px 0 6px;font-weight:700}.nt .ntn{background:#e0101e;color:#fff;border-radius:10px;padding:1px 8px;font-size:11.5px}
+.nt .ntu{border-color:#e0101e!important}
+.nt .jl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.nt .jl li{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;line-height:1.3}
+.nt .jl li b{font-weight:800;text-align:right;white-space:nowrap}
+.nt .jl li.jlast{flex-wrap:wrap}.nt .jl li.jlast em{flex:0 0 100%;font-style:normal;font-size:13.5px;opacity:.85;overflow-wrap:anywhere}
+.nt .jh li{justify-content:flex-start;align-items:flex-start;gap:10px}.nt .jh li i{flex:none;display:flex;margin-top:1px}
+.nt .jp{margin:4px 0;font-size:15px;font-weight:600}.nt .jw{margin:8px 0 0;font-size:13px;font-weight:800}
+.nt>.btn{margin:12px 0 90px;width:100%}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1740,7 +1754,31 @@ function jCards(OLD,d){
   return cards;
 }
 let JCARDS=[],JI=0;
-function jShow(cards){ JCARDS=cards; JI=0; jRender(); }
+/* 1.84 bandeja de notificaciones (reemplaza el aviso flotante de carga) */
+const K_NOT='micmr.notif.v1'; let NOT=[];
+function nLoad(){ try{ const o=JSON.parse(localStorage.getItem(K_NOT)||'[]'); NOT=Array.isArray(o)?o:[]; }catch(e){ NOT=[]; } }
+function nSave(){ try{ localStorage.setItem(K_NOT,JSON.stringify(NOT)); }catch(e){} }
+function nUnread(){ let n=0; NOT.forEach(e=>{ if(!e.read) n+=e.cards.length; }); return n; }
+function nRead(){ NOT.forEach(e=>{ e.read=true; }); nSave(); }
+function jShow(cards){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); }
+function nScreen(){
+  nLoad(); const un=nUnread();
+  let h='<div class="nt">'+ct('bell','Notificaciones','r');
+  if(!NOT.length) return h+'<div class="card"><p class="ms">No tienes notificaciones. Aparecen aquí cada vez que cargas tu Excel.</p></div></div>';
+  NOT.forEach(e=>{ const d=new Date(e.ts), fe=d.getDate()+' '+MESL[d.getMonth()].toLowerCase().slice(0,3)+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    h+='<div class="ms ntd">Carga del '+fe+(e.read?'':' · <b class="ntn">nuevo</b>')+'</div>';
+    e.cards.forEach(c=>{ h+='<section class="card cc'+(e.read?'':' ntu')+'" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
+  if(un>0) h+='<button class="btn" data-act="nread" type="button">Marcar como leídas</button>';
+  return h+'</div>';
+}
+function bellUpd(){
+  let b=document.getElementById('bell'); const k=ROUTE.split(':')[0];
+  if(!DATA||k==='notif'){ if(b) b.remove(); return; }
+  nLoad(); const un=nUnread();
+  if(!b){ b=document.createElement('button'); b.id='bell'; b.type='button'; b.setAttribute('data-go','notif'); document.body.appendChild(b); }
+  b.className=un>0?'on':''; b.setAttribute('aria-label','Notificaciones'+(un>0?', '+un+' sin leer':''));
+  b.innerHTML=svgI('bell',24,2)+(un>0?'<span>'+un+'</span>':'');
+}
 function jRender(){
   let o=document.getElementById('jov');
   if(JI>=JCARDS.length){ if(o) o.remove(); JCARDS=[]; return; }
@@ -1772,6 +1810,7 @@ function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===ke
 
 function noYear(y){ return card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
 const SCR={
+ notif(){ return nScreen(); },
  home(){
    if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
    const cp=curPos(), y=YEARS[YEARS.length-1], d=Y(y), a=histAgg();
@@ -1862,7 +1901,7 @@ function render(){
   const t=tabOf(ROUTE); document.querySelectorAll('.nv button').forEach((b,i)=>b.classList.toggle('on',i===t));
   window.scrollTo&&window.scrollTo(0,0); fitNotes();
   try{ const mw=document.querySelector('.mswrap'), ht=document.querySelector('.hdt'); if(mw&&ht){ const sg=mw.querySelector('.seg'); if(sg){ ht.classList.add('hasseg'); ht.appendChild(sg); } mw.remove(); } }catch(e){}
-  fitHome(); fitMes(); stuckUpd();
+  fitHome(); fitMes(); stuckUpd(); try{ bellUpd(); }catch(e){}
 }
 const SPOS={};
 function go(r,replace){ if(!replace){ SPOS[ROUTE]=window.scrollY||0; STACK.push(ROUTE); } ROUTE=r; render(); }
@@ -1901,7 +1940,8 @@ document.addEventListener('click',e=>{
   if(el.closest('.nv')){ tab(+el.dataset.t); return; }
   if(el.dataset.go){ if(el.dataset.tab){ tab(+el.dataset.tab); return; } go(el.dataset.go,!!el.dataset.replace); return; }
   const [a,...p]=el.dataset.act.split(':');
-  if(a==='menu'){ const q=ROUTE.split(':'), k=q[0], hub=k==='ysec'?'year:'+q[1]:k==='hsec'?'hist':'cmpv:'+q[1]+':'+q[2]; const i=STACK.lastIndexOf(hub); if(i>=0) STACK=STACK.slice(0,i); ROUTE=hub; render(); window.scrollTo&&window.scrollTo(0,SPOS[hub]||0); stuckUpd(); }
+  if(a==='nread'){ nRead(); render(); }
+  else if(a==='menu'){ const q=ROUTE.split(':'), k=q[0], hub=k==='ysec'?'year:'+q[1]:k==='hsec'?'hist':'cmpv:'+q[1]+':'+q[2]; const i=STACK.lastIndexOf(hub); if(i>=0) STACK=STACK.slice(0,i); ROUTE=hub; render(); window.scrollTo&&window.scrollTo(0,SPOS[hub]||0); stuckUpd(); }
   else if(a==='back'){ ROUTE=STACK.pop()||'home'; render(); window.scrollTo&&window.scrollTo(0,SPOS[ROUTE]||0); stuckUpd(); }
   else if(a==='load') $('xl').click();
   else if(a==='import') $('xj').click();
