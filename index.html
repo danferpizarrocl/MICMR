@@ -757,6 +757,53 @@ body.rwopen{overflow:hidden}
 /* 1.89 botón ver de nuevo en la última pantalla del Rewind */
 #rw .rrp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:5;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:9px 20px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 
+/* 1.91 animaciones del Rewind */
+#rw .rem{transform-origin:50% 60%}
+#rw .rem.a-float{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwfloat 2.8s ease-in-out .6s infinite}
+#rw .rem.a-spin{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwspin 2.6s ease-in-out .6s infinite}
+#rw .rem.a-swing{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwswing 2.2s ease-in-out .6s infinite}
+#rw .rem.a-wig{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwwig 1.6s ease-in-out .6s infinite}
+#rw .rem.a-pulse{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwpulse 1.8s ease-in-out .6s infinite}
+#rw .rem.a-rise{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwrise 1.8s ease-in-out .6s infinite}
+#rw .rem.a-flip{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwflip 3s ease-in-out .6s infinite}
+#rw .rem.a-flk{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwflk 1.2s ease-in-out .6s infinite}
+#rw .rem.a-back{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwback 3.6s linear .6s infinite}
+#rw .rem.a-slide{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwslide 2.4s ease-in-out .6s infinite}
+#rw .rem.a-pop{animation:rwin .6s cubic-bezier(.2,1.4,.4,1) both,rwpop 1.6s ease-in-out .6s infinite}
+#rw .rb{animation:rwup .5s ease-out .15s both}#rw .rb+.rb{animation-delay:.4s}
+#rw .rfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#rw .rfx b{position:absolute;top:-30px;font-size:22px;font-weight:400;opacity:.9;animation:rwfall linear infinite}
+#rw .rfx b.sp{top:auto;font-size:20px;animation:rwtw ease-in-out infinite}
+#rw .rfx i.cf{position:absolute;top:-18px;width:8px;height:14px;border-radius:2px;animation:rwconf linear infinite}
+@keyframes rwin{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes rwup{0%{transform:translateY(18px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes rwfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes rwspin{0%,25%{transform:rotateY(0)}75%,100%{transform:rotateY(360deg)}}
+@keyframes rwswing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes rwwig{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}}
+@keyframes rwpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes rwrise{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}60%{transform:translateY(-14px)}}
+@keyframes rwflip{0%,30%{transform:rotateX(0)}60%,100%{transform:rotateX(360deg)}}
+@keyframes rwflk{0%,100%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.07);filter:brightness(1.25)}60%{transform:scale(.97);filter:brightness(.95)}}
+@keyframes rwback{0%{transform:rotate(0)}100%{transform:rotate(-360deg)}}
+@keyframes rwslide{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
+@keyframes rwpop{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(6deg)}}
+@keyframes rwfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(115vh) rotate(360deg)}}
+@keyframes rwconf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(115vh) rotate(720deg)}}
+@keyframes rwtw{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#rw .rem,#rw .rb{animation:none!important}#rw .rfx{display:none}}
+
+/* 1.91 ícono propio en cada bloque y efectos de fondo extra */
+#rw .rbi{font-size:34px;line-height:1;margin-bottom:4px}
+#rw .rfx i.fw{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:rwfw 2.4s ease-out infinite backwards}
+#rw .rfx span.bb{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);animation:rwbub linear infinite}
+#rw .rfx span.ss{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;animation:rwss 4.2s ease-in infinite}
+#rw .rfx b.bl{position:absolute;top:auto;bottom:-50px;font-size:34px;animation:rwbal linear infinite}
+@keyframes rwfw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes rwbub{0%{transform:translate(0,0)}50%{transform:translate(12px,-60vh)}100%{transform:translate(-6px,-120vh)}}
+@keyframes rwbal{0%{transform:translate(0,0)}50%{transform:translate(14px,-60vh)}100%{transform:translate(-8px,-125vh)}}
+@keyframes rwss{0%{transform:translate(0,0) rotate(35deg);opacity:0}6%{opacity:1}28%{transform:translate(170px,119px) rotate(35deg);opacity:0}100%{transform:translate(170px,119px) rotate(35deg);opacity:0}}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1847,7 +1894,7 @@ function rwSlides0(y){
   const fromDoy=k=>{ const t=new Date(Date.UTC(y,0,k)); return {m:t.getUTCMonth(),d:t.getUTCDate()}; };
   const leap=(y%4===0&&y%100!==0)||y%400===0, diy=leap?366:365, days=(y===now.getFullYear())?doy(y,now.getMonth(),now.getDate()):diy;
   const mon=[...Array(12).keys()].filter(i=>d.mu[i]>0), nm=mon.length, avgM=tot/nm;
-  const B=(l,v,s)=>({l:l,v:String(v),s:s||''});
+  const B=(l,v,s,i)=>({l:l,v:String(v),s:s||'',i:i||''});
   const top=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)>f(a))?c:a,null), low=(arr,f)=>arr.reduce((a,c)=>(!a||f(c)<f(a))?c:a,null);
   const cnt=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+1; }); return o; };
   const sumBy=(arr,kf)=>{ const o={}; arr.forEach(c=>{ const k=kf(c); o[k]=(o[k]||0)+c.v; }); return o; };
@@ -1856,7 +1903,7 @@ function rwSlides0(y){
   const S=[]; const add=(c,ch,em,blocks)=>{ blocks=blocks.filter(Boolean); if(blocks.length) S.push({c:c,ch:ch,em:em,b:blocks}); };
   const BL='#1b4fd8',OR='#e8590c',PU='#7b3fe4',GR='#0f8a6a',TE='#0b7fa8',MA='#c2188a',DK='#2b3445',RD='#e0101e';
   /* 2 */ { let b2=null; if(pd&&pd.tot>0){ const df=tot-pd.tot; b2=B('Contra '+py,(df>=0?'▲ ':'▼ ')+pc(Math.abs(df)/pd.tot),ff(Math.abs(df))+(df>=0?' más':' menos')+' que en '+py); }
-    add(BL,'DINERO','💸',[B('Gastaste en '+y,ff(tot),nn(n)+' compras'),b2]); }
+    add(BL,'DINERO','💸',[B('Gastaste en '+y,ff(tot),'','💰'),B('Compras',nn(n),'','🛍️')]); if(b2) add(BL,'DINERO','⚖️',[b2]); }
   /* 3 */ add(BL,'DINERO','🧮',[B('Promedio por mes',ff(tot/nm),'por compra: '+ff(tot/n)),B('Gasto por día',ff(tot/days),'en promedio')]);
   /* 3b · comparación histórica */ { const ys=dataYears(), tl=ys.map(k=>({y:k,t:Y(k).tot})).filter(z=>z.t>0), srt=tl.slice().sort((a,b)=>b.t-a.t), pos=srt.findIndex(z=>z.y===y)+1;
     if(tl.length>=2&&pos>0){ const mxz=srt[0], mnz=srt[srt.length-1];
@@ -1938,7 +1985,7 @@ function rwSlides0(y){
     add(MA,'CURIOSIDADES','🏅',[rec.length?B('Récords que rompiste',rec.length+(rec.length===1?' récord':' récords'),rec.join(' · ')):null,b2]); }
   /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
-  /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),nn(ar.length)+' compras')]); }
+  /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),'','💰'),B('Compras',nn(ar.length),'','🧾')]); }
   S.unshift({c:RD,ch:'',em:'⏪',b:[B('Tu año en','Micrédito',String(y))]});
   S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el 31 de diciembre de '+(y+1))]});
   return S;
@@ -1977,14 +2024,41 @@ function rwMusicStop(){ try{ if(RWA){ RWA.s.stop(); RWA.ctx.close(); } }catch(e)
 let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
+/* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
+const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','💙':'pulse','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing'};
+function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+function rwFxHtml(s){ if(rwReduced()) return '';
+  const em=s.em, c=s.c; let kind='';
+  if(em==='💸') kind='bill'; else if(em==='🎂') kind='bal'; else if(em==='🎬') kind='fw'; else if(c==='#1b4fd8') kind='coin'; else if(c==='#7b3fe4') kind='leaf';
+  else if(c==='#0f8a6a'||c==='#0b7fa8') kind='bub'; else if(c==='#c2188a') kind='star'; else if(c==='#2b3445'||c==='#e0101e') kind='conf';
+  if(!kind) return '';
+  const R=Math.random, rnd=function(a,b){ return a+R()*(b-a); }, cols=['#ffd43b','#ff6b6b','#4dabf7','#69db7c','#f783ac','#ffffff']; let h='<div class="rfx">', i, k;
+  const st=function(l,dl,du){ return 'left:'+l+'%;animation-delay:'+dl+'s;animation-duration:'+du+'s'; };
+  if(kind==='conf'){ for(i=0;i<28;i++) h+='<i class="cf" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.2,6.2).toFixed(2))+';background:'+cols[i%6]+'"></i>'; }
+  else if(kind==='fw'){ for(i=0;i<5;i++){ const x=rnd(15,85).toFixed(1), y=rnd(14,50).toFixed(1), dl=(i*0.7).toFixed(2);
+      for(k=0;k<14;k++){ const a=k/14*Math.PI*2, r=rnd(70,125); h+='<i class="fw" style="left:'+x+'%;top:'+y+'%;background:'+cols[(i+k)%6]+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px;animation-delay:'+dl+'s"></i>'; } } }
+  else if(kind==='bub'){ for(i=0;i<16;i++){ const z=Math.round(rnd(10,34)); h+='<span class="bb" style="'+st(Math.round(rnd(0,94)),rnd(0,4).toFixed(2),rnd(4,8).toFixed(2))+';width:'+z+'px;height:'+z+'px"></span>'; } }
+  else if(kind==='star'){ for(i=0;i<10;i++) h+='<b class="sp" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(1.6,3.2).toFixed(2))+';top:'+Math.round(rnd(8,88))+'%">✨</b>';
+    for(i=0;i<3;i++) h+='<span class="ss" style="left:'+Math.round(rnd(0,55))+'%;top:'+Math.round(rnd(5,40))+'%;animation-delay:'+(i*1.4).toFixed(1)+'s"></span>'; }
+  else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
+    for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
+  return h+'</div>'; }
+function rwCount(o){ if(rwReduced()) return;
+  o.querySelectorAll('.rv').forEach(function(el){ const t=el.textContent, m=t.match(/^(\$?)([\d.]+)(?:,(\d+))?(%?)$/); if(!m) return;
+    const dec=m[3]||'', target=parseFloat(m[2].replace(/\./g,'')+(dec?'.'+dec:'')); if(!isFinite(target)||target<=0) return;
+    if(!m[1]&&!m[4]&&!dec&&target>=1990&&target<=2100) return; /* años: no se cuentan */
+    const fmt=function(v){ const s=dec?v.toFixed(dec.length):String(Math.round(v)), p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.'); return m[1]+p.join(',')+m[4]; };
+    const t0=performance.now(), D=900; el.textContent=fmt(0);
+    (function st(now){ if(!document.body.contains(el)) return; const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3); el.textContent=k<1?fmt(target*e):t; if(k<1) requestAnimationFrame(st); })(t0); }); }
 function rwDraw(){
   const o=document.getElementById('rw'); if(!o) return; const N=RW.S.length, s=RW.S[RW.i], one=s.b.length===1;
   o.style.background='linear-gradient(165deg,'+s.c+','+rwDark(s.c)+')';
   let segs=''; for(let j=0;j<N;j++) segs+='<i class="'+(j<=RW.i?'f':'')+'"></i>';
   const ico=RW.muted?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-  const bl=s.b.map(x=>'<div class="rb"><div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(rwSz(x.v)+(one?8:0))+'px">'+x.v+'</div><div class="rs">'+x.s+'</div></div>').join('');
+  const eqs=s.b.length>1&&s.b.every(x=>x.i)?Math.min.apply(null,s.b.map(x=>rwSz(x.v)))+6:0;
+   const bl=s.b.map(x=>'<div class="rb">'+(x.i?'<div class="rbi">'+x.i+'</div>':'')+'<div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(eqs||(rwSz(x.v)+(one?8:0)))+'px">'+x.v+'</div>'+(x.s?'<div class="rs">'+x.s+'</div>':'')+'</div>').join('');
   const ft=RW.i===0?'Toca para empezar':RW.i===N-1?'Toca para cerrar':'Toca para continuar';
-  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+'<div class="rct"><div class="rem">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>';
+  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct"><div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o);
 }
 function rwOpen(){
   if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
