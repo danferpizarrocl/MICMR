@@ -1881,7 +1881,7 @@ function rwSlides0(y){
   /* 11 */ { const key=c=>c.y*1e4+c.m*100+c.d, ord=rows.slice().sort((a,b)=>key(a)-key(b)), f=ord[0], l=ord[ord.length-1];
     const x=sum(rows.filter(c=>c.m===11&&c.d===25).map(c=>c.v)), bd=sum(rows.filter(c=>c.m===5&&c.d>=14&&c.d<=16).map(c=>c.v));
     let b2; if(x+bd>0) b2=B('Navidad y cumpleaños',ff(x+bd),'Navidad: '+(x?ff(x):'sin compras')+' · '+(bd?'cumpleaños: '+ff(bd):'No compraste nada en tu cumpleaños')); else b2=B('Navidad y cumpleaños','Sin compras','No compraste nada en tu cumpleaños ni en Navidad');
-    add(OR,'COMPRAS','🎂',[B('Primera y última compra',fd(f.m,f.d)+' · '+fd(l.m,l.d),esc(f.n)+' y '+esc(l.n)),b2]); }
+    add(OR,'COMPRAS','🎂',[B('Primera y última compra',fd(f.m,f.d)+' · '+fd(l.m,l.d),esc(f.n)+' ('+ff(f.v)+') y '+esc(l.n)+' ('+ff(l.v)+')'),b2]); }
   /* 12 */ { const pend=d.cuotas.filter(c=>c.fa>0), pv=sum(pend.map(c=>c.fa||0));
     add(OR,'COMPRAS','💳',[pend.length?B('Cuotas que pasan a '+(y+1),pend.length+(pend.length===1?' compra':' compras'),ff(pv)+' comprometidos'):null,d.devs.length?B('Devoluciones',d.devs.length,ff(d.devV)+' recuperados'):null]); }
   /* 12b · cuotas del año */ { const cu=d.cuotas.filter(c=>c.v>0); if(cu.length){ const pg=sum(cu.map(c=>c.pg||0)), fa=sum(cu.map(c=>c.fa||0));
@@ -1938,6 +1938,7 @@ function rwSlides0(y){
     add(MA,'CURIOSIDADES','🏅',[rec.length?B('Récords que rompiste',rec.length+(rec.length===1?' récord':' récords'),rec.join(' · ')):null,b2]); }
   /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
+  /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),nn(ar.length)+' compras')]); }
   S.unshift({c:RD,ch:'',em:'⏪',b:[B('Tu año en','Micrédito',String(y))]});
   S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el 31 de diciembre de '+(y+1))]});
   return S;
