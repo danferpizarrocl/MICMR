@@ -796,13 +796,24 @@ body.rwopen{overflow:hidden}
 /* 1.91 ícono propio en cada bloque y efectos de fondo extra */
 #rw .rbi{font-size:34px;line-height:1;margin-bottom:4px}
 #rw .rfx i.fw{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:rwfw 2.4s ease-out infinite backwards}
-#rw .rfx span.bb{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);animation:rwbub linear infinite}
+#rw .rfx span.rp{position:absolute;left:50%;top:30%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid rgba(255,255,255,.6);opacity:0;animation:rwrp 3s ease-out infinite}
 #rw .rfx span.ss{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;animation:rwss 4.2s ease-in infinite}
 #rw .rfx b.bl{position:absolute;top:auto;bottom:-50px;font-size:34px;animation:rwbal linear infinite}
 @keyframes rwfw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-@keyframes rwbub{0%{transform:translate(0,0)}50%{transform:translate(12px,-60vh)}100%{transform:translate(-6px,-120vh)}}
+@keyframes rwrp{0%{transform:scale(.5);opacity:.8}100%{transform:scale(5);opacity:0}}
 @keyframes rwbal{0%{transform:translate(0,0)}50%{transform:translate(14px,-60vh)}100%{transform:translate(-8px,-125vh)}}
 @keyframes rwss{0%{transform:translate(0,0) rotate(35deg);opacity:0}6%{opacity:1}28%{transform:translate(170px,119px) rotate(35deg);opacity:0}100%{transform:translate(170px,119px) rotate(35deg);opacity:0}}
+
+/* 1.92 efectos nuevos de fondo: gráfico de línea, barras, tarjetas y brillo */
+#rw .rfx svg.ln{position:absolute;left:0;bottom:56px;width:100%;height:240px}
+#rw .rfx svg.ln path{fill:none;stroke:rgba(255,255,255,.4);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1300;stroke-dashoffset:1300;animation:rwdraw 4.2s ease-in-out infinite}
+#rw .rfx span.br{position:absolute;bottom:0;width:5%;height:36%;border-radius:6px 6px 0 0;background:rgba(255,255,255,.14);transform-origin:50% 100%;animation:rwbar ease-in-out infinite alternate}
+#rw .rfx b.cd{position:absolute;left:-60px;font-size:38px;font-weight:400;opacity:.85;animation:rwcard linear infinite}
+#rw .rfx span.sh{position:absolute;top:0;left:-50%;width:40%;height:100%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));animation:rwshine 3s ease-in-out infinite}
+@keyframes rwdraw{0%{stroke-dashoffset:1300}60%,100%{stroke-dashoffset:0}}
+@keyframes rwbar{0%{transform:scaleY(.12)}100%{transform:scaleY(1)}}
+@keyframes rwcard{0%{transform:translateX(0) rotate(-12deg)}100%{transform:translateX(115vw) rotate(12deg)}}
+@keyframes rwshine{0%{transform:translateX(0)}70%,100%{transform:translateX(400%)}}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -1987,7 +1998,8 @@ function rwSlides0(y){
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
   /* 27 · tu historia (total histórico) */ { const ar=allRows().filter(c=>c.v>0); if(ar.length) add(DK,'','📖',[B('Tu historia',ff(sum(ar.map(c=>c.v))),'','💰'),B('Compras',nn(ar.length),'','🧾')]); }
   S.unshift({c:RD,ch:'',em:'⏪',b:[B('Tu año en','Micrédito',String(y))]});
-  S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el 31 de diciembre de '+(y+1))]});
+  S.push({c:DK,ch:'',em:'🎬',b:[B('Eso fue tu',String(y),'Nos vemos el próximo año<br><span style="opacity:.75">Cada compra será un capítulo nuevo.</span>')]});
+  rwAssignFx(S);
   return S;
 }
 /* ---------- música H: keygen alegre, generada en el celular y en bucle ---------- */
@@ -2028,21 +2040,28 @@ function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#
 const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','💙':'pulse','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
-  const em=s.em, c=s.c; let kind='';
-  if(em==='💸') kind='bill'; else if(em==='🎂') kind='bal'; else if(em==='🎬') kind='fw'; else if(c==='#1b4fd8') kind='coin'; else if(c==='#7b3fe4') kind='leaf';
-  else if(c==='#0f8a6a'||c==='#0b7fa8') kind='bub'; else if(c==='#c2188a') kind='star'; else if(c==='#2b3445'||c==='#e0101e') kind='conf';
-  if(!kind) return '';
+  const kind=s.fx||''; if(!kind) return '';
   const R=Math.random, rnd=function(a,b){ return a+R()*(b-a); }, cols=['#ffd43b','#ff6b6b','#4dabf7','#69db7c','#f783ac','#ffffff']; let h='<div class="rfx">', i, k;
   const st=function(l,dl,du){ return 'left:'+l+'%;animation-delay:'+dl+'s;animation-duration:'+du+'s'; };
   if(kind==='conf'){ for(i=0;i<28;i++) h+='<i class="cf" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(3.2,6.2).toFixed(2))+';background:'+cols[i%6]+'"></i>'; }
   else if(kind==='fw'){ for(i=0;i<5;i++){ const x=rnd(15,85).toFixed(1), y=rnd(14,50).toFixed(1), dl=(i*0.7).toFixed(2);
       for(k=0;k<14;k++){ const a=k/14*Math.PI*2, r=rnd(70,125); h+='<i class="fw" style="left:'+x+'%;top:'+y+'%;background:'+cols[(i+k)%6]+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px;animation-delay:'+dl+'s"></i>'; } } }
-  else if(kind==='bub'){ for(i=0;i<16;i++){ const z=Math.round(rnd(10,34)); h+='<span class="bb" style="'+st(Math.round(rnd(0,94)),rnd(0,4).toFixed(2),rnd(4,8).toFixed(2))+';width:'+z+'px;height:'+z+'px"></span>'; } }
+  else if(kind==='rip'){ for(i=0;i<4;i++) h+='<span class="rp" style="animation-delay:'+(i*0.75).toFixed(2)+'s"></span>'; }
   else if(kind==='star'){ for(i=0;i<10;i++) h+='<b class="sp" style="'+st(Math.round(rnd(0,96)),rnd(0,3).toFixed(2),rnd(1.6,3.2).toFixed(2))+';top:'+Math.round(rnd(8,88))+'%">✨</b>';
     for(i=0;i<3;i++) h+='<span class="ss" style="left:'+Math.round(rnd(0,55))+'%;top:'+Math.round(rnd(5,40))+'%;animation-delay:'+(i*1.4).toFixed(1)+'s"></span>'; }
+  else if(kind==='line'){ let d='', y=210; for(i=0;i<9;i++){ y=Math.max(40,Math.min(230,y-rnd(-22,34))); d+=(i?'L':'M')+(i*48.75).toFixed(0)+','+y.toFixed(0)+' '; }
+    h+='<svg class="ln" viewBox="0 0 390 260" preserveAspectRatio="none"><path d="'+d+'"/></svg>'; }
+  else if(kind==='bars'){ for(i=0;i<16;i++) h+='<span class="br" style="left:'+(i*6.25).toFixed(2)+'%;animation-delay:'+rnd(0,1.6).toFixed(2)+'s;animation-duration:'+rnd(1.2,2.4).toFixed(2)+'s"></span>'; }
+  else if(kind==='card'){ for(i=0;i<5;i++) h+='<b class="cd" style="top:'+Math.round(rnd(10,86))+'%;animation-delay:'+(i*1.1).toFixed(1)+'s;animation-duration:'+rnd(4,6.5).toFixed(2)+'s">💳</b>'; }
+  else if(kind==='shine'){ h+='<span class="sh"></span>'; }
   else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
     for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
   return h+'</div>'; }
+function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎂':'bal','🍂':'leaf','📖':'conf','🎬':'fw'}, SOFT={'🧾':'card','🪙':'coin','📈':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','rip','line','bars','shine','card','star']; let prev='', pi=0;
+  S.forEach(function(s,i){ let f=FIX[s.em]||SOFT[s.em]||''; const nx=S[i+1]?(FIX[S[i+1].em]||''):'';
+    if(!f||f===prev){ for(let k=0;k<POOL.length;k++){ const c=POOL[(pi+k)%POOL.length]; if(c!==prev&&c!==nx){ f=c; pi=(pi+k+1)%POOL.length; break; } } }
+    s.fx=f; prev=f; }); }
+function rwRip(o){ const e=o.querySelector('.rem'), rs=o.querySelectorAll('.rfx span.rp'); if(!e||!rs.length) return; rs.forEach(function(r){ r.style.left=(e.offsetLeft+e.offsetWidth/2)+'px'; r.style.top=(e.offsetTop+e.offsetHeight/2)+'px'; }); }
 function rwCount(o){ if(rwReduced()) return;
   o.querySelectorAll('.rv').forEach(function(el){ const t=el.textContent, m=t.match(/^(\$?)([\d.]+)(?:,(\d+))?(%?)$/); if(!m) return;
     const dec=m[3]||'', target=parseFloat(m[2].replace(/\./g,'')+(dec?'.'+dec:'')); if(!isFinite(target)||target<=0) return;
@@ -2058,7 +2077,7 @@ function rwDraw(){
   const eqs=s.b.length>1&&s.b.every(x=>x.i)?Math.min.apply(null,s.b.map(x=>rwSz(x.v)))+6:0;
    const bl=s.b.map(x=>'<div class="rb">'+(x.i?'<div class="rbi">'+x.i+'</div>':'')+'<div class="rl">'+x.l+'</div><div class="rv" style="font-size:'+(eqs||(rwSz(x.v)+(one?8:0)))+'px">'+x.v+'</div>'+(x.s?'<div class="rs">'+x.s+'</div>':'')+'</div>').join('');
   const ft=RW.i===0?'Toca para empezar':RW.i===N-1?'Toca para cerrar':'Toca para continuar';
-  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct"><div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o);
+  o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct"><div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o); rwRip(o);
 }
 function rwOpen(){
   if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
