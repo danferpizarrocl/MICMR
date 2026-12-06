@@ -659,6 +659,7 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .cu .cr2 strong{font-size:15px!important;font-weight:700!important}
 .cu .cnx{font-size:15px!important;font-weight:700!important}
 /* v1.55: Próximos pagos con compras en viñetas */
+.ms.pyg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px}.ms.pyg b{font-size:15px!important;white-space:nowrap}.ms.pyg b+b{color:var(--fg)!important;font-weight:800}
 .pvl{list-style:none;margin:6px 0 0;padding:0}
 .pvl li{display:flex;justify-content:space-between;gap:10px;font-size:17px;font-weight:700;padding:3px 0 3px 18px;position:relative}
 .pvl li:before{content:"\2022";position:absolute;left:4px;color:var(--o)}
@@ -1697,7 +1698,10 @@ function proxPagosCard(list,yv){
   list.forEach(c=>{ const u=cuotaDue(c,cuotaNpag(c)), q=c.q||Math.round(c.v/c.c), k=+u.D; (g[k]=g[k]||{D:u.D,late:u.late,L:[],t:0}); g[k].L.push({c:c,q:q,k:u.k}); g[k].t+=q; g[k].late=Math.max(g[k].late,u.late); });
   const rows=Object.values(g).sort((a,b)=>a.D-b.D); if(!rows.length) return ''; rows.forEach(r=>r.L.sort((a,b)=>dk(b.c)-dk(a.c)));
   const tot=sum(rows.map(r=>r.t));
-  const h=rows.map(r=>'<div class="cu pdg"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span><b>'+ff(r.t)+'</b></div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+'<div class="ms"><b class="pnq">'+r.L.length+(r.L.length===1?' cuota:':' cuotas:')+'</b></div><ul class="pvl">'+r.L.map(x=>'<li><span>'+esc(x.c.n)+'</span><b>'+ff(x.q)+'</b></li>').join('')+'</ul></div>').join('');
+  const h=rows.map(r=>{ const li=x=>'<li><span>'+esc(x.c.n)+'</span><b>'+ff(x.q)+'</b></li>', ys=[...new Set(r.L.map(x=>x.c.y))].sort((p,q)=>q-p);
+    /* si la fecha mezcla compras de varios años: un grupo por año de compra (el más actual primero) con su subtotal */
+    const body=ys.length>1?ys.map(y=>{ const it=r.L.filter(x=>x.c.y===y); return '<div class="ms pyg"><b class="pnq">Compras de '+y+' ('+it.length+')</b><b>'+ff(sum(it.map(x=>x.q)))+'</b></div><ul class="pvl">'+it.map(li).join('')+'</ul>'; }).join(''):'<div class="ms"><b class="pnq">'+r.L.length+(r.L.length===1?' cuota:':' cuotas:')+'</b></div><ul class="pvl">'+r.L.map(li).join('')+'</ul>';
+    return '<div class="cu pdg"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span><b>'+ff(r.t)+'</b></div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+body+'</div>'; }).join('');
   return card('bell','Próximos pagos','o','<div class="lst">'+h+'</div><div class="ms ptot">Total de las próximas cuotas: <b>'+ff(tot)+'</b></div>');
 }
 function cuotaItem(c,i,arr){
@@ -2173,7 +2177,7 @@ function nextBtn(label,go){ return '<button class="btn wide" data-go="'+go+'">'+
 function hubGrid(list,pre,fill){ return '<div class="tg'+(fill?' fill':'')+'">'+list.map(s=>'<button class="tile" data-go="'+pre+s[0]+'" style="--cc:'+COL[s[4]]+';background:'+COL[s[4]]+'"><span class="ti">'+svgI(s[3],44,1.6)+'</span><span class="tt">'+esc(s[1])+'</span><span class="ts">'+esc(s[2])+'</span></button>').join('')+'</div>'; }
 function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===key); const nx=list[i+1]; return nx?'<div class="nx">'+nextBtn('Siguiente: '+nx[1],pre+nx[0])+'</div>':''; }
 
-function noYear(y){ return card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
+function noYear(y){ let pre=''; try{ if(String(ROUTE).indexOf('cuotas')===0){ const pv=cuoPend(y); if(pv) pre=proxPagosCard(pv.L,y)+cuotaCard('clock','Cuotas pendientes de '+pv.lab,'o',pv.L,true); } }catch(e){} return pre+card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
 const SCR={
  notif(){ return nScreen(); },
  home(){
