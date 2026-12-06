@@ -1921,7 +1921,23 @@ function rwAuto(){
   rwSeenSet(y); rwOpen();
 }
 /* ---------- cálculo de las pantallas ---------- */
-function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ return rwSlides0(y); } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+/* 2.01 · láminas de comentario (sin números): se insertan junto a la lámina con la que calzan; si esa lámina no existe, el comentario no sale */
+function rwMsgs(S,y){
+  const M=[['⏪','#5b2bb8','✨','Este fue tu '+y,'Un año de compras, rutinas y decisiones, todo en un solo lugar.'],
+    [['🧘'],'#0f766e','🌱','Un año que fue creciendo','De a poco, mes a mes, fuiste armando tu propio ritmo.'],
+    [['📆','🔥'],'#1d4ed8','🧭','Le fuiste agarrando la mano','Cada compra te enseñó algo sobre cómo te gusta usar la tarjeta.'],
+    [['🧾'],'#4338ca','🧾','Con calma y de a poco','Las cuotas te ayudaron a ir armando lo que querías, sin apuro.'],
+    [['↩️'],'#047857','↩️','Y cuando algo no resultó…','Supiste devolverlo y seguir adelante.'],
+    [['🎯'],'#b45309','🛍️','Hubo de todo','Antojos, necesidades y algunos premios bien merecidos.'],
+    [['🍂'],'#7c2d12','💪','Un año con constancia','Llevar la cuenta también es una forma de cuidarte.'],
+    [['❤️'],'#9d174d','🏠','Tus lugares de siempre','Esos que se volvieron parte de tu rutina.'],
+    [['😎'],'#a21caf','🎉','Hubo cosas buenas','Y varias de ellas partieron con una compra que esperabas.'],
+    [['📚','📖'],'#0e7490','🌅','Lo que viene, mejor aún','El próximo año parte en blanco: una página nueva para escribir.']];
+  const orig=S.slice();
+  M.forEach(function(m){ const an=[].concat(m[0]); let ref=null; for(let k=0;k<an.length&&!ref;k++) ref=orig.find(function(x){ return x.em===an[k]; }); if(!ref) return;
+    S.splice(S.indexOf(ref)+1,0,{c:m[1],ch:'',em:m[2],msg:true,b:[{l:'',v:m[3],s:m[4]}]}); });
+}
 function rwSlides0(y){
   const d=Y(y), rows=d.rows.filter(c=>c.v>0), n=rows.length, tot=sum(rows.map(c=>c.v));
   if(!n) return [];
