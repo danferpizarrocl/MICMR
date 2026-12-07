@@ -838,6 +838,26 @@ body.rwopen{overflow:hidden}
 #rw .rfx span.fl{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe066;box-shadow:0 0 10px 3px rgba(255,224,102,.7);opacity:0;animation:rwfly ease-in-out infinite}
 @keyframes rwfly{0%{opacity:0;transform:translate(0,0) scale(.6)}50%{opacity:1;transform:translate(var(--dx),-26px) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx)*-1),-56px) scale(.6)}}
 
+/* 2.03 · hitos visuales */
+.nt .hC{gap:10px!important}
+.nt .hC li{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--hc) 20%,transparent),color-mix(in srgb,var(--hc) 6%,transparent));border:1px solid color-mix(in srgb,var(--hc) 38%,transparent);border-left:5px solid var(--hc);border-radius:16px;padding:12px 14px;align-items:center;gap:12px}
+.hC .hbc{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,var(--hc),color-mix(in srgb,var(--hc) 65%,#000));color:#fff;align-items:center;justify-content:center;margin:0!important;flex:none;display:flex}
+.nt .hC .hbcc{box-shadow:0 3px 10px color-mix(in srgb,var(--hc) 45%,transparent)}
+.hC .htx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hC .hlb{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--hc)}
+.nt .hC .htx span{font-size:14.5px;line-height:1.35}
+.nt .hC li b{color:var(--hc)}
+.nt .hC .tj,#jov .hC .bgn,#jov .hC .tn{display:none}
+.nt .hC li.hhero{padding:16px;gap:14px;background:linear-gradient(135deg,var(--hc),color-mix(in srgb,var(--hc) 60%,#000));border:0;color:#fff}
+.nt .hC li.hhero .hbc{width:52px;height:52px;background:rgba(255,255,255,.22);box-shadow:none;border:2px solid rgba(255,255,255,.55)}
+.nt .hC li.hhero .hlb{color:rgba(255,255,255,.85)}
+.nt .hC li.hhero .htx span{font-size:14px;color:rgba(255,255,255,.92)}
+.nt .hC li.hhero b{color:#fff}
+.nt .hC li.hhero .bgn{display:block;text-decoration:none;font-size:36px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:#fff;margin:2px 0 4px}
+.nt .hC li.hhero::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+#jov .hC .hbc{width:34px;height:34px}
+#jov .hC .hlb{display:none}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1790,6 +1810,13 @@ function ultimasCard(y){
 }
 
 
+/* 2.03 · hitos visuales: tarjeta con color e ícono por tipo; el primero, destacado */
+const HITO_K={up:['g','Récord'],down:['t','Récord'],trend:['a','Tendencia'],target:['p','Meta'],bars:['o','Comparación'],card:['k','Cuotas'],ret:['s','Devolución']};
+function hitoLi(h,hero){ const k=HITO_K[h.ic]||['g','Hito'], c=COL[k[0]], t=h.t, m=hero&&h.ic==='up'?t.match(/<b>(.*?)<\/b>/):null;
+  const ic='<i class="hbc">'+svgI(h.ic,hero?24:19,2.2)+'</i>';
+  let big='', tx='<span>'+t+'</span>';
+  if(m){ big='<s class="bgn">'+m[1]+'</s>'; tx='<span class="tn">'+t.replace(m[0],'').replace(/:\s*·\s*/,' · ')+'</span><span class="tj">'+t+'</span>'; }
+  return '<li class="hhx'+(hero?' hhero':'')+'" style="--hc:'+c+'">'+ic+'<div class="htx"><em class="hlb">'+k[1]+'</em>'+big+tx+'</div></li>'; }
 /* ---------- Cuadros al cargar el Excel: cambios + hitos ---------- */
 function jKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
 function jDiff(oldA,newA){
@@ -1858,7 +1885,7 @@ function jCards(OLD,d){
     cards.push({t:tl,b:'<ul class="jl">'+li+'</ul>'+warn});
   }
   const H=jHitos(OLDC,N,df.added), np=Math.ceil(H.length/3);
-  for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh">'+H.slice(p*3,p*3+3).map(h=>'<li><i>'+svgI(h.ic,22,2)+'</i><span>'+h.t+'</span></li>').join('')+'</ul>'});
+  for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh hC">'+H.slice(p*3,p*3+3).map((h,ix)=>hitoLi(h,p===0&&ix===0)).join('')+'</ul>'});
   return cards;
 }
 let JCARDS=[],JI=0;
