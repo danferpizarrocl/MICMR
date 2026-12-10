@@ -857,6 +857,8 @@ body.rwopen{overflow:hidden}
 .nt .hC li.hhero::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
 #jov .hC .hbc{width:34px;height:34px}
 #jov .hC .hlb{display:none}
+/* 2.05 · lista de compras nuevas */
+.jnl small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:1px}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -1849,6 +1851,8 @@ function jDiff(oldA,newA){
 }
 function jSum(a){ let s=0; a.forEach(c=>{ s+=c.v; }); return s; }
 function jFecha(c){ return c.d+' '+MESS[c.m]+' '+c.y; }
+function jDet(L,ic,fx,push){ if(!L.length) return; const O=L.slice().sort((a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d)); O.slice(0,3).forEach(c=>push(ic,fx(c)));
+  if(O.length>3){ const R=O.slice(3); push(ic,'<b>y '+nn(R.length)+' más</b> · '+ff(sum(R.map(c=>Math.abs(c.v))))); } }
 function jPl(n,s,p){ return nn(n)+' '+(n===1?s:p); }
 function jHitos(oldA,newA,added){
   const ok=c=>!c.dev&&c.v>=0, O=oldA.filter(ok), N=newA.filter(ok), H=[];
@@ -1887,9 +1891,10 @@ function jHitos(oldA,newA,added){
     const pt=jSum(mo(N,pyy,pm)), a0=jSum(MO), a1=jSum(MN);
     if(pt>0&&a0<=pt&&a1>pt) push('bars','El gasto de '+MESL[lastN].toLowerCase()+' ya superó al de '+MESL[pm].toLowerCase()); }
   // 17: cuotas nuevas
-  const cu=added.filter(c=>!c.dev&&c.c>0).length; if(cu>0) push('card','<b>'+jPl(cu,'compra en cuotas nueva','compras en cuotas nuevas')+'</b>');
+  /* 2.05 · detalle por compra: nombre, total, cuotas, valor de la cuota y fecha; hasta 3 y "y N más" */
+  const cuL=added.filter(c=>!c.dev&&c.c>0); jDet(cuL,'card',c=>esc(c.n)+' · <b>'+ff(c.v)+'</b> en '+nn(c.c)+(c.c===1?' cuota':' cuotas')+' de <b>'+ff(c.q>0?c.q:Math.round(c.v/c.c))+'</b> · '+jFecha(c),push);
   // 18: devoluciones nuevas (solo la cantidad)
-  const dv=added.filter(c=>c.dev).length; if(dv>0) push('ret','<b>'+jPl(dv,'devolución nueva','devoluciones nuevas')+'</b>');
+  const dvL=added.filter(c=>c.dev); jDet(dvL,'ret',c=>esc(c.n)+' · <b>'+ff(Math.abs(c.v))+'</b> · '+jFecha(c),push);
   return H;
 }
 function jCards(OLD,d){
@@ -1906,6 +1911,9 @@ function jCards(OLD,d){
     if(last) li+='<li class="jlast"><span>Última compra</span><b>'+jFecha(last)+'</b><em>'+esc(last.n)+' · '+ff(last.v)+'</em></li>';
     cards.push({t:tl,b:'<ul class="jl">'+li+'</ul>'+warn});
   }
+  { const nuev=df.added.filter(c=>ok(c)&&c.v>0).slice().sort((a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d));
+    if(nuev.length){ const it=c=>'<li><span>'+esc(c.n)+'<br><small>'+jFecha(c)+'</small></span><b>'+ff(c.v)+'</b></li>';
+      cards.push({t:ct('cash','Compras nuevas'+(nuev.length>1?' ('+nn(nuev.length)+')':''),'g'),b:'<ul class="jl jnl">'+nuev.slice(0,3).map(it).join('')+(nuev.length>3?'<li><span>y '+nn(nuev.length-3)+' más</span><b>'+ff(sum(nuev.slice(3).map(c=>c.v)))+'</b></li>':'')+'</ul>'}); } }
   const H=jHitos(OLDC,N,df.added), np=Math.ceil(H.length/3);
   for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh hC">'+H.slice(p*3,p*3+3).map((h,ix)=>hitoLi(h,p===0&&ix===0)).join('')+'</ul>'});
   return cards;
