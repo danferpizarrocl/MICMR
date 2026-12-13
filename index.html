@@ -864,6 +864,13 @@ body.rwopen{overflow:hidden}
 .sgo{display:flex;background:color-mix(in srgb,var(--p) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--p) 55%,transparent);border-radius:999px;padding:3px;margin:12px 0 0}
 .sgo button{flex:1;border:0;background:transparent;color:var(--p);font:800 14px/1 inherit;font-family:inherit;padding:11px 8px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .sgo button.on{background:var(--p);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--p) 45%,transparent)}
+/* 2.07 · Rewind: el texto entra deslizándose y desvaneciéndose, después del emoji */
+@keyframes rwtl{0%{transform:translateX(-26px);opacity:0}100%{transform:translateX(0);opacity:1}}
+@keyframes rwts{0%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:1}}
+#rw .rl{animation:rwtl .5s cubic-bezier(.2,.8,.2,1) .3s both}
+#rw .rv{animation:rwtl .65s cubic-bezier(.2,.8,.2,1) .45s both}
+#rw .rs{animation:rwts .6s ease-out .8s both}
+@media (prefers-reduced-motion:reduce){#rw .rl,#rw .rv,#rw .rs{animation:none!important}}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
