@@ -1864,7 +1864,7 @@ function proxPagosCard(list,yv){
   const h=rows.map(r=>{ const li=x=>{ return '<li><span>'+esc(x.c.n)+'</span><b>'+ff(x.q)+'</b></li>'; }, ys=[...new Set(r.L.map(x=>x.c.y))].sort((p,q)=>q-p);
     /* si la fecha mezcla compras de varios años: un grupo por año de compra (el más actual primero) con su subtotal */
     const body=ys.length>1?ys.map(y=>{ const it=r.L.filter(x=>x.c.y===y); return '<div class="ms pyg"><b class="pnq">Compras de '+y+' ('+it.length+')</b><b>'+ff(sum(it.map(x=>x.q)))+'</b></div><ul class="pvl">'+it.map(li).join('')+'</ul>'; }).join(''):'<div class="ms"><b class="pnq">'+r.L.length+(r.L.length===1?' cuota:':' cuotas:')+'</b></div><ul class="pvl">'+r.L.map(li).join('')+'</ul>';
-    return '<div class="cu pdg"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span><b>'+ff(r.t)+'</b></div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+body+'</div>'; }).join('');
+    return '<div class="cu pdg"><div class="cr1"><span class="pdt">'+r.D.getDate()+' de '+MESL[r.D.getMonth()].toLowerCase()+' de '+r.D.getFullYear()+'</span></div>'+(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')+body+'</div>'; }).join('');
   return card('bell','Próximos pagos','o','<div class="lst">'+h+'</div><div class="ms ptot">Total de las próximas cuotas: <b>'+ff(tot)+'</b></div>');
 }
 function cuotaItem(c,i,arr){
