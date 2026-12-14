@@ -958,6 +958,30 @@ body.cglock{overflow:hidden}
 #cgo .cpi{margin-top:10px;padding:10px;border-radius:10px;border:1.5px solid var(--bd);background:transparent;color:inherit;font-weight:600;font-size:15px;font-family:inherit}
 #cgo .cpa2{display:flex;gap:8px;margin-top:12px}
 
+/* ===== 2.15 · filas de cuotas con anillo (Pagos faltantes / Compras pagadas) ===== */
+.xi{position:relative;text-align:left;cursor:pointer}
+.xi b,.xi strong{font-weight:800}
+.xi small{display:block;font-size:13px;opacity:.72;font-weight:600;margin-top:2px}
+.xt{min-width:0;flex:1}.xt b{font-size:16.5px;line-height:1.2;display:block}
+.xb2 .xrow{display:flex;gap:12px;align-items:center}
+.xb2 .xrg{flex:none;line-height:0}
+.xb2 .xam{text-align:right;flex:none}
+.xb2 .xam strong{font-size:17px;display:block}
+.xb2 .xam em{font-style:normal;font-size:12.5px;font-weight:700;opacity:.75;color:inherit}
+.xb2.xd .xam em{color:var(--g);opacity:1}
+.xpl{margin-top:10px;display:flex;gap:6px;align-items:center;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:13px;font-weight:700}
+.xpl b{margin-left:auto}
+.xpl.xpr{color:var(--r);background:color-mix(in srgb,var(--r) 14%,transparent)}
+.xpl.xpg{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}
+.lst>.xi{display:block;padding:14px 0;border-bottom:0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.lst>.xi:first-child{border-top:0}
+.lst .xi span{display:inline-flex;flex-direction:row;align-items:center;gap:5px;font-weight:700}
+.lst .xi b,.lst .xi strong{white-space:normal}
+.lst .xi .xam strong{white-space:nowrap}
+.lst .xi .xpl b{white-space:nowrap}
+.lst .xi em{font-size:12.5px}
+.lst .xi .xrow{display:flex}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1844,11 +1868,14 @@ function proxPagosCard(list,yv){
   return card('bell','Próximos pagos','o','<div class="lst">'+h+'</div><div class="ms ptot">Total de las próximas cuotas: <b>'+ff(tot)+'</b></div>');
 }
 function cuotaItem(c,i,arr){
-  /* fecha de compra entre paréntesis; con año si es de otro año que el actual o si la lista mezcla años */
-  const mix=Array.isArray(arr)&&new Set(arr.map(x=>x.y)).size>1, fc=c.d+' de '+MESL[c.m].toLowerCase()+(mix||c.y!==new Date().getFullYear()?' de '+c.y:'');
-  const pg=c.pg||0, fa=c.fa||0, q=c.q||Math.round(c.v/c.c), known=c.pg!==null&&c.pg!==undefined, done=known&&fa<=0, fr=known&&c.v>0?Math.min(1,pg/c.v):0, np=known?Math.min(c.c,Math.round(fr*c.c)):0;
-  const ix=cuoIdx(c);
-  return '<div class="cu'+(ix>=0?' cuk':'')+'"'+(ix>=0?' data-act="cuo:'+ix+'" role="button" tabindex="0" aria-label="Ver análisis de '+esc(c.n)+'"':'')+'><div class="cr1"><span>'+esc(c.n)+'</span><b>'+ff(c.v)+'</b></div><div class="ms">'+c.c+' cuotas de <span class="cqv">'+ff(q)+'</span> ('+fc+')</div>'+(known?'<div class="pb'+(done?' dn':'')+'"><div style="width:'+(fr*100).toFixed(2)+'%;background:var(--g)"></div></div><div class="cr2">'+(done?'<strong class="okc">'+svgI('check',13,3)+' '+c.c+' de '+c.c+' · Completada</strong><em>'+(prepOf(c)?'Pagada antes · '+prepLbl(prepOf(c)):'Pagada')+'</em>':'<strong>'+np+' de '+c.c+' cuotas pagadas</strong><em>Faltan '+ff(fa)+'</em>')+'</div>':'')+(done?'':cuotaNext(c,np))+'</div>';
+  /* 2.15 · fila con anillo de avance (Pagos faltantes / Compras pagadas) */
+  const mix=Array.isArray(arr)&&new Set(arr.map(x=>x.y)).size>1, q=c.q||Math.round(c.v/c.c), N=c.c, known=c.pg!==null&&c.pg!==undefined, fa=c.fa||0, done=known&&fa<=0, np=known?cuotaNpag(c):0, pp=done?prepOf(c):null, ix=cuoIdx(c);
+  const m3=m=>MESL[m].slice(0,3).toLowerCase(), fc=c.d+' '+m3(c.m)+(mix||c.y!==new Date().getFullYear()?' '+c.y:'');
+  const nx=done||!known?null:cuotaDue(c,np), nd=nx?nx.D.getDate()+' '+m3(nx.D.getMonth())+' '+nx.D.getFullYear():'', late=nx?nx.late:0;
+  const R=22, C=2*Math.PI*R, fr=done?1:(known&&N?np/N:0);
+  const ring='<svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="'+R+'" fill="none" style="stroke:var(--bd)" stroke-width="6"/><circle cx="29" cy="29" r="'+R+'" fill="none" style="stroke:'+(done?'var(--g)':'var(--o)')+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*fr).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 29 29)"/>'+(done?'<path d="M20 30l7 7 12-14" fill="none" style="stroke:var(--g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>':'<text x="29" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">'+(known?np+'/'+N:N)+'</text>')+'</svg>';
+  const pill=!known?'':(done?'<div class="xpl xpg">'+svgI('check',13,3)+' '+(pp?'Pagada antes · '+prepLbl(pp):'Pagada completa')+'</div>':'<div class="xpl'+(late>0?' xpr':'')+'">'+svgI('clock',13,2.4)+' Próxima cuota · '+nd+'<b>'+ff(q)+'</b></div>');
+  return '<div class="xi xb2'+(done?' xd':'')+'"'+(ix>=0?' data-act="cuo:'+ix+'" role="button" tabindex="0" aria-label="Ver análisis de '+esc(c.n)+'"':'')+'><div class="xrow"><div class="xrg">'+ring+'</div><div class="xt"><b>'+esc(c.n)+'</b><small>'+fc+' · '+N+' cuotas de '+ff(q)+'</small></div><div class="xam"><strong>'+ff(c.v)+'</strong>'+(known?'<em>'+(done?'Pagado':'Faltan '+ff(fa))+'</em>':'')+'</div></div>'+pill+'</div>';
 }
 /* 2.09 · análisis individual de una compra en cuotas (se abre desde Buscar y desde Cuotas) */
 function cuoIdx(c){ return DATA&&DATA.compras?DATA.compras.indexOf(c):-1; }
