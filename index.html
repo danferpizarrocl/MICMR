@@ -943,6 +943,21 @@ body.cglock{overflow:hidden}
 .cuseg .sub button.on{background:var(--g);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--g) 45%,transparent)}
 .cuseg .sub small{font-weight:700;opacity:.85;margin-left:4px;font-size:12px}
 
+/* ===== 2.12 · Pagué antes (marca por mes) ===== */
+#cgo .cgq{font-size:12px;opacity:.65;margin-top:4px}
+#cgo .cpa{margin-top:10px;display:flex;gap:8px}
+#cgo .cpb{flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--bd);background:transparent;color:inherit;font:700 14.5px/1 inherit;font-family:inherit;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
+#cgo .cpb.cpm{border-color:var(--g);color:var(--g)}
+#cgo .cpq .cpb.cpm{background:var(--g);color:#fff}
+#cgo .cpq{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);display:flex;flex-direction:column;gap:4px}
+#cgo .cpq b{font-size:14px}
+#cgo .cpq small{font-size:13px;opacity:.7;margin-bottom:6px}
+#cgo .cpr{display:flex;gap:8px;flex-wrap:wrap}
+#cgo .cpc{padding:10px 14px;border-radius:999px;border:1.5px solid var(--bd);background:transparent;color:inherit;font:700 14px/1 inherit;font-family:inherit;cursor:pointer}
+#cgo .cpc.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 22%,transparent)}
+#cgo .cpi{margin-top:10px;padding:10px;border-radius:10px;border:1.5px solid var(--bd);background:transparent;color:inherit;font:600 15px inherit;font-family:inherit}
+#cgo .cpa2{display:flex;gap:8px;margin-top:12px}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1236,9 +1251,16 @@ function saveAll(){
   SAVE_OK=true;
   try{ localStorage.setItem(K_DATA,JSON.stringify(DATA)); }catch(e){ SAVE_OK=false; }
 }
+/* 2.12 · compras en cuotas pagadas antes (marca propia, guardada aparte del Excel) */
+const K_PREP='micmr.prepaid.v1'; let PREP={};
+function prepLoad(){ try{ const o=JSON.parse(localStorage.getItem(K_PREP)||'{}'); if(o&&typeof o==='object'&&!Array.isArray(o)) PREP=o; }catch(e){ PREP={}; } }
+function prepSave(){ try{ localStorage.setItem(K_PREP,JSON.stringify(PREP)); }catch(e){} }
+function prKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
+function prepOf(c){ const p=PREP[prKey(c)]; return (p&&c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)?p:null; }
+function prepLbl(p){ return MESL[p.m].slice(0,3).toLowerCase()+' '+p.y; }
 function loadAll(){
   try{ const d=localStorage.getItem(K_DATA); if(d){ const o=JSON.parse(d); if(o&&Array.isArray(o.compras)&&o.compras.length) DATA=o; } }catch(e){}
-  layLoad(); prep();
+  layLoad(); prepLoad(); prep();
 }
 
 /* ===== Tema claro / oscuro ===== */
@@ -1826,11 +1848,11 @@ function cuotaItem(c,i,arr){
   const mix=Array.isArray(arr)&&new Set(arr.map(x=>x.y)).size>1, fc=c.d+' de '+MESL[c.m].toLowerCase()+(mix||c.y!==new Date().getFullYear()?' de '+c.y:'');
   const pg=c.pg||0, fa=c.fa||0, q=c.q||Math.round(c.v/c.c), known=c.pg!==null&&c.pg!==undefined, done=known&&fa<=0, fr=known&&c.v>0?Math.min(1,pg/c.v):0, np=known?Math.min(c.c,Math.round(fr*c.c)):0;
   const ix=cuoIdx(c);
-  return '<div class="cu'+(ix>=0?' cuk':'')+'"'+(ix>=0?' data-act="cuo:'+ix+'" role="button" tabindex="0" aria-label="Ver análisis de '+esc(c.n)+'"':'')+'><div class="cr1"><span>'+esc(c.n)+'</span><b>'+ff(c.v)+'</b></div><div class="ms">'+c.c+' cuotas de <span class="cqv">'+ff(q)+'</span> ('+fc+')</div>'+(known?'<div class="pb'+(done?' dn':'')+'"><div style="width:'+(fr*100).toFixed(2)+'%;background:var(--g)"></div></div><div class="cr2">'+(done?'<strong class="okc">'+svgI('check',13,3)+' '+c.c+' de '+c.c+' · Completada</strong><em>Pagada</em>':'<strong>'+np+' de '+c.c+' cuotas pagadas</strong><em>Faltan '+ff(fa)+'</em>')+'</div>':'')+(done?'':cuotaNext(c,np))+'</div>';
+  return '<div class="cu'+(ix>=0?' cuk':'')+'"'+(ix>=0?' data-act="cuo:'+ix+'" role="button" tabindex="0" aria-label="Ver análisis de '+esc(c.n)+'"':'')+'><div class="cr1"><span>'+esc(c.n)+'</span><b>'+ff(c.v)+'</b></div><div class="ms">'+c.c+' cuotas de <span class="cqv">'+ff(q)+'</span> ('+fc+')</div>'+(known?'<div class="pb'+(done?' dn':'')+'"><div style="width:'+(fr*100).toFixed(2)+'%;background:var(--g)"></div></div><div class="cr2">'+(done?'<strong class="okc">'+svgI('check',13,3)+' '+c.c+' de '+c.c+' · Completada</strong><em>'+(prepOf(c)?'Pagada antes · '+prepLbl(prepOf(c)):'Pagada')+'</em>':'<strong>'+np+' de '+c.c+' cuotas pagadas</strong><em>Faltan '+ff(fa)+'</em>')+'</div>':'')+(done?'':cuotaNext(c,np))+'</div>';
 }
 /* 2.09 · análisis individual de una compra en cuotas (se abre desde Buscar y desde Cuotas) */
 function cuoIdx(c){ return DATA&&DATA.compras?DATA.compras.indexOf(c):-1; }
-function cuoSheet(idx){
+function cuoSheet(idx,quiet){
   const c=DATA&&DATA.compras[idx]; if(!c||!(c.c>0)) return;
   const old=document.getElementById('cgo'); if(old) old.remove();
   const known=c.pg!==null&&c.pg!==undefined, np=cuotaNpag(c), q=c.q||Math.round(c.v/c.c), N=c.c;
@@ -1842,13 +1864,25 @@ function cuoSheet(idx){
   const W=310,H=124,L=8,Rr=8,T=10,B=22, x=k=>L+(W-L-Rr)*k/N, y=v=>T+(H-T-B)*(1-Math.min(1,v/c.v));
   let all='M'+x(0)+' '+y(0), dn='M'+x(0)+' '+y(0); for(let k=1;k<=N;k++){ all+=' L'+x(k).toFixed(1)+' '+y(k*q).toFixed(1); if(k<=n) dn+=' L'+x(k).toFixed(1)+' '+y(k*q).toFixed(1); }
   const xl=[0,Math.round(N/2),N].filter((k,i,a)=>a.indexOf(k)===i).map(k=>'<text x="'+x(k).toFixed(1)+'" y="'+(H-6)+'" font-size="10" fill="currentColor" opacity=".65" text-anchor="'+(k===0?'start':k===N?'end':'middle')+'">'+sh3(dt(Math.max(1,k)))+'</text>').join('');
-  const chart='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución del pago: '+n+' de '+N+' cuotas">'
+  const chart0='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución del pago: '+n+' de '+N+' cuotas">'
     +'<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(c.v)+'" y2="'+y(c.v)+'" stroke="currentColor" opacity=".25" stroke-dasharray="3 4"/>'
     +'<path d="'+all+'" fill="none" stroke="currentColor" opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>'
     +(n>0?'<path d="'+dn+' L'+x(n).toFixed(1)+' '+y(0)+' Z" style="fill:var(--g)" fill-opacity=".28"/><path d="'+dn+'" fill="none" style="stroke:var(--g)" stroke-width="3" stroke-linejoin="round"/>':'')
     +(n>0?'<circle cx="'+x(n).toFixed(1)+'" cy="'+y(n*q).toFixed(1)+'" r="5" style="fill:var(--g)" stroke="var(--card)" stroke-width="1.5"/>':'')+xl+'</svg>';
+  /* 2.12 · marca "Pagué antes": el gráfico salta al 100% en el mes elegido */
+  const pp=done?prepOf(c):null; let chart=chart0;
+  if(pp){
+    const mi=d=>d.getFullYear()*12+d.getMonth(), f1=mi(dt(1)), fL=mi(dt(N)), span=Math.max(1,fL-f1), pm=pp.y*12+pp.m, xk=Math.min(1,Math.max(0,(pm-f1)/span))*N, xp=x(xk), yT=y(c.v), y0=y(0), right=xk>N*0.6;
+    chart='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pagada por adelantado en '+prepLbl(pp)+'">'
+      +'<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+yT+'" y2="'+yT+'" stroke="currentColor" opacity=".25" stroke-dasharray="3 4"/>'
+      +'<path d="'+all+'" fill="none" stroke="currentColor" opacity=".3" stroke-width="2" stroke-dasharray="4 4"/>'
+      +'<path d="M'+x(0)+' '+y0+' L'+xp.toFixed(1)+' '+y0+' L'+xp.toFixed(1)+' '+yT+' L'+x(N)+' '+yT+' L'+x(N)+' '+y0+' Z" style="fill:var(--g)" fill-opacity=".22"/>'
+      +'<path d="M'+x(0)+' '+y0+' L'+xp.toFixed(1)+' '+y0+' L'+xp.toFixed(1)+' '+yT+' L'+x(N)+' '+yT+'" fill="none" style="stroke:var(--g)" stroke-width="3" stroke-linejoin="round"/>'
+      +'<circle cx="'+xp.toFixed(1)+'" cy="'+yT+'" r="5" style="fill:var(--g)" stroke="var(--card)" stroke-width="1.5"/>'
+      +'<text x="'+(right?xp-10:xp+10).toFixed(1)+'" y="'+(yT+16)+'" font-size="11" font-weight="700" style="fill:var(--g)" text-anchor="'+(right?'end':'start')+'">Pagada '+prepLbl(pp)+'</text>'+xl+'</svg><div class="cgq">Línea punteada: lo que decía el plan de cuotas</div>';
+  }
   const nx=cuotaDue(c,np), late=nx.late;
-  const info=!known?'<div class="cgn"><span>Tu Excel no indica pagos de esta compra</span></div>':(done?'<div class="cgn cgd"><span>Última cuota</span><b>'+fd(dt(N))+'</b></div>':'<div class="cgn'+(late>0?' cgl':'')+'"><span>Próxima cuota · '+fd(nx.D)+(late>0?' · ATRASADO '+late+(late===1?' DÍA':' DÍAS'):'')+'</span><b>'+ff(q)+'</b></div>');
+  const info=!known?'<div class="cgn"><span>Tu Excel no indica pagos de esta compra</span></div>':(done?(pp?'<div class="cgn cgd"><span>'+(pp.y*12+pp.m<dt(N).getFullYear()*12+dt(N).getMonth()?'Pagada por adelantado':'Pagada')+'</span><b>'+prepLbl(pp)+'</b></div>':'<div class="cgn cgd"><span>Última cuota</span><b>'+fd(dt(N))+'</b></div>')+'<div class="cpa" id="cpa">'+(pp?'<button class="cpb" data-act="ppo:'+idx+'">Cambiar mes</button><button class="cpb" data-act="ppq:'+idx+'">Quitar marca</button>':'<button class="cpb cpm" data-act="ppo:'+idx+'">'+svgI('check',16,2.6)+' Pagué antes</button>')+'</div>':'<div class="cgn'+(late>0?' cgl':'')+'"><span>Próxima cuota · '+fd(nx.D)+(late>0?' · ATRASADO '+late+(late===1?' DÍA':' DÍAS'):'')+'</span><b>'+ff(q)+'</b></div>');
   const side=!known?'<small>Cuotas</small><b>'+N+'</b>':(done?'<span class="cgb">'+svgI('check',15,3.2)+'PAGADO</span><small>Total pagado</small><b class="cgp">'+ff(paid)+'</b><small>Cuotas</small><b>'+N+' de '+N+'</b>':'<small>Pagado</small><b class="cgp">'+ff(paid)+'</b><small>Falta</small><b class="cgf">'+ff(left)+'</b>');
   const fc=c.d+' de '+MESL[c.m].toLowerCase()+' de '+c.y;
   const html='<div id="cgo"><div class="cg0" data-act="cgx"></div><div class="cgs'+(done?' cgdn':'')+'" role="dialog" aria-modal="true" aria-label="Análisis de '+esc(c.n)+'"><i class="cgh"></i><h4>'+esc(c.n)+'</h4><p>'+fc+' · '+(c.on?'online':'tienda')+' · '+ff(c.v)+' en '+N+' cuotas de '+ff(q)+'</p>'
@@ -1857,9 +1891,29 @@ function cuoSheet(idx){
   document.body.insertAdjacentHTML('beforeend',html);
   const g=document.getElementById('cgo'), s=g.querySelector('.cgs'), red=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.body.classList.add('cglock');
-  if(!red&&s.animate){ g.querySelector('.cg0').animate([{opacity:0},{opacity:1}],{duration:200}); s.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  if(!quiet&&!red&&s.animate){ g.querySelector('.cg0').animate([{opacity:0},{opacity:1}],{duration:200}); s.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}); }
   const kb=e=>{ if(e.key==='Escape') cuoClose(true); }; document.addEventListener('keydown',kb); g._kb=kb;
   const bt=g.querySelector('.cgk'); if(bt) bt.focus({preventScroll:true});
+}
+function ppOpen(idx){
+  const c=DATA&&DATA.compras[idx], box=document.getElementById('cpa'); if(!c||!box) return;
+  const off=c.d>=19?2:1, N=c.c, cur=prepOf(c), ms=[]; for(let k=1;k<=N;k++){ const d=new Date(c.y,c.m+off+k-1,5); ms.push({y:d.getFullYear(),m:d.getMonth()}); }
+  const sel=cur||ms[0], inl=ms.some(z=>z.y===sel.y&&z.m===sel.m), pad=n=>(n<10?'0':'')+n;
+  box.innerHTML='<div class="cpq"><b>¿En qué mes la pagaste?</b><small>Pagaste las '+N+' cuotas juntas</small><div class="cpr">'+ms.map(z=>'<button class="cpc'+(z.y===sel.y&&z.m===sel.m?' on':'')+'" data-act="pps" data-y="'+z.y+'" data-m="'+z.m+'">'+prepLbl(z)+'</button>').join('')+'<button class="cpc'+(inl?'':' on')+'" data-act="pps" data-y="o">Otro mes</button></div><input type="month" class="cpi" id="cpi" min="'+c.y+'-'+pad(c.m+1)+'" value="'+(inl?'':sel.y+'-'+pad(sel.m+1))+'"'+(inl?' hidden':'')+'><div class="cpa2"><button class="cpb cpm" data-act="ppg:'+idx+'">Guardar</button><button class="cpb" data-act="ppc:'+idx+'">Cancelar</button></div></div>';
+}
+function ppPick(el){
+  document.querySelectorAll('#cpa .cpc').forEach(b=>b.classList.toggle('on',b===el));
+  const i=document.getElementById('cpi'); if(i){ i.hidden=el.getAttribute('data-y')!=='o'; if(!i.hidden) i.focus({preventScroll:true}); }
+}
+function ppSave(idx){
+  const c=DATA&&DATA.compras[idx], on=document.querySelector('#cpa .cpc.on'); if(!c||!on) return;
+  let y,m; if(on.getAttribute('data-y')==='o'){ const v=(document.getElementById('cpi')||{}).value||''; const z=/^(\d{4})-(\d{2})$/.exec(v); if(!z){ toast('Elige el mes en que pagaste',true); return; } y=+z[1]; m=+z[2]-1; } else { y=+on.getAttribute('data-y'); m=+on.getAttribute('data-m'); }
+  PREP[prKey(c)]={y:y,m:m}; prepSave(); ppRefresh(idx);
+}
+function ppDel(idx){ const c=DATA&&DATA.compras[idx]; if(!c) return; delete PREP[prKey(c)]; prepSave(); ppRefresh(idx); }
+function ppRefresh(idx){
+  cuoSheet(idx,true);
+  const r=document.getElementById('res'); if(r){ r.innerHTML=searchRes(); } else { const sy=window.scrollY; render(); window.scrollTo(0,sy); }
 }
 function cuoClose(instant){
   const g=document.getElementById('cgo'); if(!g) return;
@@ -2476,7 +2530,7 @@ function searchRes(){
   const CMSV='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   const cmI=c=>c.cm?'<button class="cbd" data-act="cm" aria-expanded="false" aria-label="Ver comentario">'+CMSV+'</button>':'';
   const cmO=c=>{ if(!c.cm) return ''; const t=String(c.cm).split(/\n+/).map(s=>s.replace(/^[>\-\s]+/,'').trim()).filter(Boolean); return t.length?'<div class="cmo" hidden><div class="cmi"><small>Comentario del Excel</small><ul>'+t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>':''; };
-  const cuS=c=>{ if(!(c.c>0)||c.dev||c.pg===null||c.pg===undefined) return ''; const done=(c.fa||0)<=0, np=cuotaNpag(c), n=done?c.c:np, fr=c.v>0?Math.min(1,(c.pg||0)/c.v):0; return '<div class="cbr"><div style="width:'+((done?1:fr)*100).toFixed(2)+'%"></div></div><div class="cbt">'+(done?'<i class="cbk">'+svgI('check',12,3.4)+'</i> Pagado · '+c.c+' cuotas':n+' de '+c.c+' cuotas pagadas · faltan '+ff(c.fa!=null?c.fa:c.v-(c.pg||0)))+'</div>'; };
+  const cuS=c=>{ if(!(c.c>0)||c.dev||c.pg===null||c.pg===undefined) return ''; const done=(c.fa||0)<=0, np=cuotaNpag(c), n=done?c.c:np, fr=c.v>0?Math.min(1,(c.pg||0)/c.v):0; return '<div class="cbr"><div style="width:'+((done?1:fr)*100).toFixed(2)+'%"></div></div><div class="cbt">'+(done?'<i class="cbk">'+svgI('check',12,3.4)+'</i> '+(prepOf(c)?'Pagado antes · '+prepLbl(prepOf(c))+' · ':'Pagado · ')+c.c+' cuotas':n+' de '+c.c+' cuotas pagadas · faltan '+ff(c.fa!=null?c.fa:c.v-(c.pg||0)))+'</div>'; };
   const cuP=c=>c.c>0&&!c.dev&&c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0;
   const rowH=c=>'<div class="rw '+(c.on?'on':'off')+(cuP(c)?' cpd':'')+((c.c>0&&!c.dev&&cuoIdx(c)>=0)?' cuk':'')+'"'+((c.c>0&&!c.dev&&cuoIdx(c)>=0)?' data-act="cuo:'+cuoIdx(c)+'" role="button" tabindex="0" aria-label="Ver análisis de '+esc(c.n)+'"':'')+'><span>'+esc(c.n)+'<em>'+fdate(c)+' '+c.y+' · '+(c.dev?'devolución':c.on?'online':'tienda')+(c.c?' · '+c.c+' cuotas':'')+'</em>'+cuS(c)+'</span><b style="'+(c.dev?'color:var(--g)':'')+'">'+ff(c.v)+cmI(c)+'</b>'+cmO(c)+'</div>';
   const top=q?rows:rows.slice(0,10), n=top.length;
@@ -2512,12 +2566,12 @@ async function loadExcel(file){
 async function importJson(file){
   try{
     const o=JSON.parse(await file.text()); if(!o||(o.app!=='MiCMR'&&o.app!=='Micrédito')||!o.data||!Array.isArray(o.data.compras)||!o.data.compras.length) throw new Error('No parece un respaldo de Micrédito.');
-    DATA=o.data; LAY=(o.layout&&typeof o.layout==='object'&&!Array.isArray(o.layout))?o.layout:{}; laySave(); prep(); saveAll(); STACK=[]; ROUTE='home'; render(); toast('Respaldo recuperado: '+nn(DATA.compras.length)+' filas');
+    DATA=o.data; LAY=(o.layout&&typeof o.layout==='object'&&!Array.isArray(o.layout))?o.layout:{}; laySave(); if(o.prepaid&&typeof o.prepaid==='object'&&!Array.isArray(o.prepaid)){ PREP=o.prepaid; prepSave(); } prep(); saveAll(); STACK=[]; ROUTE='home'; render(); toast('Respaldo recuperado: '+nn(DATA.compras.length)+' filas');
   }catch(e){ toast('No pude importar. '+e.message,true); }
 }
 async function doExport(){
   if(!DATA){ toast('Primero carga tu Excel',true); return; }
-  const txt=JSON.stringify({app:'Micrédito',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY});
+  const txt=JSON.stringify({app:'Micrédito',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY,prepaid:PREP});
   const f='Micrédito-respaldo-'+new Date().toISOString().slice(0,10)+'.json';
   try{
     const bl=new Blob([txt],{type:'application/json'}); const u=URL.createObjectURL(bl);
@@ -2591,6 +2645,11 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){ cmToggle(el); }
   else if(a==='cuo'){ cuoSheet(+p[0]); }
   else if(a==='cgx'){ cuoClose(); }
+  else if(a==='ppo'){ ppOpen(+p[0]); }
+  else if(a==='pps'){ ppPick(el); }
+  else if(a==='ppg'){ ppSave(+p[0]); }
+  else if(a==='ppc'){ cuoSheet(+p[0],true); }
+  else if(a==='ppq'){ ppDel(+p[0]); }
   else if(a==='so'){ SEARCH.o=p[0]; document.querySelectorAll('#so button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-act')==='so:'+SEARCH.o)); const r=$('res'); if(r) r.innerHTML=searchRes(); }
   else if(a==='sy'){ SEARCH.y=p[0]; render(); const q=$('q'); if(q) q.focus(); }
   else if(a==='theme'){ const y=window.scrollY||0; themeToggle(); render(); window.scrollTo&&window.scrollTo(0,y); stuckUpd(); }
