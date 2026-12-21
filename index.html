@@ -1043,6 +1043,9 @@ body.cglock{overflow:hidden}
 .pxx>summary::-webkit-details-marker{display:none}
 .pxx[open]>summary{display:none}
 
+/* 2.29 aviso de respaldo */
+.bkw{color:var(--o)!important;font-weight:700}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1340,6 +1343,14 @@ function saveAll(){
 const K_PREP='micmr.prepaid.v1'; let PREP={};
 function prepLoad(){ try{ const o=JSON.parse(localStorage.getItem(K_PREP)||'{}'); if(o&&typeof o==='object'&&!Array.isArray(o)) PREP=o; }catch(e){ PREP={}; } }
 function prepSave(){ try{ localStorage.setItem(K_PREP,JSON.stringify(PREP)); }catch(e){} }
+/* 2.29 recordatorio de respaldo (solo fechas) */
+const K_BK='micmr.lastbackup.v1';
+function bkIso(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function bkGet(){ try{ return localStorage.getItem(K_BK)||''; }catch(e){ return ''; } }
+function bkDays(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return null; const t=new Date(); return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5); }
+function bkText(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return 'Sin respaldo registrado en este celular.'; return 'Último respaldo: '+(+m[3])+' de '+MESL[+m[2]-1].toLowerCase()+' de '+m[1]+'.'; }
+function bkWarn(){ if(!DATA) return ''; const n=bkDays(); if(n===null) return 'Sin respaldo registrado'; return n>30?'Último respaldo hace '+n+' días':''; }
+function bkMark(){ try{ localStorage.setItem(K_BK,bkIso()); }catch(e){} const e=document.getElementById('bklast'); if(e){ e.textContent=bkText(); e.className='ms'; } }
 function prKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
 function prepOf(c){ const p=PREP[prKey(c)]; return (p&&c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)?p:null; }
 function prepLbl(p){ return MESL[p.m].slice(0,3).toLowerCase()+' '+p.y; }
@@ -2212,6 +2223,17 @@ function jCards(OLD,d){
   for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh hC">'+H.slice(p*3,p*3+3).map((h,ix)=>hitoLi(h,p===0&&ix===0)).join('')+'</ul>'});
   return cards;
 }
+/* 2.29 aviso: marcas "Pagué antes" que ya no encuentran su compra tras cargar el Excel (no borra nada) */
+function jPrepWarn(cards,d){
+  try{
+    const have=new Set(d.compras.map(prKey)), miss=Object.keys(PREP).filter(k=>!have.has(k)).map(k=>{ const p=k.split('|'); return {y:+p[0],m:+p[1],d:+p[2],v:+p[p.length-1],n:p.slice(3,p.length-1).join('|')}; });
+    if(!miss.length) return cards;
+    const it=x=>'<li><span>'+esc(x.n)+'<br><small>'+x.d+' de '+MESL[x.m].toLowerCase()+' de '+x.y+'</small></span><b>'+ff(x.v)+'</b></li>';
+    const sh=miss.slice(0,1), more=miss.length-1;
+    const c={t:ct('bell','Marcas sin compra','o'),b:'<p class="jp">'+(miss.length===1?'Una marca de "Pagué antes" no encontró su compra':nn(miss.length)+' marcas de "Pagué antes" no encontraron su compra')+' (cambió nombre, valor o fecha).</p><ul class="jl jnl">'+sh.map(it).join('')+(more>0?'<li><span>y '+nn(more)+' más</span><b></b></li>':'')+'</ul><p class="jp">Siguen guardadas. Márcalas de nuevo en Cuotas.</p>'};
+    const o=cards.slice(); o.splice(Math.min(1,o.length),0,c); return o;
+  }catch(e){ return cards; }
+}
 let JCARDS=[],JI=0;
 /* 1.84 bandeja de notificaciones (reemplaza el aviso flotante de carga) */
 const K_NOT='micmr.notif.v1'; let NOT=[];
@@ -2590,7 +2612,7 @@ const SCR={
  },
  mas(){
    let h=head('Más','more','a');
-   const it=[['load','Cargar Excel','Actualizar los datos','up','a'],['orden','Ordenar pantallas','Mover tarjetas y bloques','list','p'],['resp','Respaldo','Exportar e importar','box','t']];
+   const it=[['load','Cargar Excel','Actualizar los datos','up','a'],['orden','Ordenar pantallas','Mover tarjetas y bloques','list','p'],['resp','Respaldo',(bkWarn()?'<span class="bkw">'+bkWarn()+'</span>':'Exportar e importar'),'box','t']];
    if(RW_PREVIEW||rwInWindow()) it.splice(1,0,['rw','Tu año en Micrédito','Ver el Rewind'+(RW_PREVIEW?' (prueba)':''),'star','r']);
    h+='<div class="menu">'+it.map(m=>'<button class="mi" '+(m[0]==='load'?'data-act="load"':m[0]==='rw'?'data-act="rw"':'data-go="'+m[0]+'"')+'><span class="mic" style="background:'+COL[m[4]]+'">'+svgI(m[3],18,2)+'</span><span><b>'+m[1]+'</b><em>'+m[2]+'</em></span>'+svgI('chev',18,2.2)+'</button>').join('')+'</div>';
    h+='<p class="note">Micrédito '+VER+'. Los datos quedan guardados solo en este navegador. Para cambiar de aparato o proteger tus datos, usa Respaldo.</p>';
@@ -2608,7 +2630,7 @@ const SCR={
    return h;
  },
  resp(){
-   return head('Respaldo','box','t','Guarda o recupera tus datos')+card('down','Exportar','t','<p class="ms">Baja un archivo con tus datos. Sirve para cambiar de aparato o por si el navegador borra la memoria.</p><button class="btn wide" data-act="export">Exportar respaldo</button><div id="expbox"></div>')+card('up','Importar','a','<p class="ms">Elige un respaldo de Micrédito (.json). Reemplaza lo que hay cargado.</p><button class="btn ghost wide" data-act="import">Elegir archivo de respaldo</button>');
+   return head('Respaldo','box','t','Guarda o recupera tus datos')+card('down','Exportar','t','<p class="ms">Baja un archivo con tus datos. Sirve para cambiar de aparato o por si el navegador borra la memoria.</p><p class="ms'+(bkWarn()?' bkw':'')+'" id="bklast">'+bkText()+'</p><button class="btn wide" data-act="export">Exportar respaldo</button><div id="expbox"></div>')+card('up','Importar','a','<p class="ms">Elige un respaldo de Micrédito (.json). Reemplaza lo que hay cargado.</p><button class="btn ghost wide" data-act="import">Elegir archivo de respaldo</button>');
  }
 };
 function searchRes(){
@@ -2663,7 +2685,7 @@ async function loadExcel(file){
     if(!Object.keys(sh).some(n=>/^CMR \d{4}/.test(n))) throw new Error('No encontré hojas con nombre "CMR 2026", "CMR 2025", etc. ¿Es el archivo correcto?');
     const d=buildData(sh); if(!d.compras.length) throw new Error('Las hojas de CMR no tienen compras que leer.');
     const OLD=DATA; DATA=d; prep(); saveAll(); STACK=[]; ROUTE='home'; OKT=1; render(); toast('',false); $('toast').className='toast';
-    jShow(jCards(OLD,d));
+    jShow(jPrepWarn(jCards(OLD,d),d));
   }catch(e){ toast('No pude leer el Excel. '+e.message,true); }
 }
 async function importJson(file){
@@ -2679,7 +2701,7 @@ async function doExport(){
   try{
     const bl=new Blob([txt],{type:'application/json'}); const u=URL.createObjectURL(bl);
     const a=document.createElement('a'); a.href=u; a.download=f; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(u),4000); toast('Respaldo listo');
+    setTimeout(()=>URL.revokeObjectURL(u),4000); bkMark(); toast('Respaldo listo');
   }catch(e){
     const b=$('expbox'); if(b){ b.innerHTML='<p class="ms" style="margin-top:10px">No pude bajar el archivo desde aquí. Copia este texto y guárdalo en un archivo .json:</p><textarea class="inp" id="expta" rows="5" readonly></textarea><button class="btn ghost wide" data-act="copyexp">Copiar texto</button>'; $('expta').value=txt; }
   }
