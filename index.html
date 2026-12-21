@@ -1086,6 +1086,9 @@ body.cglock{overflow:hidden}
 #rwq .rqc .btn{margin-top:8px}
 #rwq .rqm{display:block;width:100%;text-align:center;margin-top:10px;background:none;border:0;color:var(--mu);font-weight:700;font-size:14px;padding:8px;cursor:pointer}
 
+/* 2.32 · con el aviso del Rewind abierto, el mensaje de error del Excel se ve por encima */
+body:has(#rwq) .toast{z-index:320}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -2365,12 +2368,12 @@ function rwAsk(y){
   if(document.getElementById('rwq')||document.getElementById('rw')) return;
   const n=xlDays(), when=n===null?'No tengo registrada la fecha de tu último Excel.':(n===1?'Tu último Excel es de ayer.':'Tu último Excel es de hace '+n+' días.');
   const o=document.createElement('div'); o.id='rwq';
-  o.innerHTML='<div class="rqc" role="dialog" aria-modal="true" aria-label="Rewind">'+ct('clock','Tu Rewind está listo','r')+'<p>Para que salga con todo tu '+y+', carga tu Excel actualizado. '+when+'</p><button class="btn wide" data-rq="load">Cargar Excel</button><button class="btn ghost wide" data-rq="see">Ver igual</button><button class="rqm" data-rq="later">Más tarde</button></div>';
-  o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rq]'); if(!t) return; const a=t.dataset.rq; o.remove();
-    if(a==='load'){ const x=$('xl'); if(x) x.click(); } else if(a==='see'){ rwSeenSet(y); rwOpen(); } });
+  o.innerHTML='<div class="rqc" role="dialog" aria-modal="true" aria-label="Rewind">'+ct('clock','Tu Rewind está listo','r')+'<p>Para ver tu '+y+' completo, carga tu Excel actualizado. '+when+'</p><button class="btn wide" data-rq="load">Cargar Excel</button></div>';
+  o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rq]'); if(!t) return; /* 2.32 · obligatorio: el aviso no se cierra; solo desaparece cuando el Excel se carga bien (rwLoadHook) */
+    if(t.dataset.rq==='load'){ const x=$('xl'); if(x) x.click(); } });
   document.body.appendChild(o);
 }
-function rwLoadHook(){ if(!DATA||!rwInWindow()) return; const y=rwYear(); if(!y||rwSeenGet()===String(y)) return; RW_AFTER=true; if(!document.getElementById('jov')) rwAfterJ(); }
+function rwLoadHook(){ const q=document.getElementById('rwq'); if(q) q.remove(); if(!DATA||!rwInWindow()) return; const y=rwYear(); if(!y||rwSeenGet()===String(y)) return; RW_AFTER=true; if(!document.getElementById('jov')) rwAfterJ(); }
 function rwAfterJ(){ if(!RW_AFTER) return; RW_AFTER=false; setTimeout(function(){ try{ rwAuto(); }catch(e){} },300); }
 /* ---------- cálculo de las pantallas ---------- */
 function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
