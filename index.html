@@ -1089,6 +1089,25 @@ body.cglock{overflow:hidden}
 /* 2.32 · con el aviso del Rewind abierto, el mensaje de error del Excel se ve por encima */
 body:has(#rwq) .toast{z-index:320}
 
+/* 2.33 · Fpuntos */
+.big.l.fps{min-height:0;height:100px;flex-direction:row;align-items:center;gap:14px;padding:14px 16px;width:100%;flex:none}
+.fpsi{flex:none;display:flex}.fpsx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.fps .bt{font-size:20px}.fpsb{display:block;height:9px;border-radius:9px;background:rgba(0,0,0,.16);overflow:hidden}.fpsb i{display:block;height:100%;background:currentColor;border-radius:9px}
+.hdt.fph{padding-right:98px}.hdt .tgl.fpg{right:48px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fg2 .cuo b{font-size:30px}
+.fg{border:1.5px solid var(--bd);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.fg.nxt{border-color:var(--r);background:color-mix(in srgb,var(--r) 8%,var(--card))}
+.fgh{display:flex;align-items:center;gap:9px;font-size:15px}.fgh em{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;background:var(--r);color:#fff;border-radius:99px;padding:3px 9px}
+.fgi{width:26px;height:26px;border-radius:9px;color:#fff;display:grid;place-items:center;flex:none}.fpill{margin-left:auto;background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);border-radius:99px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.fgb{height:9px;border-radius:9px;background:var(--bd);overflow:hidden}.fgb i{display:block;height:100%;border-radius:9px}
+.fgs{display:flex;gap:14px;align-items:flex-end;font-size:14px}.fgs small{display:block;font-size:12px;color:var(--mu);font-weight:600}.fgs b{font-size:16px}.fgs .pc{margin-left:auto;font-weight:800;color:var(--mu)}
+.fsg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--r) 35%,var(--card))}.fsg button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:9px;font-weight:800;font-size:15px;color:var(--mu)}.fsg button.on{background:var(--r);color:#fff}
+.flad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.flad>div{border:1.5px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center}.flad>div.on{background:var(--a);border-color:var(--a);color:#fff}.flad b{display:block;font-size:24px}.flad small{font-size:12px;font-weight:700;opacity:.8}
+.fbn{display:flex;flex-direction:column;gap:10px}.fbn>div{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--g) 12%,var(--card));border:1.5px solid color-mix(in srgb,var(--g) 35%,var(--card))}.fbn b{display:block;font-size:15px}.fbn small{font-size:12.5px;color:var(--mu);font-weight:600}
+.seg.fpw{align-self:stretch;display:flex}.seg.fpw button{flex:1}
+.ffl{display:flex;flex-direction:column;gap:5px;min-width:0}.ffl b{font-size:14px}.ffl small{font-size:12.5px;color:var(--mu);font-weight:600}.fg2 .ffl{justify-content:flex-end}.fg2 .inp{min-width:0}
+.fnts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.35}
+body[data-r=home] #bell{bottom:calc(200px + env(safe-area-inset-bottom,0px))}
+body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -2311,13 +2330,13 @@ function nSave(){ try{ localStorage.setItem(K_NOT,JSON.stringify(NOT)); }catch(e
 function nUnread(){ let n=0; NOT.forEach(e=>{ if(!e.read) n+=e.cards.length; }); return n; }
 function nRead(){ NOT=[]; nSave(); }
 let NSHOW=[];
-function jShow(cards){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); JCARDS=cards; JI=0; jRender(); }
+function jShow(cards,src){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),src:src||'',read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); JCARDS=cards; JI=0; jRender(); }
 function nScreen(){
   nLoad(); if(NOT.length){ NSHOW=NOT.slice(); nRead(); }
   let h='<div class="nt">'+ct('bell','Notificaciones','r');
-  if(!NSHOW.length) return h+'<div class="card"><p class="ms">No tienes notificaciones nuevas. Aparecen aquí cada vez que cargas tu Excel.</p></div></div>';
+  if(!NSHOW.length) return h+'<div class="card"><p class="ms">No tienes notificaciones nuevas. Aparecen aquí cuando cargas tu Excel o cumples metas de Fpuntos.</p></div></div>';
   NSHOW.forEach(e=>{ const d=new Date(e.ts), fe=d.getDate()+' '+MESL[d.getMonth()].toLowerCase().slice(0,3)+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-    h+='<div class="ms ntd">Carga del '+fe+'</div>';
+    h+='<div class="ms ntd">'+(e.src?e.src+' · ':'Carga del ')+fe+'</div>';
     e.cards.forEach(c=>{ h+='<section class="card cc" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
   return h+'<div style="height:90px"></div></div>';
 }
@@ -2628,6 +2647,203 @@ function rwOpen(){
 function rwClose(){ rwMusicStop(); const o=document.getElementById('rw'); if(o) o.remove(); document.body.classList.remove('rwopen'); }
 document.addEventListener('visibilitychange',function(){ try{ if(!RWA) return; if(document.hidden) RWA.ctx.suspend(); else RWA.ctx.resume(); }catch(e){} });
 
+/* ===== 2.33 · Fpuntos dentro de Micrédito (ingreso manual, guardado aparte del Excel) ===== */
+const K_FP='micmr.fpuntos.v1';
+const FP_DEF={tramoG:150,tramoO:300,h80:80000,h180:180000,h220:220000,h350:350000};
+const FP_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let FPSIM=[], FPD={d:'g',m:0}, FPNEXT=false;
+function fpYear(){ return new Date().getFullYear(); }
+function fpNew(){ return {year:fpYear(),acc:null,saldo:null,venceMes:3,venceAnio:null,mult:3,vista:'g',set:Object.assign({},FP_DEF),carry:null,hist:[],needAcc:false,seen:null}; }
+function fpLoad(){
+  let s=fpNew();
+  try{ const o=JSON.parse(localStorage.getItem(K_FP)||'null'); if(o&&typeof o==='object'&&!Array.isArray(o)) s=Object.assign(s,o); }catch(e){}
+  s.set=Object.assign({},FP_DEF,s.set||{}); Object.keys(FP_DEF).forEach(k=>{ if(!(+s.set[k]>0)) s.set[k]=FP_DEF[k]; });
+  if(!Array.isArray(s.hist)) s.hist=[];
+  if(s.year!==fpYear()&&s.acc==null&&s.saldo==null) s.year=fpYear();
+  return s;
+}
+function fpSave(s){ try{ localStorage.setItem(K_FP,JSON.stringify(s)); }catch(e){ toast('No se pudo guardar en este navegador',true); } }
+function fpHas(s){ return s.acc!=null; }
+/* ---------- cálculo (mismas reglas que la calculadora de Fpuntos) ---------- */
+function fpMAt(s,q,base,strict){ let m=base; const a=s.set.h180, b=s.set.h350; if(strict?q>a:q>=a) m=Math.max(m,4); if(strict?q>b:q>=b) m=Math.max(m,5); return m; }
+function fpMult(s,acc){ return fpMAt(s,acc==null?(s.acc||0):acc,s.mult,true); }
+function fpGastoPara(s,from,to,tramo){
+  let cur=from, sm=0, g=0;
+  while(cur<to&&g++<10){
+    const m=fpMAt(s,cur,s.mult,false);
+    const nb=[[s.set.h180,4],[s.set.h350,5]].filter(x=>x[0]>cur&&x[1]>m).map(x=>x[0]);
+    const e=Math.min(to,nb.length?Math.min.apply(null,nb):Infinity);
+    sm+=(e-cur)*tramo/m; cur=e;
+  }
+  return Math.ceil(sm);
+}
+function fpPtsCompra(s,base,tramos){
+  let cur=base, pts=0, t=tramos, g=0;
+  while(t>0&&g++<10){
+    const m=fpMAt(s,cur,s.mult,true);
+    const nb=[[s.set.h180,4],[s.set.h350,5]].filter(x=>x[0]>=cur&&x[1]>m).map(x=>x[0]);
+    if(!nb.length){ pts+=t*m; break; }
+    const b=Math.min.apply(null,nb), k=Math.floor((b-cur)/m)+1;
+    if(k>=t){ pts+=t*m; break; }
+    pts+=k*m; cur+=k*m; t-=k;
+  }
+  return pts;
+}
+function fpSim(s){
+  let base=s.acc||0; const items=[];
+  FPSIM.forEach(it=>{ const tr=Math.floor(it.monto/(it.d==='g'?s.set.tramoG:s.set.tramoO)), m=fpMAt(s,base,s.mult,true), pts=fpPtsCompra(s,base,tr); items.push({monto:it.monto,d:it.d,pts:pts,m:m}); base+=pts; });
+  return {items:items,add:base-(s.acc||0)};
+}
+function fpGoals(s){
+  return [{k:'a50',val:s.set.h80,t:'50% de descuento',ic:'check'},{k:'x4',val:s.set.h180,t:'Multiplicador x4',ic:'up'},{k:'a100',val:s.set.h220,t:'100% de descuento',ic:'tag'},{k:'x5',val:s.set.h350,t:'Multiplicador x5',ic:'trophy'}].sort((a,b)=>a.val-b.val);
+}
+function fpWhy(s,g,acc){ if(acc>g.val) return 'Meta cumplida'; if((g.k==='x4'&&s.mult>=4)||(g.k==='x5'&&s.mult>=5)) return 'Ya lo tienes'; return ''; }
+function fpDisc(s,acc){ return acc>s.set.h220?100:acc>s.set.h80?50:0; }
+function fpToday(){ return bkIso(); }
+function fpDmy(x){ return String(x).split('-').reverse().join('-'); }
+function fpDays(iso){ const p=iso.split('-'), t=new Date(); return Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5); }
+function fpBenefits(s){
+  const L=[], t=fpToday(), y=s.year, acc=s.acc||0, c=s.carry;
+  const nm=d=>d===100?'Administración en $0':'50% de descuento en administración';
+  const d=fpDisc(s,acc); if(d) L.push({k:'disc',t:nm(d),s:'ganado en '+y,h:(y+1)+'-12-31'});
+  if(c&&c.disc&&c.discHasta>=t&&c.year!==y&&c.disc>d) L.push({k:'discc',t:nm(c.disc),s:'ganado en '+c.year,h:c.discHasta});
+  const earned=acc>s.set.h350?5:acc>s.set.h180?4:3, cm=(c&&c.mult>=4&&c.multHasta>=t&&c.year!==y)?c.mult:3;
+  let m;
+  if(earned>=4&&earned>=cm) m={k:'mult',t:'Multiplicador x'+earned,s:'ganado en '+y,h:earned===5?null:(y+1)+'-12-31',x:earned===5?'duración por confirmar':''};
+  else if(cm>=4) m={k:'multc',t:'Multiplicador x'+cm,s:'ganado en '+c.year,h:cm===5?null:c.multHasta,x:cm===5?'duración por confirmar':''};
+  else if(s.mult>=4) m={k:'mm',t:'Multiplicador x'+s.mult,s:'lo marcaste en Configurar',h:null,x:'sin fecha'};
+  else m={k:'m3',t:'Multiplicador x3',s:'por tener la CMR Elite',h:null,x:'con tu tarjeta'};
+  L.unshift(m); return L;
+}
+function fpCloseYear(s){
+  const acc=s.acc||0, y=s.year, disc=fpDisc(s,acc), earned=acc>s.set.h350?5:acc>s.set.h180?4:3;
+  s.hist.unshift({year:y,acc:acc,earned:earned,disc:disc});
+  s.carry={year:y,mult:earned>=4?earned:3,multHasta:earned>=4?(y+1)+'-12-31':null,disc:disc,discHasta:disc?(y+1)+'-12-31':null};
+  s.acc=0; s.mult=earned>=4?earned:3; s.year=fpYear(); s.needAcc=true; s.seen=null; FPSIM=[];
+}
+function fpPct(v){ return Math.min(100,v*100).toFixed(2).replace('.',',')+'%'; }
+function fpVence(s){ const y=+s.venceAnio, m=+s.venceMes; if(!(y>2000&&m>=1&&m<=12)) return null; const n=new Date(); return {m:m,y:y,diff:(y*12+m)-(n.getFullYear()*12+n.getMonth()+1),days:fpDays(y+'-'+String(m).padStart(2,'0')+'-01')}; }
+/* ---------- piezas de pantalla ---------- */
+const FP_GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>';
+const FP_IB='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>';
+const FP_IO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+function fpHead(s){ return '<header class="hd"><div class="hdt fph">'+themeBtn()+'<button class="tgl fpg" data-go="fpc" aria-label="Configurar Fpuntos" title="Configurar">'+FP_GEAR+'</button>'+ct('star','Fpuntos','g')+'</div><p class="sub">Tarjeta CMR Elite · '+s.year+'</p></header>'; }
+function fpStrip(){
+  const s=fpLoad(); let t='Fpuntos', sub='Pon tus puntos para ver tus metas', p=0;
+  if(fpHas(s)){ const g=fpGoals(s).find(x=>!fpWhy(s,x,s.acc)); t='Fpuntos · '+nn(s.acc)+' pts';
+    if(g){ p=s.acc/g.val; sub='Próxima meta '+(g.k==='a100'?'100%':g.k==='a50'?'50%':g.k)+' · faltan '+nn(g.val+1-s.acc)+' pts'; } else { p=1; sub='Todas las metas cumplidas'; }
+    if(s.year!==fpYear()) sub='Empezó '+fpYear()+': toca para cerrar '+s.year; }
+  return '<button class="big l fps" data-go="fp" style="--cc:var(--g);background:var(--g)"><span class="fpsi">'+svgI('star',46,1.5)+'</span><span class="fpsx"><span class="bt">'+t+'</span><span class="fpsb"><i style="width:'+Math.min(100,p*100).toFixed(2)+'%"></i></span><span class="bs s">'+sub+'</span></span></button>';
+}
+function fpFalta(s,sm){
+  const acc=(s.acc||0), accV=acc+sm.add, G=fpGoals(s), tramo=s.vista==='o'?s.set.tramoO:s.set.tramoG;
+  const why=g=>fpWhy(s,g,acc)||(sm.add>0&&accV>g.val?'Se cumpliría':'');
+  const nx=G.find(g=>!why(g));
+  const L=G.slice().sort((a,b)=>(why(a)?0:a.val+1-accV)-(why(b)?0:b.val+1-accV)||a.val-b.val);
+  const rows=L.map(g=>{ const w=why(g);
+    if(w) return '<div class="fg"><div class="fgh"><span class="fgi" style="background:var(--g)">'+svgI('check',16,2.6)+'</span><b>'+g.t+'</b><span class="fpill">'+w+'</span></div></div>';
+    const n=nx&&nx.k===g.k;
+    return '<div class="fg'+(n?' nxt':'')+'"><div class="fgh"><span class="fgi" style="background:'+(n?'var(--r)':'#8b98b0')+'">'+svgI(g.ic,16,2.4)+'</span><b>'+g.t+'</b>'+(n?'<em>PRÓXIMA</em>':'')+'</div><div class="fgb"><i style="width:'+Math.min(100,accV/g.val*100).toFixed(2)+'%;background:'+(n?'var(--r)':'#8b98b0')+'"></i></div><div class="fgs"><span><small>Faltan</small><b>'+nn(g.val+1-accV)+' pts</b></span><span><small>Por gastar</small><b>'+ff(fpGastoPara(s,accV,g.val+1,tramo))+'</b></span><span class="pc">'+fpPct(accV/g.val)+'</span></div></div>';
+  }).join('');
+  return card('target','Puntos que faltan','r','<div class="fsg" role="group" aria-label="Dónde comprarías"><button data-act="fpv:g" class="'+(s.vista!=='o'?'on':'')+'" aria-pressed="'+(s.vista!=='o')+'">'+FP_IB+' Falabella</button><button data-act="fpv:o" class="'+(s.vista==='o'?'on':'')+'" aria-pressed="'+(s.vista==='o')+'">'+FP_IO+' Otros</button></div>'+rows);
+}
+function fpScreen(){
+  const s=fpLoad(); let h=fpHead(s);
+  const ny=s.year!==fpYear();
+  if(ny) h+=card('cal','Empezó '+fpYear(),'o','<p class="ms">Voy a cerrar '+s.year+' con '+nn(s.acc||0)+' Fpuntos y guardarlo en "Años cerrados". Tu acumulado de '+fpYear()+' queda en 0 y tu saldo se mantiene.</p><button class="btn wide" data-act="fpclose">Cerrar '+s.year+' y empezar '+fpYear()+'</button>');
+  if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella en Configurar. Tu saldo se mantiene.</p><button class="btn wide" data-go="fpc">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
+  if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-go="fpc">Configurar</button>')+fpHist(s);
+  const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
+  h+='<div class="fg2"><button class="cuo" data-go="fpc" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-go="fpc" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div>';
+  h+=fpFalta(s,sm);
+  h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
+  const v=fpVence(s);
+  h+=card('star','Beneficios vigentes','g','<div class="fbn">'+fpBenefits(s).map(b=>'<div><b>'+b.t+'</b><small>'+(b.h?'hasta '+fpDmy(b.h):b.x)+' · '+b.s+'</small></div>').join('')+'</div>'+(v?'<p class="ms">'+(v.diff>0?'Tus puntos vencen en '+FP_MES[v.m-1]+' de '+v.y+', dentro de '+v.diff+(v.diff===1?' mes.':' meses.'):v.diff===0?'Tus puntos vencen este mes.':'El plazo de '+FP_MES[v.m-1]+' de '+v.y+' ya pasó: actualízalo en Configurar.')+'</p>':''));
+  const list=sm.items.map(i=>'<div><b>+ '+nn(i.pts)+' Fpuntos</b><small>'+ff(i.monto)+' en '+(i.d==='g'?'Falabella':'otros comercios')+' con x'+i.m+'</small></div>').join('');
+  h+=card('cash','Simular una compra','p','<p class="ms">Solo para ver cómo cambiarían tus metas. No se guarda ni cambia tus números reales.</p><div class="seg fpw"><button data-act="fpd:g" class="'+(FPD.d==='g'?'on':'')+'">Holding Falabella</button><button data-act="fpd:o" class="'+(FPD.d==='o'?'on':'')+'">Otros comercios</button></div><input id="fpm" class="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Monto de la compra, en pesos" placeholder="$ monto de la compra" value="'+(FPD.m?ff(FPD.m):'')+'"><button class="btn wide" data-act="fpadd">Agregar a la simulación</button>'+(list?'<div class="fbn">'+list+'</div><button class="btn ghost wide" data-act="fpclear">Limpiar simulación</button>':''));
+  const notes=['Con x'+m+', cada Fpunto te cuesta '+ff(Math.round(s.set.tramoG/m))+' en el holding Falabella y '+ff(Math.round(s.set.tramoO/m))+' en otros comercios.',
+    '<b>50% de descuento en administración:</b> sobre '+nn(s.set.h80)+' puntos; rige hasta fin del año siguiente.',
+    '<b>Administración gratis:</b> sobre '+nn(s.set.h220)+' puntos.',
+    '<b>x4:</b> sobre '+nn(s.set.h180)+' puntos; rige hasta fin del año siguiente.',
+    '<b>x5:</b> sobre '+nn(s.set.h350)+' puntos; duración por confirmar con Falabella.',
+    'Cifras vigentes desde el 14-09-2026. Verifícalas en el reglamento oficial.'];
+  h+=fpHist(s)+card('list','Notas','s','<ul class="fnts">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>');
+  return h;
+}
+function fpHist(s){ return s.hist.length?card('bars','Años cerrados','s','<div class="fbn">'+s.hist.map(x=>'<div><b>'+x.year+' · '+nn(x.acc)+' Fpuntos</b><small>x'+x.earned+(x.disc?' · '+x.disc+'% de descuento en administración':'')+'</small></div>').join('')+'</div>'):''; }
+function fpCfgScreen(){
+  const s=fpLoad(), num=v=>v==null?'':nn(v);
+  const fld=(id,l,v,hint,ph)=>'<label class="ffl"><b>'+l+'</b><input class="inp" id="'+id+'" data-fp="'+id+'" type="text" inputmode="numeric" autocomplete="off" value="'+v+'"'+(ph?' placeholder="'+ph+'"':'')+'>'+(hint?'<small>'+hint+'</small>':'')+'</label>';
+  const set=[['tramoG','Pesos por tramo, holding'],['tramoO','Pesos por tramo, otros'],['h80','Corte del 50%'],['h180','Corte del x4'],['h220','Corte de $0'],['h350','Corte del x5']];
+  return head('Configurar Fpuntos','star','g','Copia estos números desde Falabella')+
+    card('star','Mis números','a',fld('acc','Fpuntos acumulados en el año',num(s.acc),'Con este número se calculan las metas.','0')+fld('saldo','Saldo disponible para canjear',num(s.saldo),'Cada Fpunto vale $1 al canjear.','0'))+
+    card('cal','Mi saldo vence en','r','<div class="fg2"><select class="inp" data-fp="venceMes" aria-label="Mes de vencimiento">'+FP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(+s.venceMes===i+1?' selected':'')+'>'+m+'</option>').join('')+'</select><input class="inp" data-fp="venceAnio" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Año de vencimiento" placeholder="2028" value="'+(s.venceAnio||'')+'"></div>')+
+    card('gauge','Mi multiplicador','p','<div class="seg fpw" id="fpmseg">'+[3,4,5].map(x=>'<button data-act="fpx:'+x+'" class="'+(fpMult(s)===x?'on':'')+'">x'+x+'</button>').join('')+'</div><p class="ms">Sube solo al pasar los '+nn(s.set.h180)+' y los '+nn(s.set.h350)+'. Si ya tienes x4 o x5 de otro año, márcalo.</p>')+
+    card('list','Ajustes de cifras','s','<div class="fg2">'+set.map(x=>fld(x[0],x[1],nn(s.set[x[0]]))).join('')+'</div><button class="btn ghost wide" data-act="fpreset">Volver a las cifras originales</button>');
+}
+/* ---------- eventos ---------- */
+function fpRedraw(){ const y=window.scrollY||0; render(); window.scrollTo&&window.scrollTo(0,y); stuckUpd(); }
+function fpAct(a,p){
+  const s=fpLoad();
+  if(a==='fpv'){ s.vista=p; fpSave(s); }
+  else if(a==='fpd'){ FPD.d=p; }
+  else if(a==='fpadd'){ if(!FPD.m){ toast('Escribe el monto de la compra',true); return; } FPSIM.push({monto:FPD.m,d:FPD.d}); FPD.m=0; }
+  else if(a==='fpclear'){ FPSIM=[]; }
+  else if(a==='fpzero'){ s.needAcc=false; fpSave(s); }
+  else if(a==='fpclose'){ fpCloseYear(s); fpSave(s); }
+  else if(a==='fpx'){ s.mult=+p; fpSave(s); }
+  else if(a==='fpreset'){ s.set=Object.assign({},FP_DEF); fpSave(s); }
+  fpRedraw();
+}
+document.addEventListener('input',e=>{
+  const t=e.target; if(!t) return;
+  if(t.id==='fpm'){ FPD.m=+t.value.replace(/\D/g,'').slice(0,10)||0; t.value=FPD.m?ff(FPD.m):''; return; }
+  const k=t.getAttribute&&t.getAttribute('data-fp'); if(!k) return;
+  const s=fpLoad(), d=t.value.replace(/\D/g,'').slice(0,k==='venceAnio'?4:9), v=d===''?null:+d;
+  if(k==='venceMes') s.venceMes=+t.value;
+  else if(k==='venceAnio'){ t.value=d; s.venceAnio=v; }
+  else{ t.value=v==null?'':nn(v);
+    if(k==='acc'){ s.acc=v; if(v!=null){ s.needAcc=false; if(s.acc!=null&&s.year!==fpYear()&&!s.hist.length&&!s.carry) s.year=fpYear(); } }
+    else if(k==='saldo') s.saldo=v;
+    else if(v>0) s.set[k]=v; }
+  fpSave(s);
+  if(k==='acc'){ const m=fpMult(s); document.querySelectorAll('#fpmseg button').forEach(b=>b.classList.toggle('on',b.getAttribute('data-act')==='fpx:'+m)); }
+});
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.getAttribute&&t.getAttribute('data-fp')==='venceMes'){ const s=fpLoad(); s.venceMes=+t.value; fpSave(s); } });
+/* ---------- avisos: metas, multiplicador, cerca (90%) y vencimientos (90 días) ---------- */
+function fpCards(s){
+  if(!fpHas(s)||s.year!==fpYear()) return [];
+  const G=fpGoals(s), m=fpMult(s), done={}; G.forEach(g=>{ if(s.acc>g.val) done[g.k]=1; });
+  const first=!s.seen, seen=s.seen||{done:Object.assign({},done),mult:m,near:{},v:{}};
+  seen.done=seen.done||{}; seen.near=seen.near||{}; seen.v=seen.v||{};
+  const meta=[], av=[], li=(c,ic,lab,tx,hero)=>'<li class="hhx'+(hero?' hhero':'')+'" style="--hc:'+c+'"><i class="hbc">'+svgI(ic,hero?24:19,2.2)+'</i><div class="htx"><em class="hlb">'+lab+'</em><span>'+tx+'</span></div></li>';
+  const hasta='31 de diciembre de '+(s.year+1);
+  if(!first){
+    G.forEach(g=>{ if(!done[g.k]||seen.done[g.k]) return;
+      const t={a50:'¡Llegaste al <b>50% de descuento</b> en administración! Rige hasta el <b>'+hasta+'</b>.',x4:'¡Llegaste al <b>multiplicador x4</b>! Rige hasta el <b>'+hasta+'</b>.',a100:'¡Llegaste a la <b>administración en $0</b>! Rige hasta el <b>'+hasta+'</b>.',x5:'¡Llegaste al <b>multiplicador x5</b>! Duración por confirmar con Falabella.'}[g.k];
+      meta.push(li('var(--g)','check','Meta',t,!meta.length)); });
+    if(m>(seen.mult||3)) meta.push(li('var(--p)','up','Multiplicador','Ahora eres <b>x'+m+'</b>: tu "Por gastar" ya se recalculó.',false));
+  }
+  seen.done=done; seen.mult=m;
+  const nx=G.find(g=>!fpWhy(s,g,s.acc));
+  if(nx&&s.acc/nx.val>=0.9&&!seen.near[nx.k]){ seen.near[nx.k]=1; av.push(li('var(--o)','gauge','Cerca','Vas en <b>'+fpPct(s.acc/nx.val)+'</b> de la meta '+nx.t.toLowerCase()+': faltan <b>'+nn(nx.val+1-s.acc)+' pts</b>.',true)); }
+  const v=fpVence(s);
+  if(v&&v.diff>=0&&v.days<=90&&s.saldo>0){ const key='s'+v.y+'-'+v.m; if(!seen.v[key]){ seen.v[key]=1; av.push(li('var(--r)','cal','Vence','Tu saldo vence en <b>'+FP_MES[v.m-1]+' de '+v.y+'</b>'+(v.days>0?': faltan '+v.days+' días para ese mes.':': es este mes.'),!av.length)); } }
+  fpBenefits(s).forEach(b=>{ if(!b.h) return; const d=fpDays(b.h), key=b.t+b.h; if(d>=0&&d<=90&&!seen.v[key]){ seen.v[key]=1; av.push(li('var(--r)','cal','Vence','<b>'+b.t+'</b> vence el '+fpDmy(b.h)+': quedan '+d+' días.',!av.length)); } });
+  s.seen=seen;
+  const out=[], ul=a=>'<ul class="jl jh hC">'+a.join('')+'</ul>';
+  if(meta.length) out.push({t:ct('target','Meta cumplida','g'),b:ul(meta)});
+  if(av.length) out.push({t:ct('bell','Avisos de Fpuntos','g'),b:ul(av)});
+  out.forEach((c,i)=>{ c.n=out.length>1?(i+1)+' de '+out.length:''; });
+  return out;
+}
+function fpCheck(){
+  try{
+    if(!DATA||document.getElementById('jov')||document.getElementById('rwq')||document.getElementById('rw')) return;
+    const s=fpLoad(), cards=fpCards(s); fpSave(s); if(cards.length){ const y=window.scrollY||0; jShow(cards,'Fpuntos'); window.scrollTo&&window.scrollTo(0,y); }
+  }catch(e){}
+}
+
 /* ===== MiCMR beta · pantallas, rutas y eventos ===== */
 const $=id=>document.getElementById(id);
 function tabOf(r){ const k=r.split(':')[0]; if(k==='buscar') return 1; if(['mas','resp','orden'].includes(k)) return 2; return 0; }
@@ -2651,13 +2867,15 @@ function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===ke
 function noYear(y){ let pre=''; try{ if(String(ROUTE).indexOf('cuotas')===0){ const pv=cuoPend(y); if(pv) pre=proxPagosCard(pv.L,y)+cuotaCard('clock','Cuotas pendientes de '+pv.lab,'o',pv.L,true); } }catch(e){} return pre+card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
 const SCR={
  notif(){ return nScreen(); },
+ fp(){ return fpScreen(); },
+ fpc(){ return fpCfgScreen(); },
  home(){
    if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
    const cp=curPos(), y=YEARS[YEARS.length-1], d=Y(y), a=histAgg();
    const dk=themeEff()==='dark';
    let h=rwHomeCard()+'<div class="anl full"><button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span></button>'+
     '<div class="anr"><button class="big l" data-go="histyears" style="--cc:var(--r);background:var(--r)"><span class="tgl in r" role="button" tabindex="0" data-act="theme" aria-label="'+(dk?'Cambiar a tema claro':'Cambiar a tema oscuro')+'">'+svgI(dk?'sun':'moon',28,2)+'</span><span class="bic">'+svgI('trend',112,1.3)+'</span><span class="bt">Histórico</span></button>'+
-    '<button class="big l" data-go="cmp" style="--cc:var(--t);background:var(--t)"><span class="bic">'+svgI('scale',112,1.3)+'</span><span class="bt">Comparar dos años</span><span class="bs s">Un año contra otro</span></button></div></div>';
+    '<button class="big l" data-go="cmp" style="--cc:var(--t);background:var(--t)"><span class="bic">'+svgI('scale',112,1.3)+'</span><span class="bt">Comparar dos años</span><span class="bs s">Un año contra otro</span></button></div></div>'+fpStrip();
    if(!OKT) OKT=Date.now()+(window.SPL||0);
    const okl=3000-(Date.now()-OKT);
    if(!SAVE_OK) h+='<div class="okb fl err" id="okb">No se pudo guardar en este navegador, haz un respaldo · <span>Última actualización: '+(DATA.cargado?fcarga(DATA.cargado):'sin fecha')+'</span></div>';
@@ -2747,6 +2965,7 @@ function searchRes(){
   return tiles+bar+'<div class="lst">'+rows.map(rowH).join('')+'</div>';
 }
 /* ---------- render y navegación ---------- */
+let FPWAS='';
 function render(){
   if(EDIT&&EDITR!==ROUTE) EDIT=null;
   const [k,...p]=ROUTE.split(':'); let html;
@@ -2756,6 +2975,7 @@ function render(){
   window.scrollTo&&window.scrollTo(0,0); fitNotes();
   try{ const mw=document.querySelector('.mswrap'), ht=document.querySelector('.hdt'); if(mw&&ht){ const sg=mw.querySelector('.seg'); if(sg){ ht.classList.add('hasseg'); ht.appendChild(sg); } mw.remove(); } }catch(e){}
   fitHome(); fitMes(); stuckUpd(); try{ bellUpd(); }catch(e){}
+  const fk=ROUTE.split(':')[0]; if(FPWAS==='fpc'&&fk!=='fpc') setTimeout(fpCheck,0); FPWAS=fk;
 }
 const SPOS={};
 function go(r,replace){ if(!replace){ SPOS[ROUTE]=window.scrollY||0; STACK.push(ROUTE); } ROUTE=r; render(); }
@@ -2773,12 +2993,12 @@ async function loadExcel(file){
 async function importJson(file){
   try{
     const o=JSON.parse(await file.text()); if(!o||(o.app!=='MiCMR'&&o.app!=='Micrédito')||!o.data||!Array.isArray(o.data.compras)||!o.data.compras.length) throw new Error('No parece un respaldo de Micrédito.');
-    DATA=o.data; LAY=(o.layout&&typeof o.layout==='object'&&!Array.isArray(o.layout))?o.layout:{}; laySave(); if(o.prepaid&&typeof o.prepaid==='object'&&!Array.isArray(o.prepaid)){ PREP=o.prepaid; prepSave(); } prep(); saveAll(); STACK=[]; ROUTE='home'; render(); toast('Respaldo recuperado: '+nn(DATA.compras.length)+' filas');
+    DATA=o.data; LAY=(o.layout&&typeof o.layout==='object'&&!Array.isArray(o.layout))?o.layout:{}; laySave(); if(o.prepaid&&typeof o.prepaid==='object'&&!Array.isArray(o.prepaid)){ PREP=o.prepaid; prepSave(); } if(o.fpuntos&&typeof o.fpuntos==='object'&&!Array.isArray(o.fpuntos)) fpSave(o.fpuntos); prep(); saveAll(); STACK=[]; ROUTE='home'; render(); toast('Respaldo recuperado: '+nn(DATA.compras.length)+' filas');
   }catch(e){ toast('No pude importar. '+e.message,true); }
 }
 async function doExport(){
   if(!DATA){ toast('Primero carga tu Excel',true); return; }
-  const txt=JSON.stringify({app:'Micrédito',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY,prepaid:PREP});
+  const txt=JSON.stringify({app:'Micrédito',version:1,exportado:new Date().toISOString(),data:DATA,layout:LAY,prepaid:PREP,fpuntos:fpLoad()});
   const f='Micrédito-respaldo-'+new Date().toISOString().slice(0,10)+'.json';
   try{
     const bl=new Blob([txt],{type:'application/json'}); const u=URL.createObjectURL(bl);
@@ -2830,6 +3050,7 @@ document.addEventListener('click',e=>{
   if(a==='nread'){ nRead(); render(); }
   else if(a==='menu'){ const q=ROUTE.split(':'), k=q[0], hub=k==='ysec'?'year:'+q[1]:k==='hsec'?'hist':'cmpv:'+q[1]+':'+q[2]; const i=STACK.lastIndexOf(hub); if(i>=0) STACK=STACK.slice(0,i); ROUTE=hub; render(); window.scrollTo&&window.scrollTo(0,SPOS[hub]||0); stuckUpd(); }
   else if(a==='back'){ ROUTE=STACK.pop()||'home'; render(); window.scrollTo&&window.scrollTo(0,SPOS[ROUTE]||0); stuckUpd(); }
+  else if(a.indexOf('fp')===0) fpAct(a,p[0]);
   else if(a==='rw') rwOpen();
   else if(a==='load') $('xl').click();
   else if(a==='import') $('xj').click();
@@ -2868,7 +3089,7 @@ function fitHome(){ try{ const app=document.getElementById('app'), g=document.qu
   const hy=document.querySelector('.big.hy'), gy=document.querySelector('.tg.y');
   if(hy&&gy&&nv){ hy.style.height=''; app.style.paddingBottom='0px'; const ex=nv.getBoundingClientRect().top-14-gy.getBoundingClientRect().bottom; if(ex>0){ const nh=hy.getBoundingClientRect().height; hy.classList.add('big2'); hy.style.height=Math.round(nh+ex)+'px'; } else{ hy.classList.remove('big2'); app.style.paddingBottom=''; } return; }
   if(!g||!nv){ if(app) app.style.paddingBottom=''; return; }
-  app.style.paddingBottom='0px'; const top=g.getBoundingClientRect().top+(window.scrollY||0); const hh=nv.getBoundingClientRect().top-top-14; g.style.height=Math.max(420,Math.round(hh))+'px'; }catch(e){} }
+  app.style.paddingBottom='0px'; const top=g.getBoundingClientRect().top+(window.scrollY||0); const fs=g.classList.contains('anl')&&document.querySelector('.fps'); const hh=nv.getBoundingClientRect().top-top-14-(fs?fs.offsetHeight+14:0); g.style.height=Math.max(420,Math.round(hh))+'px'; }catch(e){} }
 window.addEventListener&&window.addEventListener('resize',fitHome);
 function fitMes(){ try{ const h=document.querySelector('.mcard .mrow .hero'), b=document.querySelector('.mcard .mpick'); if(!h||!b) return; h.style.fontSize='40px'; const w=h.scrollWidth, av=b.getBoundingClientRect().left-h.getBoundingClientRect().left-8; if(w>0&&av>0) h.style.fontSize=Math.max(18,Math.min(56,40*av/w)).toFixed(1)+'px'; }catch(e){} }
 window.addEventListener&&window.addEventListener('resize',fitMes);
@@ -2881,7 +3102,7 @@ document.addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
   if(e.target.id==='xl') loadExcel(f); else if(e.target.id==='xj') importJson(f); e.target.value='';
 });
-themeApply(); loadAll(); render(); try{ rwAuto(); }catch(e){}
+themeApply(); loadAll(); render(); try{ rwAuto(); }catch(e){} setTimeout(fpCheck,(window.SPL||0)+3200);
 
 
 (function(){document.querySelectorAll('.nv button').forEach(function(b){var m=b.innerHTML.match(/@@(\w+)@@/);if(m)b.innerHTML=b.innerHTML.replace(m[0],svgI(m[1],22,2));});})();
