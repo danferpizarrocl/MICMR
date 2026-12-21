@@ -1084,6 +1084,8 @@ body.cglock{overflow:hidden}
 #rwq .rqc{width:100%;max-width:360px;box-sizing:border-box;background:var(--card);color:var(--fg);border-radius:22px;border:2.5px solid var(--r);padding:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
 #rwq .rqc p{margin:10px 0 14px;font-size:15.5px;font-weight:600;line-height:1.35}
 #rwq .rqc .btn{margin-top:8px}
+#rwq .rqc .btn.rq2{background:transparent;color:var(--a);border:2px solid var(--a)}
+#rw .s2.sfp{grid-template-columns:1fr}
 #rwq .rqm{display:block;width:100%;text-align:center;margin-top:10px;background:none;border:0;color:var(--mu);font-weight:700;font-size:14px;padding:8px;cursor:pointer}
 
 /* 2.32 · con el aviso del Rewind abierto, el mensaje de error del Excel se ve por encima */
@@ -2381,7 +2383,7 @@ let RW_AFTER=false;
 function rwAuto(){
   if(!DATA||!rwInWindow()) return;
   const y=rwYear(); if(!y||rwSeenGet()===String(y)) return;
-  if(xlDays()===0){ rwSeenSet(y); rwOpen(); } else rwAsk(y);
+  if(xlDays()===0){ if(rwFpNeed(y)) rwFpAsk(y); else { rwSeenSet(y); rwOpen(); } } else rwAsk(y);
 }
 function rwAsk(y){
   if(document.getElementById('rwq')||document.getElementById('rw')) return;
@@ -2395,7 +2397,50 @@ function rwAsk(y){
 function rwLoadHook(){ const q=document.getElementById('rwq'); if(q) q.remove(); if(!DATA||!rwInWindow()) return; const y=rwYear(); if(!y||rwSeenGet()===String(y)) return; RW_AFTER=true; if(!document.getElementById('jov')) rwAfterJ(); }
 function rwAfterJ(){ if(!RW_AFTER) return; RW_AFTER=false; setTimeout(function(){ try{ rwAuto(); }catch(e){} },300); }
 /* ---------- cálculo de las pantallas ---------- */
-function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwFpSlides(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+/* 2.34 · Fpuntos en el Rewind: 4 láminas, una línea en el resumen y un aviso previo para confirmar los puntos */
+const K_RWFP='micmr.rw.fpok.v1';
+let RW_FPWAIT=false;
+function rwFpData(y){
+  const s=fpLoad(); if(s.year===y&&s.acc!=null) return {s:s,acc:s.acc,live:true};
+  const h=s.hist.find(function(x){ return x.year===y; }); return h?{s:s,acc:h.acc,live:false}:null;
+}
+function rwFpSlides(S,y){
+  const d=rwFpData(y); if(!d) return;
+  const s=d.s, acc=d.acc, G=fpGoals(s), done=G.filter(function(g){ return acc>g.val; }).length, disc=fpDisc(s,acc);
+  const B=function(l,v,t){ return {l:l,v:v,s:t||'',i:'',iz:0}; }, sl=function(em,b){ return {c:'#0f8a6a',ch:'FPUNTOS',em:em,b:b}; };
+  const earned=acc>s.set.h350?5:acc>s.set.h180?4:3;
+  const mu=earned>=4?[earned,'ganado con tus puntos']:(s.mult>=4?[s.mult,'que ya tenías']:[3,'por tener la CMR Elite']);
+  const L=[sl('⭐',[B('Fpuntos acumulados en '+y,nn(acc)),B('Multiplicador','x'+mu[0],mu[1])]),
+    sl('🥇',[B('Metas cumplidas',done+' de '+G.length,disc?disc+'% de descuento en administración<br>hasta el 31-12-'+(y+1):'Sin descuento en administración')])];
+  const nx=G.find(function(g){ return !fpWhy(s,g,acc); });
+  const nom={a50:'el 50% de descuento',x4:'el x4',a100:'el 100% de descuento',x5:'el x5'};
+  L.push(sl('🧗',[nx?B('Te faltó para '+nom[nx.k],nn(nx.val-acc+1),'Fpuntos · llegaste al '+fpPct(acc/nx.val)):B('Metas del año','¡Todas!','No te faltó ninguna')]));
+  if(s.saldo!=null){ const v=fpVence(s); L.push(sl('👛',[B('Tu saldo para canjear',ff(s.saldo),nn(s.saldo)+' Fpuntos'+(v&&v.diff>=0&&s.saldo>0?' · vencen en '+MESL[v.m-1].toLowerCase()+' de '+v.y:''))])); }
+  let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
+  S.splice.apply(S,[i,0].concat(L));
+  const r=S.find(function(x){ return x.sum; }); if(r) r.sum.fp=nn(acc);
+}
+function rwFpNeed(y){
+  const d=rwFpData(y); if(!d||!d.live) return false;
+  try{ return localStorage.getItem(K_RWFP)!==String(y); }catch(e){ return false; }
+}
+function rwFpAsk(y){
+  if(document.getElementById('rwq')||document.getElementById('rw')) return;
+  const d=rwFpData(y), o=document.createElement('div'); o.id='rwq';
+  o.innerHTML='<div class="rqc" role="dialog" aria-modal="true" aria-label="Antes de tu Rewind">'+ct('clock','Antes de tu Rewind','r')+'<p>Tienes anotados <b>'+nn(d.acc)+'</b> Fpuntos en '+y+(d.s.saldo!=null?' y un saldo de <b>'+nn(d.s.saldo)+'</b>':'')+'. ¿Siguen al día?</p><button class="btn wide" data-rq="upd">Actualizar puntos</button><button class="btn wide rq2" data-rq="ok">Están bien, ver Rewind</button></div>';
+  o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rq]'); if(!t) return;
+    try{ localStorage.setItem(K_RWFP,String(y)); }catch(e){}
+    o.remove();
+    if(t.dataset.rq==='upd'){ RW_FPWAIT=true; go('fpc'); } else { rwSeenSet(y); rwOpen(); } });
+  document.body.appendChild(o);
+}
+/* al salir de Configurar Fpuntos sigue el Rewind (después de cerrar los avisos de metas, si salen) */
+function rwFpResume(){
+  if(!RW_FPWAIT) return;
+  if(document.getElementById('jov')){ setTimeout(rwFpResume,500); return; }
+  RW_FPWAIT=false; const y=rwYear(); if(!y) return; rwSeenSet(y); rwOpen();
+}
 /* 2.01 · láminas de comentario (sin números): se insertan junto a la lámina con la que calzan; si esa lámina no existe, el comentario no sale */
 function rwMsgs(S,y){
   const M=[['⏪','#5b2bb8','✨','Este fue tu '+y,'Un año de compras, rutinas y decisiones, todo en un solo lugar.'],
@@ -2581,7 +2626,7 @@ let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
 /* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
-const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
+const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⭐':'spin','🥇':'pop','🧗':'rise','👛':'swing','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
   const kind=s.fx||''; if(!kind) return '';
@@ -2607,7 +2652,7 @@ function rwFxHtml(s){ if(rwReduced()) return '';
   else { const e=kind==='coin'?'🪙':kind==='leaf'?'🍂':kind==='bill'?'💵':'🎈', cl=kind==='bal'?'bl':'co', n=kind==='bal'?9:14;
     for(i=0;i<n;i++) h+='<b class="'+cl+'" style="'+st(Math.round(rnd(0,94)),rnd(0,3).toFixed(2),rnd(3.4,6.6).toFixed(2))+'">'+e+'</b>'; }
   return h+'</div>'; }
-function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw','📋':'meteor'}, SOFT={'🧾':'card','🪙':'coin','🎢':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','fly','card','rays','star']; let prev='', pi=0;
+function rwAssignFx(S){ const FIX={'⏪':'conf','💸':'bill','🎁':'bal','🍂':'leaf','📖':'conf','🎬':'fw','📋':'meteor','⭐':'star','🥇':'conf','🧗':'line','👛':'coin'}, SOFT={'🧾':'card','🪙':'coin','🎢':'line','📊':'bars','⚖️':'bars','🏅':'star','🔮':'star'}, POOL=['coin','wave','line','rain','bars','fly','card','rays','star']; let prev='', pi=0;
   S.forEach(function(s,i){ let f=FIX[s.em]||SOFT[s.em]||''; const nx=S[i+1]?(FIX[S[i+1].em]||''):'';
     if(!f||f===prev){ for(let k=0;k<POOL.length;k++){ const c=POOL[(pi+k)%POOL.length]; if(c!==prev&&c!==nx){ f=c; pi=(pi+k+1)%POOL.length; break; } } }
     s.fx=f; prev=f; }); }
@@ -2615,7 +2660,8 @@ function rwSumHtml(m){ const rows=function(a){ return a.map(function(z,i){ retur
   return '<div class="sh1"><small>Tu año en resumen</small>'+m.y+'</div>'+(m.emp.length?'<div class="sb"><h2>🏆 Empresas</h2>'+rows(m.emp)+'</div>':'')+(m.rub.length?'<div class="sb"><h2>🏷️ Rubros</h2>'+rows(m.rub)+'</div>':'')
    +'<div class="s2"><div class="st"><span>💰 Gastaste</span><b class="rv">'+m.tot+'</b></div><div class="st"><span>🛍️ Compras</span><b class="rv">'+m.n+'</b></div></div>'
    +'<div class="s2"><div class="st"><span>📅 Mes más caro</span><b>'+m.mes+'</b></div><div class="st"><span>🗓️ Día más caro</span><b>'+m.dia+'</b></div></div>'
-   +(m.ap?'<div class="sa">😎 Tu apodo del año<b>'+m.ap+'</b></div>':''); }
+   +(m.ap?'<div class="sa">😎 Tu apodo del año<b>'+m.ap+'</b></div>':'')
+   +(m.fp!=null?'<div class="s2 sfp"><div class="st"><span>⭐ Fpuntos del año</span><b>'+m.fp+'</b></div></div>':''); }
 function rwRip(o){ const e=o.querySelector('.rem'), rs=o.querySelectorAll('.rfx span.rp'); if(!e||!rs.length) return; rs.forEach(function(r){ r.style.left=(e.offsetLeft+e.offsetWidth/2)+'px'; r.style.top=(e.offsetTop+e.offsetHeight/2)+'px'; }); }
 function rwCount(o){ if(rwReduced()) return;
   o.querySelectorAll('.rv').forEach(function(el){ const t=el.textContent, m=t.match(/^(\$?)([\d.]+)(?:,(\d+))?(%?)$/); if(!m) return;
@@ -2635,7 +2681,7 @@ function rwDraw(){
   o.innerHTML='<div class="rbar">'+segs+'</div><div class="rtag">'+(s.ch?'MICRÉDITO · '+s.ch:'MICRÉDITO · REWIND')+'</div><button class="rbt" data-rw="snd" style="right:calc(56px + env(safe-area-inset-right,0px))" aria-label="Sonido">'+ico+'</button><button class="rbt" data-rw="x" style="right:calc(14px + env(safe-area-inset-right,0px))" aria-label="Cerrar">×</button>'+(RW.muted?'<div class="rnt">Sonido apagado</div>':'')+''+rwFxHtml(s)+'<div class="rct'+(s.sum?' sm':'')+'">'+(s.sum?rwSumHtml(s.sum):'<div class="rem a-'+(RW_EMA[s.em]||'float')+'">'+s.em+'</div>'+bl)+'</div><div class="rft">'+ft+'</div>'+(RW.i===N-1?'<button class="rrp" data-rw="again" type="button">↺ Ver de nuevo</button>':'')+'<div class="rtp" data-rw="prev" style="left:0;width:30%"></div><div class="rtp" data-rw="next" style="right:0;width:70%"></div>'; rwCount(o); rwRip(o); rwMusicSync();
 }
 function rwOpen(){
-  if(!DATA) return; const y=rwYear(); if(!y) return; const S=rwSlides(y); if(S.length<3) return;
+  if(!DATA) return; const y=rwYear(); if(!y) return; if(rwFpNeed(y)){ rwFpAsk(y); return; } const S=rwSlides(y); if(S.length<3) return;
   rwClose(); RW.S=S; RW.i=0; const o=document.createElement('div'); o.id='rw'; document.body.appendChild(o);
   o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rw]'); if(!t) return; ev.stopPropagation(); const a=t.dataset.rw;
     if(a==='x'){ rwClose(); } else if(a==='snd'){ RW.muted=!RW.muted; if(!RWA&&!RW.muted) rwMusicStart(); if(RWA) RWA.g.gain.value=RW.muted?0:.35; rwDraw(); }
@@ -2803,7 +2849,7 @@ document.addEventListener('input',e=>{
   if(k==='venceMes') s.venceMes=+t.value;
   else if(k==='venceAnio'){ t.value=d; s.venceAnio=v; }
   else{ t.value=v==null?'':nn(v);
-    if(k==='acc'){ s.acc=v; if(v!=null){ s.needAcc=false; if(s.acc!=null&&s.year!==fpYear()&&!s.hist.length&&!s.carry) s.year=fpYear(); } }
+    if(k==='acc'){ s.acc=v; if(v!=null){ s.needAcc=false; if(s.acc!=null&&s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); } }
     else if(k==='saldo') s.saldo=v;
     else if(v>0) s.set[k]=v; }
   fpSave(s);
@@ -2975,7 +3021,7 @@ function render(){
   window.scrollTo&&window.scrollTo(0,0); fitNotes();
   try{ const mw=document.querySelector('.mswrap'), ht=document.querySelector('.hdt'); if(mw&&ht){ const sg=mw.querySelector('.seg'); if(sg){ ht.classList.add('hasseg'); ht.appendChild(sg); } mw.remove(); } }catch(e){}
   fitHome(); fitMes(); stuckUpd(); try{ bellUpd(); }catch(e){}
-  const fk=ROUTE.split(':')[0]; if(FPWAS==='fpc'&&fk!=='fpc') setTimeout(fpCheck,0); FPWAS=fk;
+  const fk=ROUTE.split(':')[0]; if(FPWAS==='fpc'&&fk!=='fpc'){ setTimeout(fpCheck,0); if(RW_FPWAIT) setTimeout(rwFpResume,400); } FPWAS=fk;
 }
 const SPOS={};
 function go(r,replace){ if(!replace){ SPOS[ROUTE]=window.scrollY||0; STACK.push(ROUTE); } ROUTE=r; render(); }
