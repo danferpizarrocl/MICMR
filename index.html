@@ -1046,6 +1046,39 @@ body.cglock{overflow:hidden}
 /* 2.29 aviso de respaldo */
 .bkw{color:var(--o)!important;font-weight:700}
 
+/* 2.30 · detalle del Total pendiente por mes */
+.pxt{cursor:pointer}
+.pxh2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;font-weight:700;color:var(--p)}
+:root:not([data-theme="dark"]) .pxh2{color:#5a3ad0}
+#cgo .cgs.pmo{border-top-color:var(--p)}
+#cgo .pmy{margin:10px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--mu)}
+#cgo .pmx{border-bottom:1px solid var(--bd)}
+#cgo .pmr{list-style:none;display:grid;grid-template-columns:50px 1fr auto 18px;gap:10px;align-items:center;padding:10px 0;cursor:pointer}
+#cgo .pmr::-webkit-details-marker{display:none}
+#cgo .pmb{border-radius:12px;background:color-mix(in srgb,var(--o) 18%,transparent);color:var(--o);text-align:center;padding:4px 0;line-height:1.05;font-weight:800}
+#cgo .pmb i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+#cgo .pmb b{font-size:19px}
+#cgo .pmr.first .pmb{background:var(--r);color:#fff}
+#cgo .pmn{font-size:15px;font-weight:700;min-width:0}
+#cgo .pmn small{display:block;font-size:12px;color:var(--mu);font-weight:600}
+#cgo .pmg{height:5px;border-radius:9px;background:var(--bd);margin-top:5px;overflow:hidden}
+#cgo .pmg i{display:block;height:100%;background:var(--o);border-radius:9px}
+#cgo .pmr.first .pmg i{background:var(--r)}
+#cgo .pmv{font-size:17px;font-weight:800;white-space:nowrap}
+#cgo .pmr.first .pmv{color:var(--r)}
+#cgo .pmr>svg{color:var(--mu);transition:transform .2s}
+#cgo .pmx[open]>.pmr>svg{transform:rotate(90deg)}
+#cgo .pmd{list-style:none;margin:0;padding:0 0 8px 60px}
+#cgo .pmd li{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;padding:3px 0}
+#cgo .pmd li small{display:block;font-size:12px;color:var(--mu);font-weight:600}
+#cgo .pmw{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin:12px 0 -20px;padding:8px 0 calc(20px + env(safe-area-inset-bottom,0px));background:var(--card)}
+#cgo .pmt{border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--p) 18%,var(--card));border:1.5px solid color-mix(in srgb,var(--p) 55%,transparent);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#cgo .pmt .l{font-size:13px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.05em}
+#cgo .pmt .l small{display:block;text-transform:none;letter-spacing:0;font-size:12px;color:var(--mu);font-weight:600}
+#cgo .pmt .v{font-size:26px;font-weight:800;color:var(--p)}
+:root:not([data-theme="dark"]) #cgo .pmt .l,:root:not([data-theme="dark"]) #cgo .pmt .v{color:#5a3ad0}
+#cgo .pmw .cgk{margin-top:10px}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1927,6 +1960,9 @@ function cuotaNext(c,np){
   const u=cuotaDue(c,np), D=u.D, late=u.late;
   return '<div class="cnx">Próxima cuota: '+D.getDate()+' de '+MESL[D.getMonth()].toLowerCase()+' de '+D.getFullYear()+(late>0?' (ATRASADO '+late+(late===1?' DÍA)':' DÍAS)'):'')+'</div>';
 }
+function pxLi(r){ const mixY=new Set(r.L.map(x=>x.c.y)).size>1;
+  return r.L.map(x=>'<li><span>'+esc(x.c.n)+'<small>cuota '+x.k+' de '+x.c.c+(mixY?' · compra de '+x.c.y:'')+'</small></span><b>'+ff(x.q)+'</b></li>').join(''); }
+let PXD=null;
 function proxPagosCard(list,yv){
   /* 2.27 · una caja por fecha de pago (5 de cada mes) con TODAS las cuotas que vencen ese día, subtotal por fecha y total pendiente.
      Las fechas ya pasadas desaparecen solas (cuotaDue las da por pagadas salvo la última cuota, que queda ATRASADA). */
@@ -1943,15 +1979,15 @@ function proxPagosCard(list,yv){
   rows.forEach(r=>r.L.sort((a,b)=>dk(b.c)-dk(a.c)||a.k-b.k));
   const tot=sum(rows.map(r=>r.t)), ncu=sum(rows.map(r=>r.L.length)), mx=Math.max.apply(null,rows.map(r=>r.t))||1;
   const m3=d=>MESL[d.getMonth()].slice(0,3).toLowerCase();
-  const blk=(r,i)=>{ const mixY=new Set(r.L.map(x=>x.c.y)).size>1, n=r.L.length;
-    const li=r.L.map(x=>'<li><span>'+esc(x.c.n)+'<small>cuota '+x.k+' de '+x.c.c+(mixY?' · compra de '+x.c.y:'')+'</small></span><b>'+ff(x.q)+'</b></li>').join('');
+  const blk=(r,i)=>{ const n=r.L.length, li=pxLi(r);
     return '<div class="pxd'+(i===0?' first':'')+'"><div class="pxh"><div class="pxm"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pxn">'+n+(n===1?' cuota':' cuotas')+'<small>'+MESL[r.D.getMonth()].toLowerCase()+' '+r.D.getFullYear()+(i===0?' · próximo':'')+'</small></div><div class="pxv">'+ff(r.t)+'</div></div>'
       +(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')
       +'<div class="pxb"><i style="width:'+Math.max(3,Math.round(r.t/mx*100))+'%"></i></div><ul class="pvl">'+li+'</ul></div>'; };
   const all=rows.map(blk), SHOW=2; /* 2.28 · solo el pago actual y el del mes siguiente; el total pendiente sigue sumando todo */
   const last=rows[rows.length-1].D;
   const seg=rows.map((r,i)=>'<i style="width:'+(r.t/tot*100).toFixed(2)+'%;opacity:'+Math.max(.35,1-i*.07).toFixed(2)+'"></i>').join('');
-  const tt='<div class="pxt"><div class="pxa">Total pendiente</div><div class="pxtv">'+ff(tot)+'</div><div class="pxs">'+seg+'</div><div class="pxz">'+ncu+(ncu===1?' cuota':' cuotas')+' · hasta '+m3(last)+' '+last.getFullYear()+'</div></div>';
+  PXD={rows:rows,tot:tot,ncu:ncu};
+  const tt='<div class="pxt" role="button" tabindex="0" data-act="pxs" aria-label="Ver el detalle por mes"><div class="pxa">Total pendiente</div><div class="pxtv">'+ff(tot)+'</div><div class="pxs">'+seg+'</div><div class="pxz">'+ncu+(ncu===1?' cuota':' cuotas')+' · hasta '+m3(last)+' '+last.getFullYear()+'</div><div class="pxh2"><span>Toca para ver el detalle por mes</span>'+svgI('chev',16,2.6)+'</div></div>';
   return card('bell','Próximos pagos','o','<div class="pxw">'+all.slice(0,SHOW).join('')+''+tt+'</div>');
 }
 function cuotaItem(c,i,arr){
@@ -2036,6 +2072,24 @@ function cuoClose(instant){
   if(instant||red||!s.animate){ g.remove(); return; }
   g.querySelector('.cg0').animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
   s.animate([{transform:'none',opacity:1},{transform:'translateY(40px)',opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove();
+}
+function pxSheet(){
+  if(!PXD||!PXD.rows.length) return;
+  const old=document.getElementById('cgo'); if(old) old.remove();
+  const rows=PXD.rows, mx=Math.max.apply(null,rows.map(r=>r.t))||1, last=rows[rows.length-1].D;
+  const m3=d=>MESL[d.getMonth()].slice(0,3).toLowerCase();
+  let list='', yy=null;
+  rows.forEach((r,i)=>{ const Y=r.D.getFullYear(), n=r.L.length;
+    if(Y!==yy){ yy=Y; list+='<div class="pmy">'+Y+'</div>'; }
+    list+='<details class="pmx"'+(i<2?' open':'')+'><summary class="pmr'+(i===0?' first':'')+'"><div class="pmb"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pmn">'+n+(n===1?' cuota':' cuotas')+'<small>'+MESL[r.D.getMonth()].toLowerCase()+(r.late>0?' · atrasada':'')+'</small><div class="pmg"><i style="width:'+Math.max(3,Math.round(r.t/mx*100))+'%"></i></div></div><div class="pmv">'+ff(r.t)+'</div>'+svgI('chev',18,2.6)+'</summary><ul class="pmd">'+pxLi(r)+'</ul></details>'; });
+  const html='<div id="cgo"><div class="cg0" data-act="cgx"></div><div class="cgs pmo" role="dialog" aria-modal="true" aria-label="Pagos pendientes por mes"><i class="cgh"></i>'+ct('cal','Pagos pendientes por mes','p')
+    +'<p>'+PXD.ncu+(PXD.ncu===1?' cuota':' cuotas')+' · hasta '+m3(last)+' '+last.getFullYear()+'. Toca un mes para ver sus cuotas.</p>'+list
+    +'<div class="pmw"><div class="pmt"><div class="l">Total pendiente<small>'+PXD.ncu+(PXD.ncu===1?' cuota':' cuotas')+'</small></div><div class="v">'+ff(PXD.tot)+'</div></div><button class="cgk" data-act="cgx">Cerrar</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend',html);
+  const g=document.getElementById('cgo'), s=g.querySelector('.cgs'), red=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.body.classList.add('cglock');
+  if(!red&&s.animate){ g.querySelector('.cg0').animate([{opacity:0},{opacity:1}],{duration:200}); s.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  const kb=e=>{ if(e.key==='Escape') cuoClose(true); }; document.addEventListener('keydown',kb); g._kb=kb;
 }
 function cuotaCard(icon,title,col,list,open){
   const body='<div class="lst">'+list.map(cuotaItem).join('')+'</div>';
@@ -2770,6 +2824,7 @@ document.addEventListener('click',e=>{
   else if(a==='cm'){ cmToggle(el); }
   else if(a==='cuo'){ cuoSheet(+p[0]); }
   else if(a==='cgx'){ cuoClose(); }
+  else if(a==='pxs'){ pxSheet(); }
   else if(a==='ppo'){ ppOpen(+p[0]); }
   else if(a==='pps'){ ppPick(el); }
   else if(a==='ppg'){ ppSave(+p[0]); }
