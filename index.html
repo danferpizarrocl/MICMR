@@ -1079,6 +1079,13 @@ body.cglock{overflow:hidden}
 :root:not([data-theme="dark"]) #cgo .pmt .l,:root:not([data-theme="dark"]) #cgo .pmt .v{color:#5a3ad0}
 #cgo .pmw .cgk{margin-top:10px}
 
+/* 2.31 · aviso antes del Rewind */
+#rwq{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
+#rwq .rqc{width:100%;max-width:360px;box-sizing:border-box;background:var(--card);color:var(--fg);border-radius:22px;border:2.5px solid var(--r);padding:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#rwq .rqc p{margin:10px 0 14px;font-size:15.5px;font-weight:600;line-height:1.35}
+#rwq .rqc .btn{margin-top:8px}
+#rwq .rqm{display:block;width:100%;text-align:center;margin-top:10px;background:none;border:0;color:var(--mu);font-weight:700;font-size:14px;padding:8px;cursor:pointer}
+
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1383,6 +1390,11 @@ function bkGet(){ try{ return localStorage.getItem(K_BK)||''; }catch(e){ return 
 function bkDays(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return null; const t=new Date(); return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5); }
 function bkText(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return 'Sin respaldo registrado en este celular.'; return 'Último respaldo: '+(+m[3])+' de '+MESL[+m[2]-1].toLowerCase()+' de '+m[1]+'.'; }
 function bkWarn(){ if(!DATA) return ''; const n=bkDays(); if(n===null) return 'Sin respaldo registrado'; return n>30?'Último respaldo hace '+n+' días':''; }
+/* 2.31 fecha de la última carga de Excel (solo fecha) */
+const K_XL='micmr.excel.last.v1';
+function xlGet(){ try{ return localStorage.getItem(K_XL)||''; }catch(e){ return ''; } }
+function xlMark(){ try{ localStorage.setItem(K_XL,bkIso()); }catch(e){} }
+function xlDays(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(xlGet()); if(!m) return null; const t=new Date(); return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5); }
 function bkMark(){ try{ localStorage.setItem(K_BK,bkIso()); }catch(e){} const e=document.getElementById('bklast'); if(e){ e.textContent=bkText(); e.className='ms'; } }
 function prKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
 function prepOf(c){ const p=PREP[prKey(c)]; return (p&&c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)?p:null; }
@@ -2317,9 +2329,9 @@ function bellUpd(){
 }
 function jRender(){
   let o=document.getElementById('jov');
-  if(JI>=JCARDS.length){ if(o) o.remove(); JCARDS=[]; return; }
+  if(JI>=JCARDS.length){ if(o) o.remove(); JCARDS=[]; rwAfterJ(); return; }
   if(!o){ o=document.createElement('div'); o.id='jov'; document.body.appendChild(o);
-    o.addEventListener('click',function(ev){ if(ev.target.closest('.jx')){ JCARDS=[]; JI=0; o.remove(); } else { JI++; jRender(); } ev.stopPropagation(); }); }
+    o.addEventListener('click',function(ev){ if(ev.target.closest('.jx')){ JCARDS=[]; JI=0; o.remove(); rwAfterJ(); } else { JI++; jRender(); } ev.stopPropagation(); }); }
   const c=JCARDS[JI], fin=JI===JCARDS.length-1;
   o.innerHTML='<div class="jc" role="dialog" aria-label="Aviso de carga"><button class="jx" type="button" aria-label="Cerrar todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+c.t+c.b+'<div class="jn">'+(c.n?c.n+' · ':'')+(fin?'Toca para cerrar':'Toca para continuar')+'</div></div>';
 }
@@ -2342,11 +2354,24 @@ function rwHomeCard(){
   const y=rwYear(); if(!y) return '';
   return '<button class="rwb" type="button" data-act="rw"><span class="rwi">'+svgI('clock',26,2.2)+'</span><span class="rwt">Tu año en Micrédito<em>Mira cómo fue tu '+y+'</em></span><span class="rwc">REWIND</span></button>';
 }
+/* 2.31 · el Rewind automático solo parte si el Excel se cargó hoy; si no, se pide cargar uno actualizado (o "Ver igual") */
+let RW_AFTER=false;
 function rwAuto(){
   if(!DATA||!rwInWindow()) return;
   const y=rwYear(); if(!y||rwSeenGet()===String(y)) return;
-  rwSeenSet(y); rwOpen();
+  if(xlDays()===0){ rwSeenSet(y); rwOpen(); } else rwAsk(y);
 }
+function rwAsk(y){
+  if(document.getElementById('rwq')||document.getElementById('rw')) return;
+  const n=xlDays(), when=n===null?'No tengo registrada la fecha de tu último Excel.':(n===1?'Tu último Excel es de ayer.':'Tu último Excel es de hace '+n+' días.');
+  const o=document.createElement('div'); o.id='rwq';
+  o.innerHTML='<div class="rqc" role="dialog" aria-modal="true" aria-label="Rewind">'+ct('clock','Tu Rewind está listo','r')+'<p>Para que salga con todo tu '+y+', carga tu Excel actualizado. '+when+'</p><button class="btn wide" data-rq="load">Cargar Excel</button><button class="btn ghost wide" data-rq="see">Ver igual</button><button class="rqm" data-rq="later">Más tarde</button></div>';
+  o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rq]'); if(!t) return; const a=t.dataset.rq; o.remove();
+    if(a==='load'){ const x=$('xl'); if(x) x.click(); } else if(a==='see'){ rwSeenSet(y); rwOpen(); } });
+  document.body.appendChild(o);
+}
+function rwLoadHook(){ if(!DATA||!rwInWindow()) return; const y=rwYear(); if(!y||rwSeenGet()===String(y)) return; RW_AFTER=true; if(!document.getElementById('jov')) rwAfterJ(); }
+function rwAfterJ(){ if(!RW_AFTER) return; RW_AFTER=false; setTimeout(function(){ try{ rwAuto(); }catch(e){} },300); }
 /* ---------- cálculo de las pantallas ---------- */
 function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
 /* 2.01 · láminas de comentario (sin números): se insertan junto a la lámina con la que calzan; si esa lámina no existe, el comentario no sale */
@@ -2738,8 +2763,8 @@ async function loadExcel(file){
     toast('Leyendo Excel…'); const buf=await file.arrayBuffer(); const sh=await readWorkbook(buf);
     if(!Object.keys(sh).some(n=>/^CMR \d{4}/.test(n))) throw new Error('No encontré hojas con nombre "CMR 2026", "CMR 2025", etc. ¿Es el archivo correcto?');
     const d=buildData(sh); if(!d.compras.length) throw new Error('Las hojas de CMR no tienen compras que leer.');
-    const OLD=DATA; DATA=d; prep(); saveAll(); STACK=[]; ROUTE='home'; OKT=1; render(); toast('',false); $('toast').className='toast';
-    jShow(jPrepWarn(jCards(OLD,d),d));
+    const OLD=DATA; DATA=d; prep(); saveAll(); xlMark(); STACK=[]; ROUTE='home'; OKT=1; render(); toast('',false); $('toast').className='toast';
+    jShow(jPrepWarn(jCards(OLD,d),d)); rwLoadHook();
   }catch(e){ toast('No pude leer el Excel. '+e.message,true); }
 }
 async function importJson(file){
