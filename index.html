@@ -1221,17 +1221,9 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .fpnt,#app .fpnt *,#cgo .fpnt,#cgo .fpnt *{transition:none!important}
 @media (prefers-reduced-motion:reduce){#app .fg2.fpfix,#app .fg2.fpfix *,#cgo .fpdm .fpsp,#cgo .fpdm .fpstick *{transition:none!important}}
 #cgo .fpdm .fpsp{display:flow-root;height:0}
-/* 2.51 aviso de beneficio y año mes a mes */
+/* 2.51 aviso de beneficio */
 #app .fpav{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 14px;border:1px solid var(--o);border-radius:999px;color:var(--fg);font-size:13px;font-weight:700}
 #app .fpav svg{color:var(--o);flex:none}
-#cgo .fpms{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;font-size:12px;color:var(--fg)}
-#cgo .fpms>span:nth-child(-n+4){opacity:.7}
-#cgo .fpms>span:nth-child(3),#cgo .fpms>b+span.bar+b{text-align:right}
-#cgo .fpms>b+span.bar+b+span,#cgo .fpms>span:nth-child(4){text-align:right}
-#cgo .fpms .bar{height:11px;border-radius:6px;background:rgba(128,128,128,.22);overflow:hidden}
-#cgo .fpms .bar i{display:block;height:100%;background:var(--a)}
-#cgo .fpms .bar i.ok{background:var(--g)}
-#cgo .fpms em{grid-column:2/-1;margin-top:-4px;font-style:normal;font-weight:800;color:var(--g)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2976,32 +2968,11 @@ function fpAviso(s){
   return fpBenefits(s).filter(b=>b.h).map(b=>({t:b.t,d:fpDays(b.h)})).filter(b=>b.d>=0&&b.d<=10)
     .map(b=>'<div class="fpav">'+svgI('bell',18)+'<span>'+b.t+' vence '+(b.d===0?'hoy':'en '+b.d+(b.d===1?' día':' días'))+'</span></div>').join('');
 }
-/* 2.51: el año mes a mes, con lo último anotado en cada mes */
-function fpMeses(s,G){
-  const y=s.year, N=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'], V={};
-  (Array.isArray(s.log)?s.log:[]).filter(r=>r.acc!=null&&+r.d.slice(0,4)===y).sort((a,b)=>a.d<b.d?-1:1).forEach(r=>{ V[+r.d.slice(5,7)-1]=r.acc; });
-  const K=Object.keys(V).map(Number).sort((a,b)=>a-b); if(!K.length) return '<p class="fpmn">Aún no hay actualizaciones guardadas este año.</p>';
-  const fin=y<fpYear()?11:Math.max(new Date().getMonth(),K[K.length-1]), top=Math.max(1,...K.map(i=>V[i])), sg=v=>(v<0?'−':'+')+nn(Math.abs(v)), gan=[];
-  let h='<div class="fpms"><span>Mes</span><span>Avance</span><span>Total</span><span>Ganado</span>', ult=K[0]===0?0:null;
-  for(let i=K[0];i<=fin;i++){
-    if(V[i]==null){ h+='<b>'+N[i]+'</b><span class="bar"></span><b>—</b><span>—</span>'; continue; }
-    const v=V[i], base=i===0?0:V[i-1], g=base==null?null:v-base, hit=ult==null?[]:G.filter(m=>ult<=m.val&&v>m.val);
-    if(g!=null) gan.push({i:i,g:g});
-    h+='<b>'+N[i]+'</b><span class="bar"><i class="'+(hit.length?'ok':'')+'" style="width:'+(v/top*100).toFixed(2)+'%"></i></span><b>'+nn(v)+'</b><span>'+(g==null?'—':sg(g))+'</span>';
-    hit.forEach(m=>{ h+='<em>✓ Pasaste '+nn(m.val)+': '+m.t+'</em>'; }); ult=v;
-  }
-  h+='</div>';
-  const C=gan.filter(x=>y<fpYear()||x.i<new Date().getMonth());
-  if(!C.length) return h+'<p class="fpmn">El promedio y el mejor mes aparecen cuando haya un mes completo anotado.</p>';
-  const best=C.reduce((a,b)=>b.g>a.g?b:a);
-  return h+fpRow('Promedio mensual',sg(Math.round(C.reduce((a,b)=>a+b.g,0)/C.length))+' pts')+fpRow('Tu mejor mes',N[best.i]+' · '+sg(best.g));
-}
 function fpMenuP(){
   fpLogNow(); const s=fpLoad(), y=s.year, acc=s.acc||0, G=fpGoals(s), nx=G.find(g=>!fpWhy(s,g,acc));
   const gG=nx?fpGastoPara(s,acc,nx.val+1,s.set.tramoG):0;
   const dias=Math.max(0,Math.round((Date.UTC(y,11,31)-Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5));
   let h='<div class="fptop" style="background:var(--a)">Puntos del año<b>'+nn(acc)+'</b></div>';
-  h+=fpBox('bars','Tu año, mes a mes','a',fpMeses(s,G));
   h+=nx?fpBox('target','Próxima meta: '+nx.t,'r','<div class="fpbar"><i style="width:'+Math.min(100,acc/nx.val*100).toFixed(2)+'%"></i></div>'+fpRow('Faltan',nn(nx.val+1-acc)+' pts',fpPct(acc/nx.val)+' avanzado')+fpRow('Por gastar en Falabella',ff(gG))+fpRow('Por gastar en otros',ff(fpGastoPara(s,acc,nx.val+1,s.set.tramoO))))
     :fpBox('target','Metas','g','<div class="fpbig">Todas cumplidas</div>');
   h+=fpBox('cal','Tiempo que queda','p','<div class="fpbig">'+dias+(dias===1?' día':' días')+'</div>'+fpRow('Cierra el año','31-12-'+y)+(nx&&dias>0?fpRow('Para llegar, por día',ff(Math.ceil(gG/dias)),'en Falabella'):''));
