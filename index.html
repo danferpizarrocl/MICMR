@@ -2934,7 +2934,7 @@ function fpUpOpen(){
   const s=fpLoad(), u=Array.isArray(s.log)&&s.log.length?s.log[s.log.length-1]:null;
   const fl=(id,l,v,n)=>'<label class="fpul">'+l+'<input id="'+id+'" class="inp" type="text" inputmode="numeric" autocomplete="off" value="'+(v==null?'':nn(v))+'" placeholder="0">'+(n?'<small>'+n+'</small>':'')+'</label>';
   fpSheet('fpups','g','Actualizar puntos',ct('star','Actualizar puntos','g')
-    +fl('fpu_a','Puntos del año',s.acc,u?'Último registro: '+fpDmy(u.d):'')+fl('fpu_s','Saldo disponible',s.saldo,'Cada Fpunto vale $1 al canjear.')
+    +fl('fpu_s','Saldo disponible',s.saldo,'Cada Fpunto vale $1 al canjear.')+fl('fpu_a','Puntos del año',s.acc,u?'Último registro: '+fpDmy(u.d):'')
     +'<div class="fpul">Mi saldo vence en<div class="fpv2"><select id="fpu_m" class="inp" aria-label="Mes de vencimiento">'+FP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(+s.venceMes===i+1?' selected':'')+'>'+m+'</option>').join('')+'</select><input id="fpu_y" class="inp" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Año de vencimiento" placeholder="año" value="'+(s.venceAnio||'')+'"></div></div>'
     +'<button class="fpupg" data-act="fpupok">Guardar</button><button class="cgk" data-act="cgx">Cancelar</button>');
 }
