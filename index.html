@@ -1139,6 +1139,14 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .pmx.p1 .pmd,#cgo .pmx.p2 .pmd{padding-left:46px}
 #cgo .pmx.p1 .pmd li,#cgo .pmx.p2 .pmd li{position:relative;padding-left:14px}
 #cgo .pmx.p1 .pmd li:before,#cgo .pmx.p2 .pmd li:before{content:"\2022";position:absolute;left:1px;color:var(--pc)}
+/* 2.39 · Fpuntos: selector verde/rojo, meta cumplida en verde y bordes visibles en las pendientes */
+#app .fsg{border-color:var(--bd)}
+#app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}
+#app .fsg button[data-act="fpv:o"].on{background:var(--r);border-color:var(--r);color:#fff}
+#app .fg:not(.done):not(.nxt){border:2px solid #8b98b0;background:var(--card)}
+#app .fg.done{border:2px solid var(--g);background:color-mix(in srgb,var(--g) 20%,var(--card))}
+#app .fg.done b{color:var(--g)}
+#app .fg.done .fpill{background:color-mix(in srgb,var(--g) 30%,transparent);color:var(--g)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2815,9 +2823,10 @@ function fpFalta(s,sm){
   const acc=(s.acc||0), accV=acc+sm.add, G=fpGoals(s), tramo=s.vista==='o'?s.set.tramoO:s.set.tramoG;
   const why=g=>fpWhy(s,g,acc)||(sm.add>0&&accV>g.val?'Se cumpliría':'');
   const nx=G.find(g=>!why(g));
-  const L=G.slice().sort((a,b)=>(why(a)?0:a.val+1-accV)-(why(b)?0:b.val+1-accV)||a.val-b.val);
+  const rk=g=>nx&&nx.k===g.k?0:why(g)?1:2; /* 2.39: en curso, cumplidas, siguientes */
+  const L=G.slice().sort((a,b)=>rk(a)-rk(b)||a.val-b.val);
   const rows=L.map(g=>{ const w=why(g);
-    if(w) return '<div class="fg"><div class="fgh"><span class="fgi" style="background:var(--g)">'+svgI('check',16,2.6)+'</span><b>'+g.t+'</b><span class="fpill">'+w+'</span></div></div>';
+    if(w) return '<div class="fg done"><div class="fgh"><span class="fgi" style="background:var(--g)">'+svgI('check',16,2.6)+'</span><b>'+g.t+'</b><span class="fpill">'+w+'</span></div></div>';
     const n=nx&&nx.k===g.k;
     return '<div class="fg'+(n?' nxt':'')+'"><div class="fgh"><span class="fgi" style="background:'+(n?'var(--r)':'#8b98b0')+'">'+svgI(g.ic,16,2.4)+'</span><b>'+g.t+'</b>'+(n?'<em>PRÓXIMA</em>':'')+'</div><div class="fgb"><i style="width:'+Math.min(100,accV/g.val*100).toFixed(2)+'%;background:'+(n?'var(--r)':'#8b98b0')+'"></i></div><div class="fgs"><span><small>Faltan</small><b>'+nn(g.val+1-accV)+' pts</b></span><span><small>Por gastar</small><b>'+ff(fpGastoPara(s,accV,g.val+1,tramo))+'</b></span><span class="pc">'+fpPct(accV/g.val)+'</span></div></div>';
   }).join('');
