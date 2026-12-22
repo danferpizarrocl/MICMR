@@ -1122,6 +1122,8 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .pxd .pxb i{background:var(--pc)}
 #app .pxd .pvl li:before{color:var(--pc)}
 #app .pxd .pvl li small{color:var(--pc);border-color:var(--pc)}
+/* 2.37 · "N cuotas" en cápsula suave (opción 3) */
+#app .pxd .pxn .pxc{display:block;width:fit-content;margin-bottom:3px;padding:1px 10px;border-radius:999px;font-size:14px;font-weight:800;color:var(--fg);background:color-mix(in srgb,var(--pc) 28%,transparent)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2029,7 +2031,7 @@ function proxPagosCard(list,yv){
   const tot=sum(rows.map(r=>r.t)), ncu=sum(rows.map(r=>r.L.length)), mx=Math.max.apply(null,rows.map(r=>r.t))||1;
   const m3=d=>MESL[d.getMonth()].slice(0,3).toLowerCase();
   const blk=(r,i)=>{ const n=r.L.length, li=pxLi(r);
-    return '<div class="pxd'+(i===0?' first':'')+'"><div class="pxh"><div class="pxm"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pxn">'+n+(n===1?' cuota':' cuotas')+'<small>'+MESL[r.D.getMonth()].toLowerCase()+' '+r.D.getFullYear()+(i===0?' · próximo':'')+'</small></div><div class="pxv">'+ff(r.t)+'</div></div>'
+    return '<div class="pxd'+(i===0?' first':'')+'"><div class="pxh"><div class="pxm"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pxn"><span class="pxc">'+n+(n===1?' cuota':' cuotas')+'</span><small>'+MESL[r.D.getMonth()].toLowerCase()+' '+r.D.getFullYear()+(i===0?' · próximo':'')+'</small></div><div class="pxv">'+ff(r.t)+'</div></div>'
       +(r.late>0?'<div class="cnx">ATRASADO '+r.late+(r.late===1?' DÍA':' DÍAS')+'</div>':'')
       +'<div class="pxb"><i style="width:'+Math.max(3,Math.round(r.t/mx*100))+'%"></i></div><ul class="pvl">'+li+'</ul></div>'; };
   const all=rows.map(blk), SHOW=2; /* 2.28 · solo el pago actual y el del mes siguiente; el total pendiente sigue sumando todo */
