@@ -1147,6 +1147,11 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .fg.done{border:2px solid var(--g);background:color-mix(in srgb,var(--g) 20%,var(--card))}
 #app .fg.done b{color:var(--g)}
 #app .fg.done .fpill{background:color-mix(in srgb,var(--g) 30%,transparent);color:var(--g)}
+/* 2.40 · Fpuntos: tarjetas de puntos fijas y compactas al deslizar */
+#app .fg2.fpfix{position:sticky;top:var(--hdh,0px);z-index:19;background:var(--bg);padding:8px 0;margin-top:-8px}
+#app .fg2.fpfix.mini .cuo{padding:6px 8px;gap:0;border-radius:14px}
+#app .fg2.fpfix.mini .cuo b{font-size:22px}
+#app .fg2.fpfix.mini .cuo .cs:last-child:not(.sim){display:none}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2807,6 +2812,10 @@ function fpCloseYear(s){
 }
 function fpPct(v){ return Math.min(100,v*100).toFixed(2).replace('.',',')+'%'; }
 function fpVence(s){ const y=+s.venceAnio, m=+s.venceMes; if(!(y>2000&&m>=1&&m<=12)) return null; const n=new Date(); return {m:m,y:y,diff:(y*12+m)-(n.getFullYear()*12+n.getMonth()+1),days:fpDays(y+'-'+String(m).padStart(2,'0')+'-01')}; }
+/* 2.40: las dos tarjetas de puntos quedan fijas bajo el título y se achican al deslizar */
+function fpFixUpd(){ const f=document.querySelector('.fpfix'); if(!f) return; const y=window.scrollY||0, mini=f.classList.contains('mini');
+  if(!mini&&y>30){ const h=f.offsetHeight; f.classList.add('mini'); f.style.marginBottom=(h-f.offsetHeight)+'px'; }
+  else if(mini&&y<10){ f.classList.remove('mini'); f.style.marginBottom=''; } }
 /* ---------- piezas de pantalla ---------- */
 const FP_GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FP_IB='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>';
@@ -2839,7 +2848,7 @@ function fpScreen(){
   if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella en Configurar. Tu saldo se mantiene.</p><button class="btn wide" data-go="fpc">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
   if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-go="fpc">Configurar</button>')+fpHist(s);
   const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
-  h+='<div class="fg2"><button class="cuo" data-go="fpc" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-go="fpc" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div>';
+  h+='<div class="fg2 fpfix"><button class="cuo" data-go="fpc" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs'+(on?' sim':'')+'">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-go="fpc" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div>';
   h+=fpFalta(s,sm);
   h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
   const v=fpVence(s);
@@ -3179,7 +3188,7 @@ window.addEventListener&&window.addEventListener('resize',fitHome);
 function fitMes(){ try{ const h=document.querySelector('.mcard .mrow .hero'), b=document.querySelector('.mcard .mpick'); if(!h||!b) return; h.style.fontSize='40px'; const w=h.scrollWidth, av=b.getBoundingClientRect().left-h.getBoundingClientRect().left-8; if(w>0&&av>0) h.style.fontSize=Math.max(18,Math.min(56,40*av/w)).toFixed(1)+'px'; }catch(e){} }
 window.addEventListener&&window.addEventListener('resize',fitMes);
 try{ document.fonts&&document.fonts.ready&&document.fonts.ready.then(fitMes); }catch(e){}
-function stuckUpd(){ try{ const h=document.querySelector('.hdt'); const hh=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdh',hh+'px'); if(h) h.classList.toggle('stuck',h.getBoundingClientRect().top<=1); const w=document.querySelector('.mswrap'); if(w) w.classList.toggle('stuck',w.getBoundingClientRect().top<=hh+1); }catch(e){} }
+function stuckUpd(){ try{ fpFixUpd(); }catch(e){} try{ const h=document.querySelector('.hdt'); const hh=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdh',hh+'px'); if(h) h.classList.toggle('stuck',h.getBoundingClientRect().top<=1); const w=document.querySelector('.mswrap'); if(w) w.classList.toggle('stuck',w.getBoundingClientRect().top<=hh+1); }catch(e){} }
 window.addEventListener&&window.addEventListener('scroll',stuckUpd,{passive:true});
 document.addEventListener('keydown',e=>{ if(e.target&&e.target.id==='q'&&(e.key==='Enter'||e.keyCode===13)){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='q'){ SEARCH.q=e.target.value; const r=$('res'); if(r) r.innerHTML=searchRes(); } });
