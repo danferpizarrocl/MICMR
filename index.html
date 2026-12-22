@@ -1124,6 +1124,21 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .pxd .pvl li small{color:var(--pc);border-color:var(--pc)}
 /* 2.37 · "N cuotas" en cápsula suave (opción 3) */
 #app .pxd .pxn .pxc{display:block;width:fit-content;margin-bottom:3px;padding:1px 10px;border-radius:999px;font-size:14px;font-weight:800;color:var(--fg);background:color-mix(in srgb,var(--pc) 28%,transparent)}
+/* 2.38 · Detalle por mes: igual que Próximos pagos (1.er mes rojo, 2.º azul, "N cuotas" en cápsula) */
+#cgo .pmx{--pc:var(--o)}
+#cgo .pmx.p1{--pc:var(--r)}
+#cgo .pmx.p2{--pc:#4ea1ff}
+:root[data-theme="light"] #cgo .pmx.p2{--pc:#1f6fe0}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #cgo .pmx.p2{--pc:#1f6fe0}}
+#cgo .pmx.p1,#cgo .pmx.p2{border:2px solid var(--pc);border-radius:16px;margin:8px 0;padding:0 10px}
+#cgo .pmx.p2 .pmb{background:color-mix(in srgb,var(--pc) 20%,transparent);color:var(--pc)}
+#cgo .pmx.p2 .pmr .pmv{color:var(--pc)}
+#cgo .pmx.p2 .pmr .pmg i{background:var(--pc)}
+#cgo .pmx .pmn .pxc{display:block;width:fit-content;margin-bottom:3px;padding:1px 10px;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--fg);background:color-mix(in srgb,var(--pc) 28%,transparent)}
+#cgo .pmx.p1 .pmd li small,#cgo .pmx.p2 .pmd li small{color:var(--pc);border-color:var(--pc)}
+#cgo .pmx.p1 .pmd,#cgo .pmx.p2 .pmd{padding-left:46px}
+#cgo .pmx.p1 .pmd li,#cgo .pmx.p2 .pmd li{position:relative;padding-left:14px}
+#cgo .pmx.p1 .pmd li:before,#cgo .pmx.p2 .pmd li:before{content:"\2022";position:absolute;left:1px;color:var(--pc)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2132,7 +2147,7 @@ function pxSheet(){
   let list='', yy=null;
   rows.forEach((r,i)=>{ const Y=r.D.getFullYear(), n=r.L.length;
     if(Y!==yy){ yy=Y; list+='<div class="pmy">'+Y+'</div>'; }
-    list+='<details class="pmx"'+(i<2?' open':'')+'><summary class="pmr'+(i===0?' first':'')+'"><div class="pmb"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pmn">'+n+(n===1?' cuota':' cuotas')+'<small>'+MESL[r.D.getMonth()].toLowerCase()+(r.late>0?' · atrasada':'')+'</small><div class="pmg"><i style="width:'+Math.max(3,Math.round(r.t/mx*100))+'%"></i></div></div><div class="pmv">'+ff(r.t)+'</div>'+svgI('chev',18,2.6)+'</summary><ul class="pmd">'+pxLi(r)+'</ul></details>'; });
+    list+='<details class="pmx'+(i===0?' p1':i===1?' p2':'')+'"'+(i<2?' open':'')+'><summary class="pmr'+(i===0?' first':'')+'"><div class="pmb"><i>'+m3(r.D)+'</i><b>'+r.D.getDate()+'</b></div><div class="pmn"><span class="pxc">'+n+(n===1?' cuota':' cuotas')+'</span><small>'+MESL[r.D.getMonth()].toLowerCase()+(r.late>0?' · atrasada':'')+'</small><div class="pmg"><i style="width:'+Math.max(3,Math.round(r.t/mx*100))+'%"></i></div></div><div class="pmv">'+ff(r.t)+'</div>'+svgI('chev',18,2.6)+'</summary><ul class="pmd">'+pxLi(r)+'</ul></details>'; });
   const html='<div id="cgo"><div class="cg0" data-act="cgx"></div><div class="cgs pmo" role="dialog" aria-modal="true" aria-label="Pagos pendientes por mes"><i class="cgh"></i>'+ct('cal','Pagos pendientes por mes','p')
     +'<p>'+PXD.ncu+(PXD.ncu===1?' cuota':' cuotas')+' · hasta '+m3(last)+' '+last.getFullYear()+'. Toca un mes para ver sus cuotas.</p>'+list
     +'<div class="pmw"><div class="pmt"><div class="l">Total pendiente<small>'+PXD.ncu+(PXD.ncu===1?' cuota':' cuotas')+'</small></div><div class="v">'+ff(PXD.tot)+'</div></div><button class="cgk" data-act="cgx">Cerrar</button></div></div></div>';
