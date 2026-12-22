@@ -1201,6 +1201,14 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .fg2.fpfix.mini .fpct i svg{width:20px;height:20px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app [data-act^="fpm"] .fpct i{color:#fff}}
 :root[data-theme="dark"] #app [data-act^="fpm"] .fpct i{color:#fff}
+/* 2.48 menús de detalle: tarjeta fija y Volver */
+#cgo .cgs.fpdm{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#cgo .cgs.fpdm{padding-top:0}
+#cgo .fpdm .cgh{margin-top:10px}
+#cgo .fpdm .fpstick{position:sticky;top:0;z-index:3;background:var(--card);padding:8px 0 6px;margin:-8px 0 -6px}
+#cgo .fpdm .fptop.mini{padding:6px 12px;font-size:12px}
+#cgo .fpdm .fptop.mini b{font-size:22px}
+#cgo .bkf.fpbk{z-index:5;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2943,7 +2951,7 @@ function fpMenuP(){
   h+=fpBox('star','Metas y fechas','g',G.map(g=>{ const done=!!fpWhy(s,g,acc), adm=g.k==='a50'||g.k==='a100';
     return fpRow(g.t,done?'Cumplida':'31-12-'+y,done&&acc>g.val?(adm?'administración · ':'')+(g.k==='x5'?'duración por confirmar':'hasta 31-12-'+(y+1)):done?'ya lo tienes':'sobre '+nn(g.val)+' · '+(g.k==='x5'?'duración por confirmar':'rige '+(y+1))); }).join(''));
   h+=fpBox('list','Historial de actualizaciones','a',fpHistRows(s,'acc',y));
-  fpSheet('fpdm','a','Puntos del año',h+'<button class="cgk" data-act="cgx">Cerrar</button>');
+  fpSheet('fpdm','a','Puntos del año',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
 }
 function fpProxPago(){
   try{ const L=[].concat.apply([],YEARS.map(k=>Y(k).cuotas)).filter(c=>!(c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)), prev=PXD; PXD=null; proxPagosCard(L,YEARS[YEARS.length-1]); const r=PXD&&PXD.rows[0]; PXD=prev; return r||null; }catch(e){ return null; }
@@ -2956,7 +2964,18 @@ function fpMenuS(){
     :'<div class="fpbig">Sin fecha</div><p class="fpmn">Agrégala en "Actualizar puntos".</p>');
   if(r&&sal!=null&&r.t>0) h+=fpBox('cash','Frente a tu próximo pago','a','<div class="fpbar"><i style="width:'+Math.min(100,sal/r.t*100).toFixed(2)+'%"></i></div>'+fpRow('Pago '+r.D.getDate()+' de '+FP_MES[r.D.getMonth()],ff(r.t))+fpRow('Tu saldo equivale a',(sal/r.t*100).toFixed(2).replace('.',',')+'%')+fpRow(sal>=r.t?'Sobraría':'Quedaría',ff(Math.abs(r.t-sal)))+'<p class="fpmn">Solo referencia; no paga ni canjea nada.</p>');
   h+=fpBox('list','Historial del saldo','r',fpHistRows(s,'saldo'));
-  fpSheet('fpdm','r','Saldo disponible',h+'<button class="cgk" data-act="cgx">Cerrar</button>');
+  fpSheet('fpdm','r','Saldo disponible',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
+}
+/* 2.48: tarjeta de arriba fija y botón Volver en los menús de detalle */
+function fpDmFix(){
+  const w=document.getElementById('cgo'), s=w&&w.querySelector('.cgs.fpdm'), c=s&&s.querySelector('.fptop'); if(!c) return;
+  const st=document.createElement('div'); st.className='fpstick'; c.before(st); st.appendChild(c);
+  w.insertAdjacentHTML('beforeend','<button class="bkf fpbk" data-act="cgx" aria-label="Volver">'+svgI('chev',16,2.6)+' Volver</button>');
+  s.addEventListener('scroll',()=>{
+    const m=c.classList.contains('mini');
+    if(!m&&s.scrollTop>40){ const h=c.offsetHeight; c.classList.add('mini'); st.style.marginBottom=(h-c.offsetHeight-6)+'px'; }
+    else if(m&&s.scrollTop<10){ c.classList.remove('mini'); st.style.marginBottom=''; }
+  },{passive:true});
 }
 function fpUpSave(){
   const num=id=>{ const e=document.getElementById(id), d=e?e.value.replace(/\D/g,''):''; return d===''?null:+d; };
