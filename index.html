@@ -2995,7 +2995,6 @@ function fpDmFix(){
   const w=document.getElementById('cgo'), s=w&&w.querySelector('.cgs.fpdm'), c=s&&s.querySelector('.fptop'); if(!c) return;
   const st=document.createElement('div'); st.className='fpstick'; c.before(st); st.appendChild(c);
   const sp=document.createElement('div'); sp.className='fpsp'; st.after(sp);
-  w.insertAdjacentHTML('beforeend','<button class="bkf fpbk" data-act="cgx" aria-label="Volver">'+svgI('chev',16,2.6)+' Volver</button>');
   s.addEventListener('scroll',()=>{
     const m=c.classList.contains('mini');
     if(!m&&s.scrollTop>40) fpShrink(c,sp,'height');
@@ -3271,7 +3270,7 @@ function render(){
   if(EDIT&&EDITR!==ROUTE) EDIT=null;
   const [k,...p]=ROUTE.split(':'); let html;
   try{ html=SCR[k].apply(null,p); }catch(e){ html='<div class="card"><h3>Algo falló al mostrar esto</h3><p class="ms">'+esc(e.message)+'</p><button class="btn" data-act="reset">Ir al Inicio</button></div>'; }
-  document.body.setAttribute('data-r',ROUTE.split(':')[0]); $('app').innerHTML=html+((STACK.length&&ROUTE.split(':')[0]!=='home')?'<button class="bkf" data-act="back" aria-label="Volver">'+svgI('chev',16,2.6)+' Volver</button>'+(/^(ysec|hsec|csec)$/.test(ROUTE.split(':')[0])?'<button class="bkf bkm" data-act="menu" aria-label="Ir al menú"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg> Menú</button>':''):'');
+  document.body.setAttribute('data-r',ROUTE.split(':')[0]); $('app').innerHTML=html+((STACK.length&&ROUTE.split(':')[0]!=='home')?''+(/^(ysec|hsec|csec)$/.test(ROUTE.split(':')[0])?'<button class="bkf bkm" data-act="menu" aria-label="Ir al menú"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg> Menú</button>':''):'');
   const t=tabOf(ROUTE); document.querySelectorAll('.nv button').forEach((b,i)=>b.classList.toggle('on',i===t));
   window.scrollTo&&window.scrollTo(0,0); fitNotes();
   try{ const mw=document.querySelector('.mswrap'), ht=document.querySelector('.hdt'); if(mw&&ht){ const sg=mw.querySelector('.seg'); if(sg){ ht.classList.add('hasseg'); ht.appendChild(sg); } mw.remove(); } }catch(e){}
