@@ -3404,6 +3404,32 @@ document.addEventListener('change',e=>{
   if(e.target.id==='xl') loadExcel(f); else if(e.target.id==='xj') importJson(f); e.target.value='';
 });
 themeApply(); loadAll(); render(); try{ rwAuto(); }catch(e){} setTimeout(fpCheck,(window.SPL||0)+3200);
+/* 2.54: el atrás del sistema (botón o gesto) cierra la ventana abierta y luego vuelve de pantalla; en Inicio sale de la app.
+   Las entradas del historial se crean tras un toque, porque Chrome ignora las creadas sin gesto del usuario. */
+(function(){
+  if(!window.history||!history.pushState) return;
+  const el=id=>document.getElementById(id), hay=()=>(history.state&&history.state.mc)||0;
+  let saltar=false;
+  const prof=()=>(el('rw')?1:0)+(el('cgo')?1:0)+(el('jov')?1:0)+(ROUTE!=='home'?Math.max(1,STACK.length):0)+(EDIT?1:0);
+  function sync(){ if(saltar) return; const q=prof(); let t=hay();
+    if(q>t){ while(t<q) history.pushState({mc:++t},''); }
+    else if(q<t){ saltar=true; history.go(q-t); } }
+  function paso(){
+    if(el('rw')){ rwClose(); return; }
+    if(el('cgo')){ cuoClose(true); return; }
+    const j=el('jov'); if(j){ const x=j.querySelector('.jx'); if(x) x.click(); else j.remove(); return; }
+    if(EDIT){ EDIT=null; render(); return; }
+    if(ROUTE!=='home'){ if(STACK.length){ ROUTE=STACK.pop()||'home'; render(); window.scrollTo&&window.scrollTo(0,SPOS[ROUTE]||0); } else tab(0); stuckUpd(); }
+  }
+  try{ history.scrollRestoration='manual'; }catch(e){}
+  window.addEventListener('popstate',()=>{
+    if(saltar){ saltar=false; return; }
+    const t=hay(), q=prof();
+    if(q>t) paso(); else if(t>0) history.back();   /* entrada sobrante: se salta */
+  });
+  const despues=()=>{ setTimeout(sync,0); setTimeout(sync,450); };
+  document.addEventListener('click',despues,true); document.addEventListener('change',despues,true);
+})();
 
 
 (function(){document.querySelectorAll('.nv button').forEach(function(b){var m=b.innerHTML.match(/@@(\w+)@@/);if(m)b.innerHTML=b.innerHTML.replace(m[0],svgI(m[1],22,2));});})();
