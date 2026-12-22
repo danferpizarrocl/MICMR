@@ -2881,8 +2881,25 @@ function fpSheet(cls,color,label,html){
   if(RW_FPWAIT){ const o=new MutationObserver(()=>{ if(!document.getElementById('cgo')){ o.disconnect(); setTimeout(rwFpResume,400); } }); o.observe(document.body,{childList:true}); }
   return true;
 }
+/* 2.47: cambio de año */
+const fpPend=s=>s.year<fpYear()&&s.acc!=null;
+function fpCloseOpen(){
+  if(document.getElementById('cgo')) return;
+  const s=fpLoad(); if(!(s.year<fpYear())) return;
+  fpSheet('fpups','a','Cerrar '+s.year,ct('cal','Cerrar '+s.year,'a')
+    +'<p>Antes de empezar '+fpYear()+', revisa en Falabella el total final de '+s.year+'. Las compras de fin de año pueden sumarse tarde.</p>'
+    +'<label class="fpul">Total final de '+s.year+'<input id="fpc_a" class="inp" type="text" inputmode="numeric" autocomplete="off" value="'+(s.acc==null?'':nn(s.acc))+'" placeholder="0"><small>Se guarda en "Años cerrados". Tu saldo se mantiene.</small></label>'
+    +'<button class="fpupg" data-act="fpclok">Confirmar y empezar '+fpYear()+'</button><button class="cgk" data-act="cgx">Cancelar</button>');
+}
+function fpCloseOk(){
+  const e=document.getElementById('fpc_a'), d=e?e.value.replace(/\D/g,''):'', s=fpLoad();
+  if(!(s.year<fpYear())){ cuoClose(true); return; }
+  if(d!=='') s.acc=+d;
+  const y=s.year; fpCloseYear(s); fpSave(s); cuoClose(true); fpRedraw(); toast(y+' cerrado');
+}
 function fpUpOpen(){
   if(document.getElementById('cgo')) return;
+  if(fpPend(fpLoad())&&!RW_FPWAIT){ fpCloseOpen(); return; }
   const s=fpLoad(), u=Array.isArray(s.log)&&s.log.length?s.log[s.log.length-1]:null;
   const fl=(id,l,v,n)=>'<label class="fpul">'+l+'<input id="'+id+'" class="inp" type="text" inputmode="numeric" autocomplete="off" value="'+(v==null?'':nn(v))+'" placeholder="0">'+(n?'<small>'+n+'</small>':'')+'</label>';
   fpSheet('fpups','g','Actualizar puntos',ct('star','Actualizar puntos','g')
@@ -2944,7 +2961,7 @@ function fpMenuS(){
 function fpUpSave(){
   const num=id=>{ const e=document.getElementById(id), d=e?e.value.replace(/\D/g,''):''; return d===''?null:+d; };
   const a=num('fpu_a'), b=num('fpu_s'), s=fpLoad(), antes=s.acc+'|'+s.saldo;
-  if(a!=null){ s.acc=a; s.needAcc=false; if(s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); }
+  if(a!=null){ if(s.acc==null&&s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); s.acc=a; s.needAcc=false; }
   if(b!=null) s.saldo=b;
   const em=document.getElementById('fpu_m'), ey=document.getElementById('fpu_y'); if(em) s.venceMes=+em.value; if(ey){ const n=+ey.value.replace(/\D/g,''); s.venceAnio=n>0?n:null; }
   const cambio=antes!==s.acc+'|'+s.saldo; fpLog(s); fpSave(s); cuoClose(true); fpRedraw();
@@ -3027,7 +3044,8 @@ function fpAct(a,p){
   else if(a==='fpadd'){ if(!FPD.m){ toast('Escribe el monto de la compra',true); return; } FPSIM.push({monto:FPD.m,d:FPD.d}); FPD.m=0; }
   else if(a==='fpclear'){ FPSIM=[]; }
   else if(a==='fpzero'){ s.needAcc=false; fpSave(s); }
-  else if(a==='fpclose'){ fpCloseYear(s); fpSave(s); }
+  else if(a==='fpclose'){ fpCloseOpen(); return; }
+  else if(a==='fpclok'){ fpCloseOk(); return; }
   else if(a==='fpx'||a==='fpxok'){ s.mult=+p; fpSave(s); }
   else if(a==='fpreset'){ s.set=Object.assign({},FP_DEF); fpSave(s); }
   fpRedraw();
@@ -3042,7 +3060,7 @@ document.addEventListener('input',e=>{
   if(k==='venceMes') s.venceMes=+t.value;
   else if(k==='venceAnio'){ t.value=d; s.venceAnio=v; }
   else{ t.value=v==null?'':nn(v);
-    if(k==='acc'){ s.acc=v; if(v!=null){ s.needAcc=false; if(s.acc!=null&&s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); } }
+    if(k==='acc'){ if(v!=null){ if(s.acc==null&&s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); s.needAcc=false; } s.acc=v; }
     else if(k==='saldo') s.saldo=v;
     else if(v>0) s.set[k]=v; }
   fpSave(s);
