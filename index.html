@@ -1559,7 +1559,7 @@ function bkIso(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMon
 function bkGet(){ try{ return localStorage.getItem(K_BK)||''; }catch(e){ return ''; } }
 function bkDays(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return null; const t=new Date(); return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5); }
 function bkText(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bkGet()); if(!m) return 'Sin respaldo registrado en este celular.'; return 'Último respaldo: '+(+m[3])+' de '+MESL[+m[2]-1].toLowerCase()+' de '+m[1]+'.'; }
-function bkWarn(){ if(!DATA) return ''; const n=bkDays(); if(n===null) return 'Sin respaldo registrado'; return n>30?'Último respaldo hace '+n+' días':''; }
+function bkWarn(){ if(!DATA) return ''; const n=bkDays(); if(n===null) return 'Sin respaldo registrado'; return n>15?'Último respaldo hace '+n+' días':''; }
 /* 2.31 fecha de la última carga de Excel (solo fecha) */
 const K_XL='micmr.excel.last.v1';
 function xlGet(){ try{ return localStorage.getItem(K_XL)||''; }catch(e){ return ''; } }
@@ -2250,6 +2250,24 @@ function bkAsk(){
   o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-bk]'); if(!b) return; o.remove(); if(b.dataset.bk==='si') doExport(); });
   document.body.appendChild(o);
 }
+/* 2.59: cuadro al abrir la app si el último respaldo tiene más de 15 días (una vez al día) */
+function bkOld(){
+  if(!DATA||document.getElementById('bkq')) return false;
+  if(['jov','rwq','rw','cgo'].some(i=>document.getElementById(i))) return false;
+  const sp=document.getElementById('splash'); if(sp){ const c=getComputedStyle(sp); if(c.display!=='none'&&c.visibility!=='hidden'&&c.opacity!=='0') return false; }
+  const n=bkDays(); if(n!==null&&n<=15) return true;
+  try{ if(localStorage.getItem('micmr.bkask.v1')===bkIso()) return true; localStorage.setItem('micmr.bkask.v1',bkIso()); }catch(e){ return true; }
+  const o=document.createElement('div'); o.id='bkq';
+  o.innerHTML='<div class="bkc" role="dialog" aria-modal="true" aria-label="Respaldo">'+ct('bell','Hora de respaldar','o')+'<p>'+(n===null?'Todavía no tienes un respaldo en este equipo.':'Tu último respaldo fue hace '+n+' días.')+' Guarda uno para no perder tus datos si cambias de equipo o se borra la app.</p><button class="btn wide" data-bk="si">Respaldar ahora</button><button class="cgk" data-bk="no">Después</button></div>';
+  o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-bk]'); if(!b) return; o.remove(); if(b.dataset.bk==='si') doExport(); });
+  document.body.appendChild(o); document.dispatchEvent(new Event('change'));   /* para que el atrás del sistema lo cierre */
+  return true;
+}
+/* espera a que no haya pantalla de inicio ni otros avisos encima (máx. 2 minutos) */
+let bkT=0;
+function bkWait(){ clearInterval(bkT); let k=0; bkT=setInterval(()=>{ if(bkOld()||++k>120) clearInterval(bkT); },1000); }
+setTimeout(bkWait,1500);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bkWait(); });
 function ppDel(idx){ const c=DATA&&DATA.compras[idx]; if(!c) return; delete PREP[prKey(c)]; prepSave(); ppRefresh(idx); }
 function ppRefresh(idx){
   cuoSheet(idx,true);
