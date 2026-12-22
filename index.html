@@ -1230,6 +1230,15 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #bkq p{margin:10px 0 14px;font-size:15.5px;font-weight:600;line-height:1.35}
 #bkq .cgk{display:block;width:100%;margin-top:8px;padding:12px;text-align:center;font-weight:700;background:transparent;color:var(--a);border:2px solid var(--a);border-radius:14px}
 body:has(#bkq) .toast{z-index:320}
+/* 2.57 simulación en vivo */
+#app .fg2.fpfix .cuo b.sv{color:#a85400!important}
+#app .fg2.fpfix .cuo .cs.sim{display:inline-block;align-self:center;padding:2px 10px;border-radius:99px;background:#fbe7c4;color:#8a4700;font-weight:700;opacity:1}
+#app .fpsimb{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:14px;border:2px solid #e8941a;background:var(--card)}
+#app .fpsimb span{flex:1;font-size:13.5px;font-weight:700;color:#a85400}
+#app .fpsimb button{border:0;background:#fbe7c4;color:#8a4700;font:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:9px 14px}
+#app .fpsimc{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:99px;background:#fbe7c4;color:#8a4700;font-size:12px;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .fg2.fpfix .cuo b.sv,:root:not([data-theme="light"]) #app .fpsimb span{color:#ffc16b!important}}
+:root[data-theme="dark"] #app .fg2.fpfix .cuo b.sv,:root[data-theme="dark"] #app .fpsimb span{color:#ffc16b!important}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2866,7 +2875,8 @@ function fpPtsCompra(s,base,tramos){
 }
 function fpSim(s){
   let base=s.acc||0; const items=[];
-  FPSIM.forEach(it=>{ const tr=Math.floor(it.monto/(it.d==='g'?s.set.tramoG:s.set.tramoO)), m=fpMAt(s,base,s.mult,true), pts=fpPtsCompra(s,base,tr); items.push({monto:it.monto,d:it.d,pts:pts,m:m}); base+=pts; });
+  /* 2.57: el monto que se está escribiendo cuenta al tiro (draft) */
+  FPSIM.concat(FPD.m>0?[{monto:FPD.m,d:FPD.d,draft:1}]:[]).forEach(it=>{ const tr=Math.floor(it.monto/(it.d==='g'?s.set.tramoG:s.set.tramoO)), m=fpMAt(s,base,s.mult,true), pts=fpPtsCompra(s,base,tr); items.push({monto:it.monto,d:it.d,pts:pts,m:m,draft:it.draft}); base+=pts; });
   return {items:items,add:base-(s.acc||0)};
 }
 function fpGoals(s){
@@ -3047,7 +3057,7 @@ function fpFalta(s,sm){
     const n=nx&&nx.k===g.k;
     return '<div class="fg'+(n?' nxt':'')+'"><div class="fgh"><span class="fgi" style="background:'+(n?'var(--r)':'#8b98b0')+'">'+svgI(g.ic,16,2.4)+'</span><b>'+g.t+'</b>'+(n?'<em>PRÓXIMA</em>':'')+'</div><div class="fgb"><i style="width:'+Math.min(100,accV/g.val*100).toFixed(2)+'%;background:'+(n?'var(--r)':'#8b98b0')+'"></i></div><div class="fgs"><span><small>Faltan</small><b>'+nn(g.val+1-accV)+' pts</b></span><span><small>Por gastar</small><b>'+ff(fpGastoPara(s,accV,g.val+1,tramo))+'</b></span><span class="pc">'+fpPct(accV/g.val)+'</span></div></div>';
   }).join('');
-  return card('target','Puntos que faltan','r','<div class="fsg" role="group" aria-label="Dónde comprarías"><button data-act="fpv:g" class="'+(s.vista!=='o'?'on':'')+'" aria-pressed="'+(s.vista!=='o')+'">'+FP_IB+' Falabella</button><button data-act="fpv:o" class="'+(s.vista==='o'?'on':'')+'" aria-pressed="'+(s.vista==='o')+'">'+FP_IO+' Otros</button></div>'+rows);
+  return card('target','Puntos que faltan','r','<div class="fsg" role="group" aria-label="Dónde comprarías"><button data-act="fpv:g" class="'+(s.vista!=='o'?'on':'')+'" aria-pressed="'+(s.vista!=='o')+'">'+FP_IB+' Falabella</button><button data-act="fpv:o" class="'+(s.vista==='o'?'on':'')+'" aria-pressed="'+(s.vista==='o')+'">'+FP_IO+' Otros</button></div>'+(sm.add>0?'<span class="fpsimc">con simulación</span>':'')+rows);
 }
 function fpScreen(){
   const s=fpLoad(); let h=fpHead(s);
@@ -3056,12 +3066,12 @@ function fpScreen(){
   if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella y anótalo aquí. Tu saldo se mantiene.</p><button class="btn wide" data-act="fpup">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
   if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-act="fpup">Actualizar puntos</button>')+fpHist(s);
   const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
-  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="fpct"><i style="background:var(--a)">'+svgI('trophy',18)+'</i><u style="border-color:var(--a)">Puntos del año</u></span><b>'+nn(accV)+'</b>'+(on?'<span class="cs sim">CON SIMULACIÓN</span>':'')+'</button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="fpct"><i style="background:var(--r)">'+svgI('cash',18)+'</i><u style="border-color:var(--r)">Saldo disponible</u></span><b>'+(saldo==null?'—':nn(saldo))+'</b></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>'+fpAviso(s);
+  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="fpct"><i style="background:var(--a)">'+svgI('trophy',18)+'</i><u style="border-color:var(--a)">Puntos del año</u></span><b'+(on?' class="sv"':'')+'>'+nn(accV)+'</b>'+(on?'<span class="cs sim">con simulación</span>':'')+'</button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="fpct"><i style="background:var(--r)">'+svgI('cash',18)+'</i><u style="border-color:var(--r)">Saldo disponible</u></span><b'+(on&&saldo!=null?' class="sv"':'')+'>'+(saldo==null?'—':nn(saldo))+'</b>'+(on&&saldo!=null?'<span class="cs sim">con simulación</span>':'')+'</button>'+(on?'<div class="fpsimb"><span>Simulación activa · +'+nn(sm.add)+' pts</span><button type="button" data-act="fpclear">Quitar</button></div>':'')+'</div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>'+fpAviso(s);
   h+=fpFalta(s,sm);
   h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div role="button" tabindex="0" data-act="fpxq:'+x[0]+'" class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
   const v=fpVence(s);
   h+=card('star','Beneficios vigentes','g','<div class="fbn">'+fpBenefits(s).map(b=>'<div><b>'+b.t+'</b><small>'+(b.h?'hasta '+fpDmy(b.h):b.x)+' · '+b.s+'</small></div>').join('')+'</div>'+(v?'<p class="ms">'+(v.diff>0?'Tus puntos vencen en '+FP_MES[v.m-1]+' de '+v.y+', dentro de '+v.diff+(v.diff===1?' mes.':' meses.'):v.diff===0?'Tus puntos vencen este mes.':'El plazo de '+FP_MES[v.m-1]+' de '+v.y+' ya pasó: actualízalo en "Actualizar puntos".')+'</p>':''));
-  const list=sm.items.map(i=>'<div><b>+ '+nn(i.pts)+' Fpuntos</b><small>'+ff(i.monto)+' en '+(i.d==='g'?'Falabella':'otros comercios')+' con x'+i.m+'</small></div>').join('');
+  const list=sm.items.filter(i=>!i.draft).map(i=>'<div><b>+ '+nn(i.pts)+' Fpuntos</b><small>'+ff(i.monto)+' en '+(i.d==='g'?'Falabella':'otros comercios')+' con x'+i.m+'</small></div>').join('');
   h+=card('cash','Simular una compra','p','<p class="ms">Solo para ver cómo cambiarían tus metas. No se guarda ni cambia tus números reales.</p><div class="seg fpw"><button data-act="fpd:g" class="'+(FPD.d==='g'?'on':'')+'">Holding Falabella</button><button data-act="fpd:o" class="'+(FPD.d==='o'?'on':'')+'">Otros comercios</button></div><input id="fpm" class="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Monto de la compra, en pesos" placeholder="$ monto de la compra" value="'+(FPD.m?ff(FPD.m):'')+'"><button class="btn wide" data-act="fpadd">Agregar a la simulación</button>'+(list?'<div class="fbn">'+list+'</div><button class="btn ghost wide" data-act="fpclear">Limpiar simulación</button>':''));
   const notes=['Con x'+m+', cada Fpunto te cuesta '+ff(Math.round(s.set.tramoG/m))+' en el holding Falabella y '+ff(Math.round(s.set.tramoO/m))+' en otros comercios.',
     '<b>50% de descuento en administración:</b> sobre '+nn(s.set.h80)+' puntos; rige hasta fin del año siguiente.',
@@ -3084,6 +3094,12 @@ function fpCfgScreen(){
     card('list','Ajustes de cifras','s','<div class="fg2">'+set.map(x=>fld(x[0],x[1],nn(s.set[x[0]]))).join('')+'</div><button class="btn ghost wide" data-act="fpreset">Volver a las cifras originales</button>');
 }
 /* ---------- eventos ---------- */
+/* 2.57: refresca solo las tarjetas de arriba y "Puntos que faltan", sin cerrar el teclado */
+function fpLive(){
+  const d=document.createElement('div'); d.innerHTML=fpScreen();
+  const f=document.querySelector('#app .fpfix'), nf=d.querySelector('.fpfix'); if(f&&nf) f.innerHTML=nf.innerHTML;
+  const o=document.querySelector('#app .fsg'), n=d.querySelector('.fsg'); if(o&&n) o.closest('.card').innerHTML=n.closest('.card').innerHTML;
+}
 function fpRedraw(){ const y=window.scrollY||0; render(); window.scrollTo&&window.scrollTo(0,y); stuckUpd(); }
 function fpAct(a,p){
   if(a==='fpup'){ fpUpOpen(); return; }
@@ -3099,7 +3115,7 @@ function fpAct(a,p){
   if(a==='fpv'){ s.vista=p; fpSave(s); }
   else if(a==='fpd'){ FPD.d=p; }
   else if(a==='fpadd'){ if(!FPD.m){ toast('Escribe el monto de la compra',true); return; } FPSIM.push({monto:FPD.m,d:FPD.d}); FPD.m=0; }
-  else if(a==='fpclear'){ FPSIM=[]; }
+  else if(a==='fpclear'){ FPSIM=[]; FPD.m=0; }
   else if(a==='fpzero'){ s.needAcc=false; fpSave(s); }
   else if(a==='fpclose'){ fpCloseOpen(); return; }
   else if(a==='fpclok'){ fpCloseOk(); return; }
@@ -3109,7 +3125,7 @@ function fpAct(a,p){
 }
 document.addEventListener('input',e=>{
   const t=e.target; if(!t) return;
-  if(t.id==='fpm'){ FPD.m=+t.value.replace(/\D/g,'').slice(0,10)||0; t.value=FPD.m?ff(FPD.m):''; return; }
+  if(t.id==='fpm'){ FPD.m=+t.value.replace(/\D/g,'').slice(0,10)||0; t.value=FPD.m?ff(FPD.m):''; fpLive(); return; }
   if(t.id==='fpu_y'){ t.value=t.value.replace(/\D/g,'').slice(0,4); return; }
   if(t.id==='fpu_a'||t.id==='fpu_s'||(t.id&&t.id.indexOf('fpf_')===0)){ const x=t.value.replace(/\D/g,'').slice(0,9); t.value=x===''?'':nn(+x); return; }
   const k=t.getAttribute&&t.getAttribute('data-fp'); if(!k) return;
