@@ -1178,6 +1178,12 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo p.fpmn{margin:0;font-size:12px}
 #cgo .fpbar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden}
 #cgo .fpbar i{display:block;height:100%;background:var(--c)}
+/* 2.43 modo claro: botones verdes suaves */
+#app .fpupb{background:#cdeade;border:1.5px solid #3fa982;color:#0f6b4b}
+#app .fsg button[data-act="fpv:g"].on{background:#cdeade;border-color:#3fa982;color:#0f6b4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .fpupb{background:var(--g);border:0;color:#fff}:root:not([data-theme="light"]) #app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}}
+:root[data-theme="dark"] #app .fpupb{background:var(--g);border:0;color:#fff}
+:root[data-theme="dark"] #app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
