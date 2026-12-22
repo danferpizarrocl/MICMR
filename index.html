@@ -1184,6 +1184,12 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .fpupb{background:var(--g);border:0;color:#fff}:root:not([data-theme="light"]) #app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}}
 :root[data-theme="dark"] #app .fpupb{background:var(--g);border:0;color:#fff}
 :root[data-theme="dark"] #app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}
+/* 2.44 tarjetas de puntos: ícono, título y monto */
+#app .fpct{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:2px}
+#app .fpct i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;color:#fff;flex:none}
+#app .fpct u{font-size:12px;font-weight:800;text-decoration:none;border-bottom:2.5px solid;padding-bottom:1px}
+#app .fg2.fpfix.mini .fpct i{width:20px;height:20px;border-radius:6px}
+#app .fg2.fpfix.mini .fpct i svg{width:13px;height:13px}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2965,7 +2971,7 @@ function fpScreen(){
   if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella y anótalo aquí. Tu saldo se mantiene.</p><button class="btn wide" data-act="fpup">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
   if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-act="fpup">Actualizar puntos</button>')+fpHist(s);
   const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
-  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs'+(on?' sim':'')+'">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>';
+  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="fpct"><i style="background:var(--a)">'+svgI('trophy',18)+'</i><u style="border-color:var(--a)">Puntos del año</u></span><b>'+nn(accV)+'</b>'+(on?'<span class="cs sim">CON SIMULACIÓN</span>':'')+'</button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="fpct"><i style="background:var(--r)">'+svgI('cash',18)+'</i><u style="border-color:var(--r)">Saldo disponible</u></span><b>'+(saldo==null?'—':nn(saldo))+'</b></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>';
   h+=fpFalta(s,sm);
   h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div role="button" tabindex="0" data-act="fpxq:'+x[0]+'" class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
   const v=fpVence(s);
