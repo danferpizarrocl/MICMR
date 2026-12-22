@@ -1159,8 +1159,25 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .fpul .inp{display:block;margin-top:6px;font-size:22px;font-weight:800;box-sizing:border-box}
 #cgo .fpul small{display:block;margin-top:4px;font-size:12px;color:var(--mu);font-weight:600}
 #cgo .fpupg{width:100%;margin-top:16px;border:0;border-radius:999px;padding:14px;background:var(--g);color:#fff;font-weight:800;font-size:16px;font-family:inherit;text-align:center;cursor:pointer}
-#app .hdt.fph .tgl.fpg{right:0}
-#app .hdt.fph .tgl:not(.fpg){right:48px}
+/* 2.42 · Fpuntos sin engranaje: ventanas y menús de detalle */
+#app .hdt.fph{padding-right:50px}
+#app .hdt.fph .tgl{right:0}
+#app .flad>div{cursor:pointer}
+#app .fpedit{width:100%;margin-top:12px;border:2px solid var(--a);color:var(--a);background:transparent;border-radius:999px;padding:11px;font-weight:800;font-size:14px;font-family:inherit;text-align:center;cursor:pointer}
+#cgo .cgs.fpups,#cgo .cgs.fpdm{max-height:92%}
+#cgo .fpv2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+#cgo .fpcfg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
+#cgo .fpcfg .fpul .inp{font-size:18px}
+#cgo .fptop{border-radius:18px;padding:12px;text-align:center;color:#fff;font-weight:700}
+#cgo .fptop b{display:block;font-size:32px}
+#cgo .fpbx{margin-top:12px;border:1.5px solid var(--c);border-radius:18px;padding:12px;background:color-mix(in srgb,var(--c) 14%,var(--card));display:flex;flex-direction:column;gap:8px}
+#cgo .fpr1{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;font-weight:700;padding:5px 0;border-top:1px solid var(--bd)}
+#cgo .fpr1 small{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
+#cgo .fpr1 b{white-space:nowrap;font-size:15px}
+#cgo .fpbig{font-size:25px;font-weight:800}
+#cgo p.fpmn{margin:0;font-size:12px}
+#cgo .fpbar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden}
+#cgo .fpbar i{display:block;height:100%;background:var(--c)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2484,7 +2501,7 @@ function rwFpAsk(y){
   o.addEventListener('click',function(ev){ const t=ev.target.closest('[data-rq]'); if(!t) return;
     try{ localStorage.setItem(K_RWFP,String(y)); }catch(e){}
     o.remove();
-    if(t.dataset.rq==='upd'){ RW_FPWAIT=true; go('fpc'); } else { rwSeenSet(y); rwOpen(); } });
+    if(t.dataset.rq==='upd'){ RW_FPWAIT=true; go('fp'); fpUpOpen(); } else { rwSeenSet(y); rwOpen(); } });
   document.body.appendChild(o);
 }
 /* al salir de Configurar Fpuntos sigue el Rewind (después de cerrar los avisos de metas, si salen) */
@@ -2809,7 +2826,7 @@ function fpBenefits(s){
   let m;
   if(earned>=4&&earned>=cm) m={k:'mult',t:'Multiplicador x'+earned,s:'ganado en '+y,h:earned===5?null:(y+1)+'-12-31',x:earned===5?'duración por confirmar':''};
   else if(cm>=4) m={k:'multc',t:'Multiplicador x'+cm,s:'ganado en '+c.year,h:cm===5?null:c.multHasta,x:cm===5?'duración por confirmar':''};
-  else if(s.mult>=4) m={k:'mm',t:'Multiplicador x'+s.mult,s:'lo marcaste en Configurar',h:null,x:'sin fecha'};
+  else if(s.mult>=4) m={k:'mm',t:'Multiplicador x'+s.mult,s:'lo marcaste tú',h:null,x:'sin fecha'};
   else m={k:'m3',t:'Multiplicador x3',s:'por tener la CMR Elite',h:null,x:'con tu tarjeta'};
   L.unshift(m); return L;
 }
@@ -2833,20 +2850,80 @@ function fpLog(s){ if(s.acc==null&&s.saldo==null) return; if(!Array.isArray(s.lo
 function fpLogNow(){ const s=fpLoad(); fpLog(s); fpSave(s); }
 function fpUpFit(){ const g=document.getElementById('cgo'), v=window.visualViewport; if(!v||!g||!g.querySelector('.fpups')) return; g.style.top=v.offsetTop+'px'; g.style.height=v.height+'px'; g.style.bottom='auto'; }
 if(window.visualViewport){ window.visualViewport.addEventListener('resize',fpUpFit); window.visualViewport.addEventListener('scroll',fpUpFit); }
+/* 2.42: ventanas de Fpuntos (reemplazan al engranaje) y menús de detalle */
+function fpSheet(cls,color,label,html){
+  if(document.getElementById('cgo')) return false;
+  document.body.insertAdjacentHTML('beforeend','<div id="cgo"><div class="cg0" data-act="cgx"></div><div class="cgs '+cls+'" style="border-top-color:var(--'+color+')" role="dialog" aria-modal="true" aria-label="'+label+'"><i class="cgh"></i>'+html+'</div></div>');
+  document.body.classList.add('cglock'); fpUpFit();
+  if(RW_FPWAIT){ const o=new MutationObserver(()=>{ if(!document.getElementById('cgo')){ o.disconnect(); setTimeout(rwFpResume,400); } }); o.observe(document.body,{childList:true}); }
+  return true;
+}
 function fpUpOpen(){
   if(document.getElementById('cgo')) return;
   const s=fpLoad(), u=Array.isArray(s.log)&&s.log.length?s.log[s.log.length-1]:null;
   const fl=(id,l,v,n)=>'<label class="fpul">'+l+'<input id="'+id+'" class="inp" type="text" inputmode="numeric" autocomplete="off" value="'+(v==null?'':nn(v))+'" placeholder="0">'+(n?'<small>'+n+'</small>':'')+'</label>';
-  document.body.insertAdjacentHTML('beforeend','<div id="cgo"><div class="cg0" data-act="cgx"></div><div class="cgs fpups" role="dialog" aria-modal="true" aria-label="Actualizar puntos"><i class="cgh"></i>'+ct('star','Actualizar puntos','g')
+  fpSheet('fpups','g','Actualizar puntos',ct('star','Actualizar puntos','g')
     +fl('fpu_a','Puntos del año',s.acc,u?'Último registro: '+fpDmy(u.d):'')+fl('fpu_s','Saldo disponible',s.saldo,'Cada Fpunto vale $1 al canjear.')
-    +'<button class="fpupg" data-act="fpupok">Guardar</button><button class="cgk" data-act="cgx">Cancelar</button></div></div>');
-  document.body.classList.add('cglock'); fpUpFit();
+    +'<div class="fpul">Mi saldo vence en<div class="fpv2"><select id="fpu_m" class="inp" aria-label="Mes de vencimiento">'+FP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(+s.venceMes===i+1?' selected':'')+'>'+m+'</option>').join('')+'</select><input id="fpu_y" class="inp" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Año de vencimiento" placeholder="año" value="'+(s.venceAnio||'')+'"></div></div>'
+    +'<button class="fpupg" data-act="fpupok">Guardar</button><button class="cgk" data-act="cgx">Cancelar</button>');
+}
+const FP_CF=[['tramoG','Pesos por tramo, Falabella'],['tramoO','Pesos por tramo, otros'],['h80','Corte del 50%'],['h180','Corte del x4'],['h220','Corte de $0'],['h350','Corte del x5']];
+function fpCfOpen(){
+  const s=fpLoad();
+  fpSheet('fpups','a','Ajustes de cifras',ct('list','Ajustes de cifras','a')+'<p>Solo si Falabella cambia sus reglas.</p><div class="fpcfg">'+FP_CF.map(x=>'<label class="fpul">'+x[1]+'<input id="fpf_'+x[0]+'" class="inp" type="text" inputmode="numeric" autocomplete="off" value="'+nn(s.set[x[0]])+'"></label>').join('')+'</div>'
+    +'<button class="fpupg" data-act="fpcfok">Guardar</button><button class="cgk" data-act="fpcfdef">Volver a las cifras originales</button><button class="cgk" data-act="cgx">Cancelar</button>');
+}
+function fpCfSave(){
+  const s=fpLoad(); s.set=Object.assign({},s.set);
+  FP_CF.forEach(x=>{ const e=document.getElementById('fpf_'+x[0]), v=e?+e.value.replace(/\D/g,''):0; if(v>0) s.set[x[0]]=v; });
+  fpSave(s); cuoClose(true); fpRedraw(); toast('Cifras guardadas');
+}
+function fpXAsk(n){
+  const m=fpMult(fpLoad()); if(n===m) return;
+  if(n<fpMAt(fpLoad(),fpLoad().acc||0,3,true)){ toast('Por tus puntos ya eres x'+m,true); return; }
+  fpSheet('','a','Cambiar multiplicador',ct('gauge','¿Cambiar a x'+n+'?','a')+'<p>Márcalo solo si Falabella te muestra x'+n+'. Cambia cuánto te falta por gastar.</p><button class="fpupg" data-act="fpxok:'+n+'">Sí, tengo x'+n+'</button><button class="cgk" data-act="cgx">Cancelar</button>');
+}
+/* menús de detalle */
+const fpRow=(a,b,s)=>'<div class="fpr1"><span>'+a+(s?'<small>'+s+'</small>':'')+'</span><b>'+b+'</b></div>';
+const fpBox=(ic,t,c,b)=>'<section class="fpbx" style="--c:var(--'+c+')">'+ct(ic,t,c)+b+'</section>';
+function fpHistRows(s,key,anio){
+  let L=(Array.isArray(s.log)?s.log:[]).filter(r=>r[key]!=null&&(!anio||+r.d.slice(0,4)===anio));
+  L=L.filter((r,i)=>i===0||r[key]!==L[i-1][key]);
+  if(!L.length) return '<p class="fpmn">Aún no hay registros. Se guardan cada vez que actualizas.</p>';
+  return L.map((r,i)=>{ const d=i?r[key]-L[i-1][key]:null; return fpRow(fpDmy(r.d),nn(r[key]),d==null?'primer registro':(d>0?'+':'')+nn(d)+' que el anterior'); }).reverse().join('');
+}
+function fpMenuP(){
+  fpLogNow(); const s=fpLoad(), y=s.year, acc=s.acc||0, G=fpGoals(s), nx=G.find(g=>!fpWhy(s,g,acc));
+  const gG=nx?fpGastoPara(s,acc,nx.val+1,s.set.tramoG):0;
+  const dias=Math.max(0,Math.round((Date.UTC(y,11,31)-Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5));
+  let h='<div class="fptop" style="background:var(--a)">Puntos del año<b>'+nn(acc)+'</b></div>';
+  h+=nx?fpBox('target','Próxima meta: '+nx.t,'r','<div class="fpbar"><i style="width:'+Math.min(100,acc/nx.val*100).toFixed(2)+'%"></i></div>'+fpRow('Faltan',nn(nx.val+1-acc)+' pts',fpPct(acc/nx.val)+' avanzado')+fpRow('Por gastar en Falabella',ff(gG))+fpRow('Por gastar en otros',ff(fpGastoPara(s,acc,nx.val+1,s.set.tramoO))))
+    :fpBox('target','Metas','g','<div class="fpbig">Todas cumplidas</div>');
+  h+=fpBox('cal','Tiempo que queda','p','<div class="fpbig">'+dias+(dias===1?' día':' días')+'</div>'+fpRow('Cierra el año','31-12-'+y)+(nx&&dias>0?fpRow('Para llegar, por día',ff(Math.ceil(gG/dias)),'en Falabella'):''));
+  h+=fpBox('star','Metas y fechas','g',G.map(g=>{ const done=!!fpWhy(s,g,acc), adm=g.k==='a50'||g.k==='a100';
+    return fpRow(g.t,done?'Cumplida':'31-12-'+y,done&&acc>g.val?(adm?'administración · ':'')+(g.k==='x5'?'duración por confirmar':'hasta 31-12-'+(y+1)):done?'ya lo tienes':'sobre '+nn(g.val)+' · '+(g.k==='x5'?'duración por confirmar':'rige '+(y+1))); }).join(''));
+  h+=fpBox('list','Historial de actualizaciones','a',fpHistRows(s,'acc',y));
+  fpSheet('fpdm','a','Puntos del año',h+'<button class="cgk" data-act="cgx">Cerrar</button>');
+}
+function fpProxPago(){
+  try{ const L=[].concat.apply([],YEARS.map(k=>Y(k).cuotas)).filter(c=>!(c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)), prev=PXD; PXD=null; proxPagosCard(L,YEARS[YEARS.length-1]); const r=PXD&&PXD.rows[0]; PXD=prev; return r||null; }catch(e){ return null; }
+}
+function fpMenuS(){
+  fpLogNow(); const s=fpLoad(), v=fpVence(s), sal=s.saldo, r=fpProxPago();
+  let h='<div class="fptop" style="background:var(--r)">Saldo disponible<b>'+(sal==null?'—':nn(sal))+'</b></div>';
+  h+=fpBox('cash','En pesos','g','<div class="fpbig">'+(sal==null?'—':ff(sal))+'</div><p class="fpmn">Cada Fpunto vale $1 al canjear.</p>');
+  h+=fpBox('cal','Vencimiento','p',v?'<div class="fpbig">'+FP_MES[v.m-1].charAt(0).toUpperCase()+FP_MES[v.m-1].slice(1)+' '+v.y+'</div>'+fpRow('Faltan',v.diff>0?v.diff+(v.diff===1?' mes':' meses'):v.diff===0?'este mes':'ya pasó')
+    :'<div class="fpbig">Sin fecha</div><p class="fpmn">Agrégala en "Actualizar puntos".</p>');
+  if(r&&sal!=null&&r.t>0) h+=fpBox('cash','Frente a tu próximo pago','a','<div class="fpbar"><i style="width:'+Math.min(100,sal/r.t*100).toFixed(2)+'%"></i></div>'+fpRow('Pago '+r.D.getDate()+' de '+FP_MES[r.D.getMonth()],ff(r.t))+fpRow('Tu saldo equivale a',(sal/r.t*100).toFixed(2).replace('.',',')+'%')+fpRow(sal>=r.t?'Sobraría':'Quedaría',ff(Math.abs(r.t-sal)))+'<p class="fpmn">Solo referencia; no paga ni canjea nada.</p>');
+  h+=fpBox('list','Historial del saldo','r',fpHistRows(s,'saldo'));
+  fpSheet('fpdm','r','Saldo disponible',h+'<button class="cgk" data-act="cgx">Cerrar</button>');
 }
 function fpUpSave(){
   const num=id=>{ const e=document.getElementById(id), d=e?e.value.replace(/\D/g,''):''; return d===''?null:+d; };
   const a=num('fpu_a'), b=num('fpu_s'), s=fpLoad(), antes=s.acc+'|'+s.saldo;
   if(a!=null){ s.acc=a; s.needAcc=false; if(s.year!==fpYear()&&!s.hist.length&&!s.carry&&!RW_FPWAIT) s.year=fpYear(); }
   if(b!=null) s.saldo=b;
+  const em=document.getElementById('fpu_m'), ey=document.getElementById('fpu_y'); if(em) s.venceMes=+em.value; if(ey){ const n=+ey.value.replace(/\D/g,''); s.venceAnio=n>0?n:null; }
   const cambio=antes!==s.acc+'|'+s.saldo; fpLog(s); fpSave(s); cuoClose(true); fpRedraw();
   if(cambio){ toast('Puntos actualizados'); setTimeout(fpCheck,0); }
 }
@@ -2854,7 +2931,7 @@ function fpUpSave(){
 const FP_GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.8-.4-1.8-3 0-3.4a1.7 1.7 0 0 0 1-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FP_IB='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>';
 const FP_IO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>';
-function fpHead(s){ return '<header class="hd"><div class="hdt fph">'+themeBtn()+'<button class="tgl fpg" data-go="fpc" aria-label="Configurar Fpuntos" title="Configurar">'+FP_GEAR+'</button>'+ct('star','Fpuntos','g')+'</div><p class="sub">Tarjeta CMR Elite · '+s.year+'</p></header>'; }
+function fpHead(s){ return '<header class="hd"><div class="hdt fph">'+themeBtn()+''+ct('star','Fpuntos','g')+'</div><p class="sub">Tarjeta CMR Elite · '+s.year+'</p></header>'; }
 function fpStrip(){
   const s=fpLoad(); let t='Fpuntos', sub='Pon tus puntos para ver tus metas', p=0;
   if(fpHas(s)){ const g=fpGoals(s).find(x=>!fpWhy(s,x,s.acc)); t='Fpuntos · '+nn(s.acc)+' pts';
@@ -2879,14 +2956,14 @@ function fpScreen(){
   const s=fpLoad(); let h=fpHead(s);
   const ny=s.year!==fpYear();
   if(ny) h+=card('cal','Empezó '+fpYear(),'o','<p class="ms">Voy a cerrar '+s.year+' con '+nn(s.acc||0)+' Fpuntos y guardarlo en "Años cerrados". Tu acumulado de '+fpYear()+' queda en 0 y tu saldo se mantiene.</p><button class="btn wide" data-act="fpclose">Cerrar '+s.year+' y empezar '+fpYear()+'</button>');
-  if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella en Configurar. Tu saldo se mantiene.</p><button class="btn wide" data-go="fpc">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
-  if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-go="fpc">Configurar</button>')+fpHist(s);
+  if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella y anótalo aquí. Tu saldo se mantiene.</p><button class="btn wide" data-act="fpup">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
+  if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-act="fpup">Actualizar puntos</button>')+fpHist(s);
   const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
-  h+='<div class="fg2 fpfix"><button class="cuo" data-go="fpc" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs'+(on?' sim':'')+'">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-go="fpc" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>';
+  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="cs">Puntos del año</span><b>'+nn(accV)+'</b><span class="cs'+(on?' sim':'')+'">'+(on?'CON SIMULACIÓN':'según Falabella')+'</span></button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="cs">Saldo disponible</span><b>'+(saldo==null?'—':nn(saldo))+'</b><span class="cs">'+(saldo==null?'agrégalo':'equivale a '+ff(saldo))+'</span></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>';
   h+=fpFalta(s,sm);
-  h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
+  h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div role="button" tabindex="0" data-act="fpxq:'+x[0]+'" class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
   const v=fpVence(s);
-  h+=card('star','Beneficios vigentes','g','<div class="fbn">'+fpBenefits(s).map(b=>'<div><b>'+b.t+'</b><small>'+(b.h?'hasta '+fpDmy(b.h):b.x)+' · '+b.s+'</small></div>').join('')+'</div>'+(v?'<p class="ms">'+(v.diff>0?'Tus puntos vencen en '+FP_MES[v.m-1]+' de '+v.y+', dentro de '+v.diff+(v.diff===1?' mes.':' meses.'):v.diff===0?'Tus puntos vencen este mes.':'El plazo de '+FP_MES[v.m-1]+' de '+v.y+' ya pasó: actualízalo en Configurar.')+'</p>':''));
+  h+=card('star','Beneficios vigentes','g','<div class="fbn">'+fpBenefits(s).map(b=>'<div><b>'+b.t+'</b><small>'+(b.h?'hasta '+fpDmy(b.h):b.x)+' · '+b.s+'</small></div>').join('')+'</div>'+(v?'<p class="ms">'+(v.diff>0?'Tus puntos vencen en '+FP_MES[v.m-1]+' de '+v.y+', dentro de '+v.diff+(v.diff===1?' mes.':' meses.'):v.diff===0?'Tus puntos vencen este mes.':'El plazo de '+FP_MES[v.m-1]+' de '+v.y+' ya pasó: actualízalo en "Actualizar puntos".')+'</p>':''));
   const list=sm.items.map(i=>'<div><b>+ '+nn(i.pts)+' Fpuntos</b><small>'+ff(i.monto)+' en '+(i.d==='g'?'Falabella':'otros comercios')+' con x'+i.m+'</small></div>').join('');
   h+=card('cash','Simular una compra','p','<p class="ms">Solo para ver cómo cambiarían tus metas. No se guarda ni cambia tus números reales.</p><div class="seg fpw"><button data-act="fpd:g" class="'+(FPD.d==='g'?'on':'')+'">Holding Falabella</button><button data-act="fpd:o" class="'+(FPD.d==='o'?'on':'')+'">Otros comercios</button></div><input id="fpm" class="inp" type="text" inputmode="numeric" autocomplete="off" aria-label="Monto de la compra, en pesos" placeholder="$ monto de la compra" value="'+(FPD.m?ff(FPD.m):'')+'"><button class="btn wide" data-act="fpadd">Agregar a la simulación</button>'+(list?'<div class="fbn">'+list+'</div><button class="btn ghost wide" data-act="fpclear">Limpiar simulación</button>':''));
   const notes=['Con x'+m+', cada Fpunto te cuesta '+ff(Math.round(s.set.tramoG/m))+' en el holding Falabella y '+ff(Math.round(s.set.tramoO/m))+' en otros comercios.',
@@ -2895,7 +2972,7 @@ function fpScreen(){
     '<b>x4:</b> sobre '+nn(s.set.h180)+' puntos; rige hasta fin del año siguiente.',
     '<b>x5:</b> sobre '+nn(s.set.h350)+' puntos; duración por confirmar con Falabella.',
     'Cifras vigentes desde el 14-09-2026. Verifícalas en el reglamento oficial.'];
-  h+=fpHist(s)+card('list','Notas','s','<ul class="fnts">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>');
+  h+=fpHist(s)+card('list','Notas','s','<ul class="fnts">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul><button class="fpedit" data-act="fpcf">✎ Editar cifras</button>');
   return h;
 }
 function fpHist(s){ return s.hist.length?card('bars','Años cerrados','s','<div class="fbn">'+s.hist.map(x=>'<div><b>'+x.year+' · '+nn(x.acc)+' Fpuntos</b><small>x'+x.earned+(x.disc?' · '+x.disc+'% de descuento en administración':'')+'</small></div>').join('')+'</div>'):''; }
@@ -2914,6 +2991,13 @@ function fpRedraw(){ const y=window.scrollY||0; render(); window.scrollTo&&windo
 function fpAct(a,p){
   if(a==='fpup'){ fpUpOpen(); return; }
   if(a==='fpupok'){ fpUpSave(); return; }
+  if(a==='fpmp'){ fpMenuP(); return; }
+  if(a==='fpms'){ fpMenuS(); return; }
+  if(a==='fpcf'){ fpCfOpen(); return; }
+  if(a==='fpcfok'){ fpCfSave(); return; }
+  if(a==='fpcfdef'){ FP_CF.forEach(x=>{ const e=document.getElementById('fpf_'+x[0]); if(e) e.value=nn(FP_DEF[x[0]]); }); toast('Cifras originales puestas: toca Guardar'); return; }
+  if(a==='fpxq'){ fpXAsk(+p); return; }
+  if(a==='fpxok'){ cuoClose(true); }
   const s=fpLoad();
   if(a==='fpv'){ s.vista=p; fpSave(s); }
   else if(a==='fpd'){ FPD.d=p; }
@@ -2921,14 +3005,15 @@ function fpAct(a,p){
   else if(a==='fpclear'){ FPSIM=[]; }
   else if(a==='fpzero'){ s.needAcc=false; fpSave(s); }
   else if(a==='fpclose'){ fpCloseYear(s); fpSave(s); }
-  else if(a==='fpx'){ s.mult=+p; fpSave(s); }
+  else if(a==='fpx'||a==='fpxok'){ s.mult=+p; fpSave(s); }
   else if(a==='fpreset'){ s.set=Object.assign({},FP_DEF); fpSave(s); }
   fpRedraw();
 }
 document.addEventListener('input',e=>{
   const t=e.target; if(!t) return;
   if(t.id==='fpm'){ FPD.m=+t.value.replace(/\D/g,'').slice(0,10)||0; t.value=FPD.m?ff(FPD.m):''; return; }
-  if(t.id==='fpu_a'||t.id==='fpu_s'){ const x=t.value.replace(/\D/g,'').slice(0,9); t.value=x===''?'':nn(+x); return; }
+  if(t.id==='fpu_y'){ t.value=t.value.replace(/\D/g,'').slice(0,4); return; }
+  if(t.id==='fpu_a'||t.id==='fpu_s'||(t.id&&t.id.indexOf('fpf_')===0)){ const x=t.value.replace(/\D/g,'').slice(0,9); t.value=x===''?'':nn(+x); return; }
   const k=t.getAttribute&&t.getAttribute('data-fp'); if(!k) return;
   const s=fpLoad(), d=t.value.replace(/\D/g,'').slice(0,k==='venceAnio'?4:9), v=d===''?null:+d;
   if(k==='venceMes') s.venceMes=+t.value;
