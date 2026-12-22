@@ -1211,6 +1211,16 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .bkf.fpbk{z-index:5;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 /* 2.49 rendija entre el título y las tarjetas fijas (el título queda por encima) */
 #app .fg2.fpfix{box-shadow:0 -6px 0 var(--bg),0 -3px 0 1px var(--bg)}
+/* 2.50 reducción de las tarjetas de puntos: gradual y más leve */
+#app .fg2.fpfix.mini .cuo{padding:8px 10px;border-radius:16px}
+#app .fg2.fpfix.mini .cuo b{font-size:26px}
+#app .fg2.fpfix.mini .fpct i,#app .fg2.fpfix.mini .fpct i svg{width:25px;height:25px}
+#cgo .fpdm .fptop.mini{padding:8px 12px;font-size:13px}
+#cgo .fpdm .fptop.mini b{font-size:27px}
+#app .fg2.fpfix,#app .fg2.fpfix .cuo,#app .fg2.fpfix .cuo b,#app .fg2.fpfix .fpct i,#app .fg2.fpfix .fpct i svg,#cgo .fpdm .fpsp,#cgo .fpdm .fptop,#cgo .fpdm .fptop b{transition:margin-bottom .25s ease,padding .25s ease,gap .25s ease,border-radius .25s ease,font-size .25s ease,width .25s ease,height .25s ease}
+#app .fpnt,#app .fpnt *,#cgo .fpnt,#cgo .fpnt *{transition:none!important}
+@media (prefers-reduced-motion:reduce){#app .fg2.fpfix,#app .fg2.fpfix *,#cgo .fpdm .fpsp,#cgo .fpdm .fpstick *{transition:none!important}}
+#cgo .fpdm .fpsp{display:flow-root;height:0}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2873,8 +2883,16 @@ function fpPct(v){ return Math.min(100,v*100).toFixed(2).replace('.',',')+'%'; }
 function fpVence(s){ const y=+s.venceAnio, m=+s.venceMes; if(!(y>2000&&m>=1&&m<=12)) return null; const n=new Date(); return {m:m,y:y,diff:(y*12+m)-(n.getFullYear()*12+n.getMonth()+1),days:fpDays(y+'-'+String(m).padStart(2,'0')+'-01')}; }
 /* 2.40: las dos tarjetas de puntos quedan fijas bajo el título y se achican al deslizar */
 function fpFixUpd(){ const f=document.querySelector('.fpfix'); if(!f) return; const y=window.scrollY||0, mini=f.classList.contains('mini');
-  if(!mini&&y>30){ const h=f.offsetHeight; f.classList.add('mini'); f.style.marginBottom=(h-f.offsetHeight)+'px'; }
+  if(!mini&&y>30) fpShrink(f,f,'marginBottom');
   else if(mini&&y<10){ f.classList.remove('mini'); f.style.marginBottom=''; } }
+/* 2.50: se achican de a poco; mide el alto final antes de animar, para que el contenido no salte */
+function fpShrink(c,holder,prop){
+  holder.classList.add('fpnt'); c.classList.add('fpnt'); holder.style[prop]='';
+  const h=c.offsetHeight, base=prop==='height'?0:parseFloat(getComputedStyle(holder)[prop])||0;
+  c.classList.add('mini'); const d=h-c.offsetHeight; c.classList.remove('mini');
+  void c.offsetHeight; holder.classList.remove('fpnt'); c.classList.remove('fpnt'); void c.offsetHeight;
+  c.classList.add('mini'); holder.style[prop]=(base+d)+'px';
+}
 /* 2.41: registro de actualizaciones (uno por día, solo si cambió) y ventana "Actualizar puntos" */
 function fpLog(s){ if(s.acc==null&&s.saldo==null) return; if(!Array.isArray(s.log)) s.log=[];
   const n=new Date(), d=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'), u=s.log[s.log.length-1];
@@ -2972,11 +2990,12 @@ function fpMenuS(){
 function fpDmFix(){
   const w=document.getElementById('cgo'), s=w&&w.querySelector('.cgs.fpdm'), c=s&&s.querySelector('.fptop'); if(!c) return;
   const st=document.createElement('div'); st.className='fpstick'; c.before(st); st.appendChild(c);
+  const sp=document.createElement('div'); sp.className='fpsp'; st.after(sp);
   w.insertAdjacentHTML('beforeend','<button class="bkf fpbk" data-act="cgx" aria-label="Volver">'+svgI('chev',16,2.6)+' Volver</button>');
   s.addEventListener('scroll',()=>{
     const m=c.classList.contains('mini');
-    if(!m&&s.scrollTop>40){ const h=c.offsetHeight; c.classList.add('mini'); st.style.marginBottom=(h-c.offsetHeight-6)+'px'; }
-    else if(m&&s.scrollTop<10){ c.classList.remove('mini'); st.style.marginBottom=''; }
+    if(!m&&s.scrollTop>40) fpShrink(c,sp,'height');
+    else if(m&&s.scrollTop<10){ c.classList.remove('mini'); sp.style.height=''; }
   },{passive:true});
 }
 function fpUpSave(){
