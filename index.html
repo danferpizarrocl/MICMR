@@ -1221,6 +1221,17 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .fpnt,#app .fpnt *,#cgo .fpnt,#cgo .fpnt *{transition:none!important}
 @media (prefers-reduced-motion:reduce){#app .fg2.fpfix,#app .fg2.fpfix *,#cgo .fpdm .fpsp,#cgo .fpdm .fpstick *{transition:none!important}}
 #cgo .fpdm .fpsp{display:flow-root;height:0}
+/* 2.51 aviso de beneficio y año mes a mes */
+#app .fpav{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 14px;border:1px solid var(--o);border-radius:999px;color:var(--fg);font-size:13px;font-weight:700}
+#app .fpav svg{color:var(--o);flex:none}
+#cgo .fpms{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;font-size:12px;color:var(--fg)}
+#cgo .fpms>span:nth-child(-n+4){opacity:.7}
+#cgo .fpms>span:nth-child(3),#cgo .fpms>b+span.bar+b{text-align:right}
+#cgo .fpms>b+span.bar+b+span,#cgo .fpms>span:nth-child(4){text-align:right}
+#cgo .fpms .bar{height:11px;border-radius:6px;background:rgba(128,128,128,.22);overflow:hidden}
+#cgo .fpms .bar i{display:block;height:100%;background:var(--a)}
+#cgo .fpms .bar i.ok{background:var(--g)}
+#cgo .fpms em{grid-column:2/-1;margin-top:-4px;font-style:normal;font-weight:800;color:var(--g)}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2960,11 +2971,37 @@ function fpHistRows(s,key,anio){
   if(!L.length) return '<p class="fpmn">Aún no hay registros. Se guardan cada vez que actualizas.</p>';
   return L.map((r,i)=>{ const d=i?r[key]-L[i-1][key]:null; return fpRow(fpDmy(r.d),nn(r[key]),d==null?'primer registro':(d>0?'+':'')+nn(d)+' que el anterior'); }).reverse().join('');
 }
+/* 2.51: aviso breve cuando un beneficio con fecha vence en 10 días o menos */
+function fpAviso(s){
+  return fpBenefits(s).filter(b=>b.h).map(b=>({t:b.t,d:fpDays(b.h)})).filter(b=>b.d>=0&&b.d<=10)
+    .map(b=>'<div class="fpav">'+svgI('bell',18)+'<span>'+b.t+' vence '+(b.d===0?'hoy':'en '+b.d+(b.d===1?' día':' días'))+'</span></div>').join('');
+}
+/* 2.51: el año mes a mes, con lo último anotado en cada mes */
+function fpMeses(s,G){
+  const y=s.year, N=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'], V={};
+  (Array.isArray(s.log)?s.log:[]).filter(r=>r.acc!=null&&+r.d.slice(0,4)===y).sort((a,b)=>a.d<b.d?-1:1).forEach(r=>{ V[+r.d.slice(5,7)-1]=r.acc; });
+  const K=Object.keys(V).map(Number).sort((a,b)=>a-b); if(!K.length) return '<p class="fpmn">Aún no hay actualizaciones guardadas este año.</p>';
+  const fin=y<fpYear()?11:Math.max(new Date().getMonth(),K[K.length-1]), top=Math.max(1,...K.map(i=>V[i])), sg=v=>(v<0?'−':'+')+nn(Math.abs(v)), gan=[];
+  let h='<div class="fpms"><span>Mes</span><span>Avance</span><span>Total</span><span>Ganado</span>', ult=K[0]===0?0:null;
+  for(let i=K[0];i<=fin;i++){
+    if(V[i]==null){ h+='<b>'+N[i]+'</b><span class="bar"></span><b>—</b><span>—</span>'; continue; }
+    const v=V[i], base=i===0?0:V[i-1], g=base==null?null:v-base, hit=ult==null?[]:G.filter(m=>ult<=m.val&&v>m.val);
+    if(g!=null) gan.push({i:i,g:g});
+    h+='<b>'+N[i]+'</b><span class="bar"><i class="'+(hit.length?'ok':'')+'" style="width:'+(v/top*100).toFixed(2)+'%"></i></span><b>'+nn(v)+'</b><span>'+(g==null?'—':sg(g))+'</span>';
+    hit.forEach(m=>{ h+='<em>✓ Pasaste '+nn(m.val)+': '+m.t+'</em>'; }); ult=v;
+  }
+  h+='</div>';
+  const C=gan.filter(x=>y<fpYear()||x.i<new Date().getMonth());
+  if(!C.length) return h+'<p class="fpmn">El promedio y el mejor mes aparecen cuando haya un mes completo anotado.</p>';
+  const best=C.reduce((a,b)=>b.g>a.g?b:a);
+  return h+fpRow('Promedio mensual',sg(Math.round(C.reduce((a,b)=>a+b.g,0)/C.length))+' pts')+fpRow('Tu mejor mes',N[best.i]+' · '+sg(best.g));
+}
 function fpMenuP(){
   fpLogNow(); const s=fpLoad(), y=s.year, acc=s.acc||0, G=fpGoals(s), nx=G.find(g=>!fpWhy(s,g,acc));
   const gG=nx?fpGastoPara(s,acc,nx.val+1,s.set.tramoG):0;
   const dias=Math.max(0,Math.round((Date.UTC(y,11,31)-Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5));
   let h='<div class="fptop" style="background:var(--a)">Puntos del año<b>'+nn(acc)+'</b></div>';
+  h+=fpBox('bars','Tu año, mes a mes','a',fpMeses(s,G));
   h+=nx?fpBox('target','Próxima meta: '+nx.t,'r','<div class="fpbar"><i style="width:'+Math.min(100,acc/nx.val*100).toFixed(2)+'%"></i></div>'+fpRow('Faltan',nn(nx.val+1-acc)+' pts',fpPct(acc/nx.val)+' avanzado')+fpRow('Por gastar en Falabella',ff(gG))+fpRow('Por gastar en otros',ff(fpGastoPara(s,acc,nx.val+1,s.set.tramoO))))
     :fpBox('target','Metas','g','<div class="fpbig">Todas cumplidas</div>');
   h+=fpBox('cal','Tiempo que queda','p','<div class="fpbig">'+dias+(dias===1?' día':' días')+'</div>'+fpRow('Cierra el año','31-12-'+y)+(nx&&dias>0?fpRow('Para llegar, por día',ff(Math.ceil(gG/dias)),'en Falabella'):''));
@@ -2973,16 +3010,12 @@ function fpMenuP(){
   h+=fpBox('list','Historial de actualizaciones','a',fpHistRows(s,'acc',y));
   fpSheet('fpdm','a','Puntos del año',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
 }
-function fpProxPago(){
-  try{ const L=[].concat.apply([],YEARS.map(k=>Y(k).cuotas)).filter(c=>!(c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)), prev=PXD; PXD=null; proxPagosCard(L,YEARS[YEARS.length-1]); const r=PXD&&PXD.rows[0]; PXD=prev; return r||null; }catch(e){ return null; }
-}
 function fpMenuS(){
-  fpLogNow(); const s=fpLoad(), v=fpVence(s), sal=s.saldo, r=fpProxPago();
+  fpLogNow(); const s=fpLoad(), v=fpVence(s), sal=s.saldo;
   let h='<div class="fptop" style="background:var(--r)">Saldo disponible<b>'+(sal==null?'—':nn(sal))+'</b></div>';
   h+=fpBox('cash','En pesos','g','<div class="fpbig">'+(sal==null?'—':ff(sal))+'</div><p class="fpmn">Cada Fpunto vale $1 al canjear.</p>');
   h+=fpBox('cal','Vencimiento','p',v?'<div class="fpbig">'+FP_MES[v.m-1].charAt(0).toUpperCase()+FP_MES[v.m-1].slice(1)+' '+v.y+'</div>'+fpRow('Faltan',v.diff>0?v.diff+(v.diff===1?' mes':' meses'):v.diff===0?'este mes':'ya pasó')
     :'<div class="fpbig">Sin fecha</div><p class="fpmn">Agrégala en "Actualizar puntos".</p>');
-  if(r&&sal!=null&&r.t>0) h+=fpBox('cash','Frente a tu próximo pago','a','<div class="fpbar"><i style="width:'+Math.min(100,sal/r.t*100).toFixed(2)+'%"></i></div>'+fpRow('Pago '+r.D.getDate()+' de '+FP_MES[r.D.getMonth()],ff(r.t))+fpRow('Tu saldo equivale a',(sal/r.t*100).toFixed(2).replace('.',',')+'%')+fpRow(sal>=r.t?'Sobraría':'Quedaría',ff(Math.abs(r.t-sal)))+'<p class="fpmn">Solo referencia; no paga ni canjea nada.</p>');
   h+=fpBox('list','Historial del saldo','r',fpHistRows(s,'saldo'));
   fpSheet('fpdm','r','Saldo disponible',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
 }
@@ -3039,7 +3072,7 @@ function fpScreen(){
   if(s.needAcc&&!ny) h+=card('bell','Falta tu acumulado de '+s.year,'r','<p class="ms">Copia el número de Falabella y anótalo aquí. Tu saldo se mantiene.</p><button class="btn wide" data-act="fpup">Poner mi acumulado</button><button class="btn ghost wide" data-act="fpzero">Dejarlo en 0</button>');
   if(!fpHas(s)) return h+card('star','Pon tus puntos','g','<p class="ms">Copia tus números desde Falabella para ver tus metas. La app no suma compras: calcula con lo que pongas aquí.</p><button class="btn wide" data-act="fpup">Actualizar puntos</button>')+fpHist(s);
   const sm=fpSim(s), on=sm.add>0, accV=s.acc+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add, m=fpMult(s);
-  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="fpct"><i style="background:var(--a)">'+svgI('trophy',18)+'</i><u style="border-color:var(--a)">Puntos del año</u></span><b>'+nn(accV)+'</b>'+(on?'<span class="cs sim">CON SIMULACIÓN</span>':'')+'</button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="fpct"><i style="background:var(--r)">'+svgI('cash',18)+'</i><u style="border-color:var(--r)">Saldo disponible</u></span><b>'+(saldo==null?'—':nn(saldo))+'</b></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>';
+  h+='<div class="fg2 fpfix"><button class="cuo" data-act="fpmp" style="--cc:var(--a)"><span class="fpct"><i style="background:var(--a)">'+svgI('trophy',18)+'</i><u style="border-color:var(--a)">Puntos del año</u></span><b>'+nn(accV)+'</b>'+(on?'<span class="cs sim">CON SIMULACIÓN</span>':'')+'</button><button class="cuo" data-act="fpms" style="--cc:var(--r)"><span class="fpct"><i style="background:var(--r)">'+svgI('cash',18)+'</i><u style="border-color:var(--r)">Saldo disponible</u></span><b>'+(saldo==null?'—':nn(saldo))+'</b></button></div><button class="fpupb" data-act="fpup">✎ Actualizar puntos</button>'+fpAviso(s);
   h+=fpFalta(s,sm);
   h+=card('gauge','Mi multiplicador','a','<div class="flad">'+[[3,'con tu tarjeta'],[4,'sobre '+nn(s.set.h180)],[5,'sobre '+nn(s.set.h350)]].map(x=>'<div role="button" tabindex="0" data-act="fpxq:'+x[0]+'" class="'+(x[0]===m?'on':'')+'"><b>x'+x[0]+'</b><small>'+(x[0]===m?'tu nivel':x[1])+'</small></div>').join('')+'</div>');
   const v=fpVence(s);
