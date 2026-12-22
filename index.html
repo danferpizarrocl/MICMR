@@ -1224,6 +1224,12 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 /* 2.51 aviso de beneficio */
 #app .fpav{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 14px;border:1px solid var(--o);border-radius:999px;color:var(--fg);font-size:13px;font-weight:700}
 #app .fpav svg{color:var(--o);flex:none}
+/* 2.56 aviso de respaldo */
+#bkq{position:fixed;inset:0;z-index:310;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
+#bkq .bkc{width:100%;max-width:360px;box-sizing:border-box;background:var(--card);color:var(--fg);border-radius:22px;border:2.5px solid var(--o);padding:18px;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#bkq p{margin:10px 0 14px;font-size:15.5px;font-weight:600;line-height:1.35}
+#bkq .cgk{display:block;width:100%;margin-top:8px;padding:12px;text-align:center;font-weight:700;background:transparent;color:var(--a);border:2px solid var(--a);border-radius:14px}
+body:has(#bkq) .toast{z-index:320}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
@@ -2209,7 +2215,15 @@ function ppPick(el){
 function ppSave(idx){
   const c=DATA&&DATA.compras[idx], on=document.querySelector('#cpa .cpc.on'); if(!c||!on) return;
   let y,m; if(on.getAttribute('data-y')==='o'){ const v=(document.getElementById('cpi')||{}).value||''; const z=/^(\d{4})-(\d{2})$/.exec(v); if(!z){ toast('Elige el mes en que pagaste',true); return; } y=+z[1]; m=+z[2]-1; } else { y=+on.getAttribute('data-y'); m=+on.getAttribute('data-m'); }
-  PREP[prKey(c)]={y:y,m:m}; prepSave(); ppRefresh(idx);
+  PREP[prKey(c)]={y:y,m:m}; prepSave(); ppRefresh(idx); bkAsk();
+}
+/* 2.56: después de marcar un pago anticipado, pedir respaldo (la marca no viene en el Excel) */
+function bkAsk(){
+  if(document.getElementById('bkq')) return;
+  const o=document.createElement('div'); o.id='bkq';
+  o.innerHTML='<div class="bkc" role="dialog" aria-modal="true" aria-label="Respaldo">'+ct('bell','Guarda un respaldo','o')+'<p>Respalda para no perder esta operación. El Excel no guarda este pago anticipado.</p><button class="btn wide" data-bk="si">Respaldar ahora</button><button class="cgk" data-bk="no">Después</button></div>';
+  o.addEventListener('click',ev=>{ const b=ev.target.closest('[data-bk]'); if(!b) return; o.remove(); if(b.dataset.bk==='si') doExport(); });
+  document.body.appendChild(o);
 }
 function ppDel(idx){ const c=DATA&&DATA.compras[idx]; if(!c) return; delete PREP[prKey(c)]; prepSave(); ppRefresh(idx); }
 function ppRefresh(idx){
@@ -3409,11 +3423,12 @@ themeApply(); loadAll(); render(); try{ rwAuto(); }catch(e){} setTimeout(fpCheck
   if(!window.history||!history.pushState) return;
   const el=id=>document.getElementById(id), hay=()=>(history.state&&history.state.mc)||0;
   let saltar=false;
-  const prof=()=>(el('rw')?1:0)+(el('cgo')?1:0)+(el('jov')?1:0)+(ROUTE!=='home'?Math.max(1,STACK.length):0)+(EDIT?1:0);
+  const prof=()=>(el('rw')?1:0)+(el('cgo')?1:0)+(el('jov')?1:0)+(el('bkq')?1:0)+(ROUTE!=='home'?Math.max(1,STACK.length):0)+(EDIT?1:0);
   function sync(){ if(saltar) return; const q=prof(); let t=hay();
     if(q>t){ while(t<q) history.pushState({mc:++t},''); }
     else if(q<t){ saltar=true; history.go(q-t); } }
   function paso(){
+    if(el('bkq')){ el('bkq').remove(); return; }
     if(el('rw')){ rwClose(); return; }
     if(el('cgo')){ cuoClose(true); return; }
     const j=el('jov'); if(j){ const x=j.querySelector('.jx'); if(x) x.click(); else j.remove(); return; }
