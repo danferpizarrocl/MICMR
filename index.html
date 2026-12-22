@@ -1192,6 +1192,15 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #app .fg2.fpfix.mini .fpct i svg{width:13px;height:13px}
 /* 2.45 buscador: montos despegados del borde */
 #res .rw{padding-right:14px}
+/* 2.46 íconos de las tarjetas de puntos: sin recuadro y más grandes */
+#app .fpct i{background:transparent!important;width:30px;height:30px;border-radius:0}
+#app .fpct i svg{width:30px;height:30px}
+#app [data-act="fpmp"] .fpct i{color:var(--a)}
+#app [data-act="fpms"] .fpct i{color:var(--r)}
+#app .fg2.fpfix.mini .fpct i{width:20px;height:20px}
+#app .fg2.fpfix.mini .fpct i svg{width:20px;height:20px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app [data-act^="fpm"] .fpct i{color:#fff}}
+:root[data-theme="dark"] #app [data-act^="fpm"] .fpct i{color:#fff}
 
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
