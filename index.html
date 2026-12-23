@@ -1139,6 +1139,8 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .pmx.p1 .pmd,#cgo .pmx.p2 .pmd{padding-left:46px}
 #cgo .pmx.p1 .pmd li,#cgo .pmx.p2 .pmd li{position:relative;padding-left:14px}
 #cgo .pmx.p1 .pmd li:before,#cgo .pmx.p2 .pmd li:before{content:"\2022";position:absolute;left:1px;color:var(--pc)}
+/* 2.61: meta cumplida en cápsula roja */
+#cgo .fpcum{display:inline-block;background:#d92d20;color:#fff;border-radius:999px;padding:5px 14px;font-weight:700}
 /* 2.39 · Fpuntos: selector verde/rojo, meta cumplida en verde y bordes visibles en las pendientes */
 #app .fsg{border-color:var(--bd)}
 #app .fsg button[data-act="fpv:g"].on{background:var(--g);border-color:var(--g);color:#fff}
@@ -3035,7 +3037,7 @@ function fpMenuP(){
     :fpBox('target','Metas','g','<div class="fpbig">Todas cumplidas</div>');
   h+=fpBox('cal','Tiempo que queda','p','<div class="fpbig">'+dias+(dias===1?' día':' días')+'</div>'+fpRow('Cierra el año','31-12-'+y)+(nx&&dias>0?fpRow('Para llegar, por día',ff(Math.ceil(gG/dias)),'en Falabella'):''));
   h+=fpBox('star','Metas y fechas','g',G.map(g=>{ const done=!!fpWhy(s,g,acc), adm=g.k==='a50'||g.k==='a100';
-    return fpRow(g.t,done?'Cumplida':'31-12-'+y,done&&acc>g.val?(adm?'administración · ':'')+(g.k==='x5'?'duración por confirmar':'hasta 31-12-'+(y+1)):done?'ya lo tienes':'sobre '+nn(g.val)+' · '+(g.k==='x5'?'duración por confirmar':'rige '+(y+1))); }).join(''));
+    return fpRow(g.t,done?'<span class="fpcum">Cumplida</span>':'31-12-'+y,done&&acc>g.val?(adm?'administración · ':'')+(g.k==='x5'?'duración por confirmar':'hasta 31-12-'+(y+1)):done?'ya lo tienes':'sobre '+nn(g.val)+' · '+(g.k==='x5'?'duración por confirmar':'rige '+(y+1))); }).join(''));
   h+=fpBox('list','Historial de actualizaciones','a',fpHistRows(s,'acc',y));
   fpSheet('fpdm','a','Puntos del año',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
 }
