@@ -1139,6 +1139,11 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .pmx.p1 .pmd,#cgo .pmx.p2 .pmd{padding-left:46px}
 #cgo .pmx.p1 .pmd li,#cgo .pmx.p2 .pmd li{position:relative;padding-left:14px}
 #cgo .pmx.p1 .pmd li:before,#cgo .pmx.p2 .pmd li:before{content:"\2022";position:absolute;left:1px;color:var(--pc)}
+/* 2.62: recuadro de plata que falta en el simulador */
+#cgo .fpsimw .fpsm{margin:0 0 10px;padding:6px 14px;border-radius:14px;border:1px solid #a85400;color:#a85400;font-size:14px;font-weight:700}
+#cgo .fpsimw .fpsm div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cgo .fpsimw .fpsm{color:#ffc16b;border-color:#ffc16b}}
+:root[data-theme="dark"] #cgo .fpsimw .fpsm{color:#ffc16b;border-color:#ffc16b}
 /* 2.61: meta cumplida en cápsula roja */
 #cgo .fpcum{display:inline-block;background:#d92d20;color:#fff;border-radius:999px;padding:5px 14px;font-weight:700}
 /* 2.39 · Fpuntos: selector verde/rojo, meta cumplida en verde y bordes visibles en las pendientes */
@@ -3130,7 +3135,9 @@ function fpSimTop(){
   const s=fpLoad(), sm=fpSim(s), on=sm.add>0, accV=(s.acc||0)+sm.add, saldo=s.saldo==null?null:s.saldo+sm.add;
   const box=(c,ic,tt,v,m)=>'<div class="fpsc" style="--cc:var(--'+c+')"><u>'+svgI(ic,15)+' '+tt+'</u><b'+(m?' class="sv"':'')+'>'+v+'</b>'+(m?'<span>con simulación</span>':'')+'</div>';
   const nx=fpGoals(s).find(g=>!(fpWhy(s,g,s.acc||0)||accV>g.val));
-  return '<div class="fpsg">'+box('a','trophy','Puntos del año',nn(accV),on)+box('r','cash','Saldo disponible',saldo==null?'—':nn(saldo),on&&saldo!=null)+'</div><p class="fpsl">'+(on?'+'+nn(sm.add)+' pts'+(nx?' · faltan '+nn(nx.val+1-accV)+' para '+nx.t:''):'Escribe el monto de la compra')+'</p>';
+  return '<div class="fpsg">'+box('a','trophy','Puntos del año',nn(accV),on)+box('r','cash','Saldo disponible',saldo==null?'—':nn(saldo),on&&saldo!=null)+'</div><p class="fpsl">'+(on?'+'+nn(sm.add)+' pts'+(nx?' · faltan '+nn(nx.val+1-accV)+' para '+nx.t:''):'Escribe el monto de la compra')+'</p>'
+    /* 2.62: cuánta plata falta para la próxima meta, por tipo de comercio */
+    +(on&&nx?'<div class="fpsm">'+[['En Falabella',s.set.tramoG],['En otros comercios',s.set.tramoO]].map(x=>'<div><span>'+x[0]+'</span><b>'+ff(fpGastoPara(s,accV,nx.val+1,x[1]))+'</b></div>').join('')+'</div>':'');
 }
 function fpSimList(){
   const L=fpSim(fpLoad()).items.filter(i=>!i.draft);
