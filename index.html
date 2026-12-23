@@ -3052,12 +3052,7 @@ function fpMenuS(){
 function fpDmFix(){
   const w=document.getElementById('cgo'), s=w&&w.querySelector('.cgs.fpdm'), c=s&&s.querySelector('.fptop'); if(!c) return;
   const st=document.createElement('div'); st.className='fpstick'; c.before(st); st.appendChild(c);
-  const sp=document.createElement('div'); sp.className='fpsp'; st.after(sp);
-  s.addEventListener('scroll',()=>{
-    const m=c.classList.contains('mini');
-    if(!m&&s.scrollTop>40) fpShrink(c,sp,'height');
-    else if(m&&s.scrollTop<10){ c.classList.remove('mini'); sp.style.height=''; }
-  },{passive:true});
+  /* 2.60: sin animación; la tarjeta queda fija a su tamaño y el resto pasa por debajo */
 }
 function fpUpSave(){
   const num=id=>{ const e=document.getElementById(id), d=e?e.value.replace(/\D/g,''):''; return d===''?null:+d; };
