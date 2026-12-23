@@ -2599,7 +2599,7 @@ function rwAsk(y){
 function rwLoadHook(){ const q=document.getElementById('rwq'); if(q) q.remove(); if(!DATA||!rwInWindow()) return; const y=rwYear(); if(!y||rwSeenGet()===String(y)) return; RW_AFTER=true; if(!document.getElementById('jov')) rwAfterJ(); }
 function rwAfterJ(){ if(!RW_AFTER) return; RW_AFTER=false; setTimeout(function(){ try{ rwAuto(); }catch(e){} },300); }
 /* ---------- cálculo de las pantallas ---------- */
-function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwFpSlides(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
+function rwSlides(y){ const was=EMP_IGN.slice(); EMP_IGN.length=0; EMP_IGN.push('empalme'); try{ const S=rwSlides0(y); rwMsgs(S,y); rwFpSlides(S,y); rwNfcSlide(S,y); rwAssignFx(S); return S; } finally{ EMP_IGN.length=0; was.forEach(x=>EMP_IGN.push(x)); } }
 /* 2.34 · Fpuntos en el Rewind: 4 láminas, una línea en el resumen y un aviso previo para confirmar los puntos */
 const K_RWFP='micmr.rw.fpok.v1';
 let RW_FPWAIT=false;
@@ -2622,6 +2622,14 @@ function rwFpSlides(S,y){
   let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
   S.splice.apply(S,[i,0].concat(L));
   const r=S.find(function(x){ return x.sum; }); if(r) r.sum.fp=nn(acc);
+}
+/* 2.64 · Rewind: la primera compra con NFC (se reconoce por "NFC" en el nombre); solo sale en el año en que ocurrió */
+function rwNfcSlide(S,y){
+  const L=DATA.compras.filter(c=>!c.dev&&c.v>0&&/\bnfc\b/i.test(c.n)).sort((a,b)=>(a.y*1e4+a.m*100+a.d)-(b.y*1e4+b.m*100+b.d)), f=L[0];
+  if(!f||f.y!==y) return;
+  const B=function(l,v,t){ return {l:l,v:v,s:t||'',i:'',iz:0}; };
+  let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
+  S.splice(i,0,{c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Tu primera compra con NFC',f.d+' '+MESL[f.m].toLowerCase().slice(0,3),esc(f.n)+' · '+ff(f.v)),B('¡Ya era hora!','¡Por fin!','Casi 9 años con el mismo celular… ¡Con el nuevo ya pagas con NFC!')]});
 }
 function rwFpNeed(y){
   const d=rwFpData(y); if(!d||!d.live) return false;
