@@ -2423,6 +2423,21 @@ function jDiff(oldA,newA){
   const removed=[]; oldA.forEach(c=>{ const k=jKey(c), n=mo.get(k)||0; if(n>0){ removed.push(c); mo.set(k,n-1); } });
   return {added,removed};
 }
+/* 2.63: una compra "modificada" es una que salió y otra que entró coincidiendo en 2 de 3: fecha, nombre y monto
+   (si cambió la fecha, máximo 7 días de diferencia) */
+function jSim(a,b){ const g=s=>{ s=String(s).toLowerCase(); const o=[]; for(let i=0;i<s.length-1;i++) o.push(s.substr(i,2)); return o; }, x=g(a), y=g(b), t=x.length+y.length; let h=0; x.forEach(p=>{ const i=y.indexOf(p); if(i>=0){ h++; y.splice(i,1); } }); return t?2*h/t:0; }
+function jModif(df){
+  const C=[];
+  df.removed.forEach((r,i)=>df.added.forEach((a,j)=>{
+    const dd=Math.abs(Date.UTC(a.y,a.m,a.d)-Date.UTC(r.y,r.m,r.d))/864e5, sn=a.n===r.n, sv=a.v===r.v;
+    if((dd===0&&(sn||sv))||(sn&&sv&&dd<=7)) C.push({i:i,j:j,r:r,a:a,dd:dd,sim:jSim(r.n,a.n),dv:Math.abs(a.v-r.v)});
+  }));
+  C.sort((p,q)=>p.dd-q.dd||q.sim-p.sim||p.dv-q.dv);
+  const ur=new Set(), ua=new Set(), mod=[];
+  C.forEach(c=>{ if(!ur.has(c.i)&&!ua.has(c.j)){ ur.add(c.i); ua.add(c.j); mod.push(c); } });
+  mod.sort((p,q)=>(q.a.y*1e4+q.a.m*100+q.a.d)-(p.a.y*1e4+p.a.m*100+p.a.d));
+  return {mod:mod,added:df.added.filter((c,j)=>!ua.has(j)),removed:df.removed.filter((c,i)=>!ur.has(i))};
+}
 function jSum(a){ let s=0; a.forEach(c=>{ s+=c.v; }); return s; }
 function jFecha(c){ return c.d+' '+MESS[c.m]+' '+c.y; }
 function jDet(L,ic,fx,push){ if(!L.length) return; const O=L.slice().sort((a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d)); O.slice(0,3).forEach(c=>push(ic,fx(c)));
@@ -2474,21 +2489,29 @@ function jHitos(oldA,newA,added){
 function jCards(OLD,d){
   const vy=visY(), N=d.compras.filter(c=>c.y<=vy), tl=ct('card','Excel cargado','g');
   if(!OLD||!OLD.compras||!OLD.compras.length) return [{t:tl,b:'<ul class="jl"><li><span>Compras cargadas</span><b>'+nn(N.length)+'</b></li><li><span>Años</span><b>'+YEARS[0]+' a '+YEARS[YEARS.length-1]+'</b></li></ul>'+(SAVE_OK?'':'<p class="jw">No se pudo guardar en este navegador, haz un respaldo.</p>')}];
-  const OLDC=OLD.compras.filter(c=>c.y<=vy), df=jDiff(OLDC,N), ok=c=>!c.dev, aN=df.added.filter(ok).length, rN=df.removed.filter(ok).length;
+  const OLDC=OLD.compras.filter(c=>c.y<=vy), df=jDiff(OLDC,N), ok=c=>!c.dev, md=jModif(df), aN=md.added.filter(ok).length, rN=md.removed.filter(ok).length, mN=md.mod.length;
   const cards=[], warn=SAVE_OK?'':'<p class="jw">No se pudo guardar en este navegador, haz un respaldo.</p>';
   if(!df.added.length&&!df.removed.length) cards.push({t:tl,b:'<p class="jp">Sin cambios: el Excel es igual al que ya tenías.</p>'+warn});
   else{
     const rows=N.filter(ok), L=Math.max.apply(null,rows.map(c=>c.y)), tn=jSum(rows.filter(c=>c.y===L)), to=jSum(OLDC.filter(c=>!c.dev&&c.y===L));
     const last=rows.filter(c=>c.v>0).reduce((a,c)=>(!a||(c.y*10000+c.m*100+c.d)>(a.y*10000+a.m*100+a.d))?c:a,null);
-    let li='<li><span>Compras nuevas</span><b>+'+nn(aN)+'</b></li><li><span>Compras que ya no están</span><b>'+nn(rN)+'</b></li>';
+    let li='<li><span>Compras nuevas</span><b>+'+nn(aN)+'</b></li><li><span>Compras modificadas</span><b>'+nn(mN)+'</b></li><li><span>Compras eliminadas</span><b>'+nn(rN)+'</b></li>';
     if(tn!==to) li+='<li><span>Diferencia desde la última carga</span><b>'+(tn>to?'▲ ':'▼ ')+ff(Math.abs(tn-to))+'</b></li>';
     if(last) li+='<li class="jlast"><span>Última compra</span><b>'+jFecha(last)+'</b><em>'+esc(last.n)+' · '+ff(last.v)+'</em></li>';
     cards.push({t:tl,b:'<ul class="jl">'+li+'</ul>'+warn});
   }
-  { const nuev=df.added.filter(c=>ok(c)&&c.v>0).slice().sort((a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d));
-    if(nuev.length){ const it=c=>'<li><span>'+esc(c.n)+'<br><small>'+jFecha(c)+'</small></span><b>'+ff(c.v)+'</b></li>';
-      cards.push({t:ct('cash','Compras nuevas'+(nuev.length>1?' ('+nn(nuev.length)+')':''),'g'),b:'<ul class="jl jnl">'+nuev.slice(0,3).map(it).join('')+(nuev.length>3?'<li><span>y '+nn(nuev.length-3)+' más</span><b>'+ff(sum(nuev.slice(3).map(c=>c.v)))+'</b></li>':'')+'</ul>'}); } }
-  const H=jHitos(OLDC,N,df.added), np=Math.ceil(H.length/3);
+  /* 2.63: detalle completo de nuevas, modificadas y eliminadas, de a 3 por ventana */
+  { const ord=(a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d);
+    const it=c=>'<li><span>'+esc(c.n)+'<br><small>'+jFecha(c)+'</small></span><b>'+ff(c.v)+'</b></li>';
+    const st=(x,ch)=>ch?'<s>'+x+'</s>':x;
+    const im=p=>{ const r=p.r, a=p.a;
+      return '<li style="border-bottom:0"><span><small style="display:inline">Antes:</small> '+st(esc(r.n),r.n!==a.n)+'<br><small>'+st(jFecha(r),p.dd>0)+'</small></span><b>'+st(ff(r.v),r.v!==a.v)+'</b></li>'
+        +'<li><span><small style="display:inline">Ahora:</small> '+esc(a.n)+'<br><small>'+jFecha(a)+'</small></span><b>'+ff(a.v)+'</b></li>'; };
+    const vent=(ic,tit,L,fx,k)=>{ k=k||3; const n=Math.ceil(L.length/k); for(let p=0;p<n;p++) cards.push({t:ct(ic,tit+(L.length>1?' ('+nn(L.length)+')':''),'g'),n:n>1?(p+1)+' de '+n:'',b:'<ul class="jl jnl">'+L.slice(p*k,p*k+k).map(fx).join('')+'</ul>'}); };
+    vent('cash','Compras nuevas',md.added.filter(ok).sort(ord),it);
+    vent('card','Compras modificadas',md.mod,im,2); /* de a 2: cada una ocupa dos filas */
+    vent('ret','Compras eliminadas',md.removed.filter(ok).sort(ord),it); }
+  const H=jHitos(OLDC,N,md.added), np=Math.ceil(H.length/3);
   for(let p=0;p<np;p++) cards.push({t:ct('star','Hitos de esta carga','g'),n:np>1?(p+1)+' de '+np:'',b:'<ul class="jl jh hC">'+H.slice(p*3,p*3+3).map((h,ix)=>hitoLi(h,p===0&&ix===0)).join('')+'</ul>'});
   return cards;
 }
