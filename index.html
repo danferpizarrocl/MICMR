@@ -2782,6 +2782,18 @@ function rwSlides0(y){
       const pb=Math.max.apply(null,YEARS.filter(k=>k<y).map(k=>Y(k).big?Y(k).big.v:0)); if(d.big&&d.big.v>pb) rec.push('Compra más grande de la historia: '+esc(d.big.n)); }
     let b2=null; if(d.big){ const k=rows.filter(c=>c.m===d.big.m&&c.d===d.big.d).length; if(k>1) b2=B('Compras el día de tu compra más grande',k,fd(d.big.m,d.big.d)); }
     add(MA,'CURIOSIDADES','🏅',[rec.length?B('Récords que rompiste',rec.length+(rec.length===1?' récord':' récords'),rec.join(' · ')):null,b2]); }
+  /* 25b · 2.68: más curiosidades (dos por lámina) */ { const plural=(k,a,b)=>k+' '+(k===1?a:b);
+    const fp=rows.filter(c=>c.m===8&&c.d>=15&&c.d<=19), fpv=sum(fp.map(c=>c.v));
+    const v13=rows.filter(c=>c.d===13&&new Date(y,c.m,13).getDay()===5), v13v=sum(v13.map(c=>c.v));
+    add(MA,'CURIOSIDADES','🇨🇱',[B('Fiestas Patrias',fp.length?ff(fpv):'Sin compras',fp.length?plural(fp.length,'compra','compras')+' del 15 al 19 de septiembre':'del 15 al 19 de septiembre'),B('Viernes 13',v13.length?ff(v13v):'Ni te atreviste',v13.length?'Te atreviste: '+plural(v13.length,'compra','compras'):'Ninguna compra en viernes 13')]);
+    const am=sum(rows.filter(c=>/amiibo/i.test(c.n)).map(c=>c.v)), tg=sum((rubGroups(rows,false)||[]).filter(z=>/tcg/i.test(z.k)).map(z=>z.v));
+    const db={}; rows.filter(c=>emp(c)&&!/empalme/i.test(c.n)).forEach(c=>{ const k=c.m+'|'+c.d+'|'+emp(c); db[k]=(db[k]||0)+1; }); const kd=maxKey(db), dp=kd?kd.split('|'):null;
+    add(MA,'CURIOSIDADES','🃏',[am+tg>0?B('Tu colección',ff(am+tg),'amiibo: '+ff(am)+' · cartas: '+ff(tg)):null,kd&&db[kd]>=2?B('Doblete',db[kd]+' veces',esc(dp.slice(2).join('|'))+', el '+fd(+dp[0],+dp[1])):null]);
+    const cada=days/n, a=sum(rows.filter(c=>c.d>=16&&c.d<=18).map(c=>c.v)), z=sum(rows.filter(c=>c.d>=19&&c.d<=21).map(c=>c.v));
+    add(MA,'CURIOSIDADES','⏱️',[B('Tu ritmo de compra',cada>=1?'Cada '+cada.toFixed(1).replace('.',',')+' días':(n/days).toFixed(1).replace('.',',')+' al día',plural(n,'compra','compras')+' en '+days+' días'),B('Después del corte (19 al 21)',ff(z),'antes del corte (16 al 18): '+ff(a))]);
+    const notas=rows.filter(c=>c.cm).length; let pu=null;
+    if(nm>1){ const m1=mon[0], m2=mon[nm-1], v1=d.mt[m1], v2=d.mt[m2]; if(v1>0) pu=B(MESL[m2]+' contra '+lg(m1),(v2>=v1?'▲ ':'▼ ')+pc(Math.abs(v2-v1)/v1),'partiste con '+ff(v1)+' y cerraste con '+ff(v2)); }
+    add(MA,'CURIOSIDADES','📝',[notas?B('Tus notas',plural(notas,'compra','compras'),'con comentario'):null,pu]); }
   /* 26 */ { const rg=rubGroups(rows,false), tr=rg?top(rg.filter(z=>z.v>0),z=>z.v):null, te=top(groupEmp(rows,false).filter(z=>z.v>0),z=>z.v);
     const nom=tr?tr.k:(te?te.k:null); if(nom) add(MA,'CURIOSIDADES','😎',[B('Tu apodo del año','El Rey de '+esc(nom),'porque tu '+(tr?'rubro':'empresa')+' número 1 fue '+esc(nom))]); }
   /* 27 · desde el principio (histórico, sin Empalme): primera/última compra registradas y luego totales */ { const ar=allRows().filter(c=>c.v>0&&!hasEmp(c.n,'empalme')); if(ar.length){ const kk=c=>c.y*1e4+c.m*100+c.d, od=ar.slice().sort((a,b)=>kk(a)-kk(b)), f0=od[0], l0=od[od.length-1], fy=c=>c.d+' '+MESL[c.m].toLowerCase().slice(0,3)+' '+c.y;
@@ -2853,7 +2865,7 @@ let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
 /* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
-const RW_EMA={'💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⭐':'spin','🥇':'pop','🧗':'rise','👛':'swing','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
+const RW_EMA={'🇨🇱':'swing','🃏':'flip','⏱️':'pulse','📝':'wig','💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⭐':'spin','🥇':'pop','🧗':'rise','👛':'swing','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
   const kind=s.fx||''; if(!kind) return '';
