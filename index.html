@@ -2645,7 +2645,7 @@ function rwNfcSlide(S,y){
   const A=y>=2027?L.filter(function(c){ return c.y===y; }):[], n=A.length;
   const P=function(l,c,i){ return {l:l,v:c.d+' '+MESL[c.m].toLowerCase().slice(0,3),s:esc(c.n)+' · '+ff(c.v),i:i,iz:0}; };
   if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📍',b:n>1?[P('Primera compra con NFC del año',A[0],'🚀'),P('Última compra con NFC del año',A[n-1],'🏁')]:[P('Primera compra con NFC del año',A[0],'🚀')]});
-  if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Pagaste con NFC',nn(n)+(n===1?' vez':' veces'),'con tu celular en '+y+' · '+ff(sum(A.map(function(c){ return c.v; })))),n>30?B('Ah, te acostumbraste…','¿Y ahora?','¿Qué te creí, pagando con el celu? 😏'):n>5?B('Mírate…','¡Eso!','Le estai agarrando el gusto… 😎'):B('¿Tanto celular nuevo','pa’ esto?','¡Anímate! 😅')]});
+  if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Pagaste con NFC',nn(n)+(n===1?' vez':' veces'),'con tu celular en '+y+' · '+ff(sum(A.map(function(c){ return c.v; }))))].concat(y===2027?[n>30?B('Ah, te acostumbraste…','¿Y ahora?','¿Qué te creí, pagando con el celu? 😏'):n>5?B('Mírate…','¡Eso!','Le estai agarrando el gusto… 😎'):B('¿Tanto celular nuevo','pa’ esto?','¡Anímate! 😅')]:[]) /* 2.70: broma solo en el Rewind 2027 */});
   if(!N.length) return;
   let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
   S.splice.apply(S,[i,0].concat(N));
