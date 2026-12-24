@@ -2643,6 +2643,8 @@ function rwNfcSlide(S,y){
   if(f.y===y) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Tu primera compra con NFC',f.d+' '+MESL[f.m].toLowerCase().slice(0,3),esc(f.n)+' · '+ff(f.v)),B('¡Ya era hora!','¡Por fin!','Casi 9 años con el mismo celular… ¡Con el nuevo ya pagas con NFC!')]});
   /* 2.67: desde el Rewind 2027, cuántas veces pagó con NFC en el año */
   const A=y>=2027?L.filter(function(c){ return c.y===y; }):[], n=A.length;
+  const P=function(l,c,i){ return {l:l,v:c.d+' '+MESL[c.m].toLowerCase().slice(0,3),s:esc(c.n)+' · '+ff(c.v),i:i,iz:0}; };
+  if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📍',b:n>1?[P('Primera compra con NFC del año',A[0],'🚀'),P('Última compra con NFC del año',A[n-1],'🏁')]:[P('Primera compra con NFC del año',A[0],'🚀')]});
   if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Pagaste con NFC',nn(n)+(n===1?' vez':' veces'),'con tu celular en '+y+' · '+ff(sum(A.map(function(c){ return c.v; })))),n>30?B('Ah, te acostumbraste…','¿Y ahora?','¿Qué te creí, pagando con el celu? 😏'):n>5?B('Mírate…','¡Eso!','Le estai agarrando el gusto… 😎'):B('¿Tanto celular nuevo','pa’ esto?','¡Anímate! 😅')]});
   if(!N.length) return;
   let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
@@ -2728,6 +2730,9 @@ function rwSlides0(y){
     const x=sum(rows.filter(c=>c.m===11&&c.d===25).map(c=>c.v)), bd=sum(rows.filter(c=>c.m===5&&c.d>=14&&c.d<=16).map(c=>c.v));
     add(OR,'COMPRAS','📍',[B('Primera compra',fd(f.m,f.d),esc(f.n)+' · '+ff(f.v),'🚀'),B('Última compra',fd(l.m,l.d),esc(l.n)+' · '+ff(l.v),'🏁')]);
     add(OR,'COMPRAS','🎁',[B('Tu cumpleaños',bd>0?ff(bd):'Sin compras',bd>0?'compras del 14 al 16 de junio':'No compraste nada en tu cumpleaños','🎂'),B('Navidad',x>0?ff(x):'Sin compras',x>0?'compras del 25 de diciembre':'No compraste nada en Navidad','🎄')]); }
+  /* 11b · 2.69: primera y última por categoría */ { const key=c=>c.y*1e4+c.m*100+c.d, sinE=a=>a.filter(c=>!/empalme/i.test(c.n)).sort((a,b)=>key(a)-key(b)||(a.r||0)-(b.r||0));
+    [['💻','Primera compra online','Última compra online',sinE(rows.filter(c=>c.on))],['🏬','Primera compra en tienda','Última compra en tienda',sinE(rows.filter(c=>!c.on))],['💳','Primera compra en cuotas','Última compra en cuotas',sinE(rows.filter(c=>c.c>0))],['🔁','Primera devolución','Última devolución',sinE(d.devs.slice())]].forEach(q=>{ const L=q[3]; if(!L.length) return; const f=L[0], l=L[L.length-1], P=(t,c,i)=>B(t,fd(c.m,c.d),esc(c.n)+' · '+ff(Math.abs(c.v)),i);
+      add(OR,'COMPRAS',q[0],[P(q[1],f,'🚀'),L.length>1?P(q[2],l,'🏁'):null]); }); }
   /* 12 */ { const pend=d.cuotas.filter(c=>c.fa>0), pv=sum(pend.map(c=>c.fa||0));
     add(OR,'COMPRAS','💳',[pend.length?B('Cuotas que pasan a '+(y+1),pend.length+(pend.length===1?' compra':' compras'),ff(pv)+' comprometidos'):null,d.devs.length?B('Devoluciones',d.devs.length,ff(d.devV)+' recuperados'):null]); }
   /* 12b · cuotas del año */ { const cu=d.cuotas.filter(c=>c.v>0); if(cu.length){ const pg=sum(cu.map(c=>c.pg||0)), fa=sum(cu.map(c=>c.fa||0));
@@ -2865,7 +2870,7 @@ let RW={S:[],i:0,muted:false};
 function rwSz(v){ return v.length<=9?46:v.length<=14?36:v.length<=19?28:22; }
 function rwDark(c){ return {'#1b4fd8':'#0b2a7a','#e8590c':'#8a2c00','#7b3fe4':'#3b1a8a','#0f8a6a':'#064836','#0b7fa8':'#06384b','#c2188a':'#650a48','#2b3445':'#0d121b','#e0101e':'#7a0710'}[c]||'#111'; }
 /* ---------- 1.91 animaciones del Rewind (entrada, números que cuentan, animación por emoji, efectos de fondo) ---------- */
-const RW_EMA={'🇨🇱':'swing','🃏':'flip','⏱️':'pulse','📝':'wig','💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⭐':'spin','🥇':'pop','🧗':'rise','👛':'swing','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
+const RW_EMA={'💻':'slide','🏬':'pop','💳':'swing','🔁':'spin','🇨🇱':'swing','🃏':'flip','⏱️':'pulse','📝':'wig','💸':'rise','🧮':'wig','📅':'flip','📊':'rise','🧘':'float','🛍️':'swing','🗓️':'flip','🔥':'flk','📆':'flip','🎂':'flk','🧾':'swing','↩️':'back','🐜':'wig','🪙':'spin','🎯':'pulse','🗒️':'swing','🍂':'swing','🏆':'pop','🌐':'spin','🛒':'slide','🆕':'pop','❤️':'pulse','🎁':'pop','📍':'rise','📈':'rise','🎪':'wig','🌱':'rise','🔮':'float','🏅':'pop','😎':'pop','🏛️':'pulse','⭐':'spin','🥇':'pop','🧗':'rise','👛':'swing','⏪':'back','🎬':'wig','📖':'flip','⚖️':'swing','🎢':'rise'};
 function rwReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
 function rwFxHtml(s){ if(rwReduced()) return '';
   const kind=s.fx||''; if(!kind) return '';
