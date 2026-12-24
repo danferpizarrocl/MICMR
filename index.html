@@ -2421,7 +2421,7 @@ function ultimasCard(y){
 
 
 /* 2.03 · hitos visuales: tarjeta con color e ícono por tipo; el primero, destacado */
-const HITO_K={up:['g','Récord'],down:['t','Récord'],trend:['a','Tendencia'],target:['p','Meta'],bars:['o','Comparación'],card:['k','Cuotas'],ret:['s','Devolución']};
+const HITO_K={up:['g','Récord'],down:['t','Récord'],trend:['a','Tendencia'],target:['p','Meta'],bars:['o','Comparación'],card:['k','Cuotas'],ret:['s','Devolución'],star:['a','Primera vez']};
 function hitoLi(h,hero){ const k=HITO_K[h.ic]||['g','Hito'], c=COL[k[0]], t=h.t, m=hero&&h.ic==='up'?t.match(/<b>(.*?)<\/b>/):null;
   const ic='<i class="hbc">'+svgI(h.ic,hero?24:19,2.2)+'</i>';
   let big='', tx='<span>'+t+'</span>';
@@ -2455,6 +2455,23 @@ function jFecha(c){ return c.d+' '+MESS[c.m]+' '+c.y; }
 function jDet(L,ic,fx,push){ if(!L.length) return; const O=L.slice().sort((a,b)=>(b.y*1e4+b.m*100+b.d)-(a.y*1e4+a.m*100+a.d)); O.slice(0,3).forEach(c=>push(ic,fx(c)));
   if(O.length>3){ const R=O.slice(3); push(ic,'<b>y '+nn(R.length)+' más</b> · '+ff(sum(R.map(c=>Math.abs(c.v))))); } }
 function jPl(n,s,p){ return nn(n)+' '+(n===1?s:p); }
+/* 2.71: hitos de "primeras veces" del año y cada 100 compras (desde 2027) */
+function jPrimeras(oldA,newA,push){
+  const buy=A=>A.filter(c=>!c.dev&&c.v>0), dev=A=>A.filter(c=>c.dev), ord=(a,b)=>(a.y*1e4+a.m*100+a.d)-(b.y*1e4+b.m*100+b.d)||(a.r||0)-(b.r||0);
+  const isN=c=>/\bnfc\b/i.test(c.n), det=c=>'<b>'+ff(Math.abs(c.v))+'</b> · '+esc(c.n)+' ('+jFecha(c)+')';
+  [...new Set(newA.map(c=>c.y))].filter(y=>y>=2027).sort().forEach(y=>{
+    const N=buy(newA).filter(c=>c.y===y).sort(ord), O=buy(oldA).filter(c=>c.y===y), done=[];
+    const first=f=>(!O.some(f)&&N.find(f))||null;
+    const a=first(()=>true);
+    if(a){ done.push('any',a.on?'on':'off'); if(!a.on&&isN(a)) done.push('nfc'); push('star','Primera compra del año '+y+', <b>'+(a.on?'online':isN(a)?'en tienda con NFC':'en tienda')+'</b>: '+det(a)); }
+    const on=first(c=>c.on); if(on&&done.indexOf('on')<0) push('star','Primera compra online de '+y+': '+det(on));
+    const off=first(c=>!c.on); if(off&&done.indexOf('off')<0){ if(isN(off)) done.push('nfc'); push('star','Primera compra en tienda de '+y+(isN(off)?', con NFC':'')+': '+det(off)); }
+    const nf=first(c=>!c.on&&isN(c))||first(isN); if(nf&&done.indexOf('nfc')<0) push('star','Primera compra con NFC de '+y+': '+det(nf));
+    const cu=first(c=>c.c>0); if(cu) push('card','Primera compra en cuotas de '+y+': '+det(cu));
+    const dv=dev(newA).filter(c=>c.y===y).sort(ord)[0]; if(dv&&!dev(oldA).some(c=>c.y===y)) push('ret','Primera devolución de '+y+': '+det(dv));
+    for(let k=(Math.floor(O.length/100)+1)*100;k<=N.length;k+=100) push('target','Tu compra número <b>'+nn(k)+'</b> de '+y+': '+det(N[k-1]));
+  });
+}
 function jHitos(oldA,newA,added){
   const ok=c=>!c.dev&&c.v>=0, O=oldA.filter(ok), N=newA.filter(ok), H=[];
   if(!N.length) return H;
@@ -2464,6 +2481,7 @@ function jHitos(oldA,newA,added){
   const PL=NL.filter(c=>c.v>0), PO=OL.filter(c=>c.v>0), lastN=PL.length?Math.max.apply(null,PL.map(c=>c.m)):-1, lastO=PO.length?Math.max.apply(null,PO.map(c=>c.m)):-1;
   const bO=jSum(OL), bN=jSum(NL), cO=OL.length, cN=NL.length;
   const push=(ic,t)=>H.push({ic:ic,t:t});
+  jPrimeras(oldA,newA,push); /* van primero; incluye devoluciones */
   // 20: gasto del año cruza cada $1.000.000
   if(bN>bO&&Math.floor(bN/1e6)>Math.floor(bO/1e6)) push('target','Tu gasto de '+L+' superó los <b>'+ff(Math.floor(bN/1e6)*1e6)+'</b>');
   // 1/2 y 3: superar todo el año anterior
