@@ -2638,10 +2638,15 @@ function rwFpSlides(S,y){
 /* 2.64 · Rewind: la primera compra con NFC (se reconoce por "NFC" en el nombre); solo sale en el año en que ocurrió */
 function rwNfcSlide(S,y){
   const L=DATA.compras.filter(c=>!c.dev&&c.v>0&&/\bnfc\b/i.test(c.n)).sort((a,b)=>(a.y*1e4+a.m*100+a.d)-(b.y*1e4+b.m*100+b.d)), f=L[0];
-  if(!f||f.y!==y) return;
-  const B=function(l,v,t){ return {l:l,v:v,s:t||'',i:'',iz:0}; };
+  if(!f) return;
+  const B=function(l,v,t){ return {l:l,v:v,s:t||'',i:'',iz:0}; }, N=[];
+  if(f.y===y) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Tu primera compra con NFC',f.d+' '+MESL[f.m].toLowerCase().slice(0,3),esc(f.n)+' · '+ff(f.v)),B('¡Ya era hora!','¡Por fin!','Casi 9 años con el mismo celular… ¡Con el nuevo ya pagas con NFC!')]});
+  /* 2.67: desde el Rewind 2027, cuántas veces pagó con NFC en el año */
+  const A=y>=2027?L.filter(function(c){ return c.y===y; }):[], n=A.length;
+  if(n) N.push({c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Pagaste con NFC',nn(n)+(n===1?' vez':' veces'),'con tu celular en '+y+' · '+ff(sum(A.map(function(c){ return c.v; })))),n>30?B('Ah, te acostumbraste…','¿Y ahora?','¿Qué te creí, pagando con el celu? 😏'):n>5?B('Mírate…','¡Eso!','Le estai agarrando el gusto… 😎'):B('¿Tanto celular nuevo','pa’ esto?','¡Anímate! 😅')]});
+  if(!N.length) return;
   let i=S.findIndex(function(x){ return x.ch==='DESDE EL PRINCIPIO'; }); if(i<0) i=S.findIndex(function(x){ return x.sum; }); if(i<0) i=S.length-1;
-  S.splice(i,0,{c:'#7b3fe4',ch:'TECNOLOGÍA',em:'📲',b:[B('Tu primera compra con NFC',f.d+' '+MESL[f.m].toLowerCase().slice(0,3),esc(f.n)+' · '+ff(f.v)),B('¡Ya era hora!','¡Por fin!','Casi 9 años con el mismo celular… ¡Con el nuevo ya pagas con NFC!')]});
+  S.splice.apply(S,[i,0].concat(N));
 }
 function rwFpNeed(y){
   const d=rwFpData(y); if(!d||!d.live) return false;
