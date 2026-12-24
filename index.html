@@ -1139,6 +1139,14 @@ body[data-r=fp] #bell,body[data-r=fpc] #bell{bottom:calc(132px + env(safe-area-i
 #cgo .pmx.p1 .pmd,#cgo .pmx.p2 .pmd{padding-left:46px}
 #cgo .pmx.p1 .pmd li,#cgo .pmx.p2 .pmd li{position:relative;padding-left:14px}
 #cgo .pmx.p1 .pmd li:before,#cgo .pmx.p2 .pmd li:before{content:"\2022";position:absolute;left:1px;color:var(--pc)}
+/* 2.65: tarjeta plegable de pagos faltantes */
+.pfd>summary{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pfd>summary::-webkit-details-marker{display:none}
+.pfd>summary h3{margin-bottom:0}
+.pfd>summary i{width:0;height:0;border-style:solid;border-width:8px 0 8px 12px;border-color:transparent transparent transparent var(--cc);margin-right:4px;transition:transform .15s}
+.pfd[open]>summary i{transform:rotate(90deg)}
+.pfd>summary span.ms{grid-column:1/-1;margin-top:8px;font-weight:700}
+.pfd[open]>summary{margin-bottom:10px}
 /* 2.62: recuadro de plata que falta en el simulador */
 #cgo .fpsimw .fpsm{margin:0 0 10px;padding:6px 14px;border-radius:14px;border:1px solid #a85400;color:#a85400;font-size:14px;font-weight:700}
 #cgo .fpsimw .fpsm div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
@@ -2308,6 +2316,9 @@ function pxSheet(){
 }
 function cuotaCard(icon,title,col,list,open){
   const body='<div class="lst">'+list.map(cuotaItem).join('')+'</div>';
+  /* 2.65: "Pagos faltantes" parte plegada; se abre tocando el título */
+  if(/^Pagos? faltantes?$/.test(title)){ const n=list.length, fa=sum(list.map(c=>c.fa||0));
+    return '<section class="card cc" style="--cc:'+COL[col]+'"><details class="pfd"><summary>'+ct(icon,title,col)+'<i aria-hidden="true"></i><span class="ms">'+n+(n===1?' pago':' pagos')+(fa>0?' · '+ff(fa)+' por pagar':'')+'</span></summary>'+body+'</details></section>'; }
   if(open) return card(icon,title+(list.length>1?' ('+list.length+')':''),col,body);
   return card(icon,title+' ('+list.length+')',col,expand('Ver '+(list.length===1?'la compra pagada':'las '+list.length+' pagadas'),'Ocultar',body));
 }
