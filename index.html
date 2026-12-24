@@ -2575,13 +2575,20 @@ function nUnread(){ let n=0; NOT.forEach(e=>{ if(!e.read) n+=e.cards.length; });
 function nRead(){ NOT=[]; nSave(); }
 let NSHOW=[];
 function jShow(cards,src){ if(!cards||!cards.length) return; nLoad(); NOT.unshift({ts:Date.now(),src:src||'',read:false,cards:cards.map(c=>({t:c.t,b:c.b,n:c.n||''}))}); NOT=NOT.slice(0,10); nSave(); render(); JCARDS=cards; JI=0; jRender(); }
+/* 2.74: en la campana, las páginas de una misma lista (mismo título) se juntan en una sola tarjeta */
+function nJoin(cards){
+  const o=[]; cards.forEach(c=>{ const p=o[o.length-1];
+    if(p&&p.t===c.t&&p.b.startsWith('<ul')&&p.b.endsWith('</ul>')&&c.b.startsWith('<ul')&&c.b.endsWith('</ul>')) p.b=p.b.slice(0,-5)+c.b.slice(c.b.indexOf('>')+1);
+    else o.push({t:c.t,b:c.b}); });
+  return o;
+}
 function nScreen(){
   nLoad(); if(NOT.length){ NSHOW=NOT.slice(); nRead(); }
   let h='<div class="nt">'+ct('bell','Notificaciones','r');
   if(!NSHOW.length) return h+'<div class="card"><p class="ms">No tienes notificaciones nuevas. Aparecen aquí cuando cargas tu Excel o cumples metas de Fpuntos.</p></div></div>';
   NSHOW.forEach(e=>{ const d=new Date(e.ts), fe=d.getDate()+' '+MESL[d.getMonth()].toLowerCase().slice(0,3)+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     h+='<div class="ms ntd">'+(e.src?e.src+' · ':'Carga del ')+fe+'</div>';
-    e.cards.forEach(c=>{ h+='<section class="card cc" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
+    nJoin(e.cards).forEach(c=>{ h+='<section class="card cc" style="--cc:'+COL.g+'">'+c.t+c.b+'</section>'; }); });
   return h+'<div style="height:90px"></div></div>';
 }
 function bellUpd(){
