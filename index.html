@@ -544,6 +544,7 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 #jov .jc{height:340px;min-height:0}
 #jov .jl{overflow:hidden}
 #jov .jh li span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#jov .jh li.hfull span{-webkit-line-clamp:unset}
 /* 1.14 borde rojo franja Última actualización */
 .okb.fl:not(.err){border:2.5px solid #d93a36!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .okb.fl:not(.err){border-color:#ff6b66!important}}
@@ -2426,7 +2427,7 @@ function hitoLi(h,hero){ const k=HITO_K[h.ic]||['g','Hito'], c=COL[k[0]], t=h.t,
   const ic='<i class="hbc">'+svgI(h.ic,hero?24:19,2.2)+'</i>';
   let big='', tx='<span>'+t+'</span>';
   if(m){ big='<s class="bgn">'+m[1]+'</s>'; tx='<span class="tn">'+t.replace(m[0],'').replace(/:\s*·\s*/,' · ')+'</span><span class="tj">'+t+'</span>'; }
-  return '<li class="hhx'+(hero?' hhero':'')+'" style="--hc:'+c+'">'+ic+'<div class="htx"><em class="hlb">'+k[1]+'</em>'+big+tx+'</div></li>'; }
+  return '<li class="hhx'+(hero?' hhero':'')+(t.indexOf(' en total')>-1?' hfull':'')+'" style="--hc:'+c+'">'+ic+'<div class="htx"><em class="hlb">'+k[1]+'</em>'+big+tx+'</div></li>'; }
 /* ---------- Cuadros al cargar el Excel: cambios + hitos ---------- */
 function jKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
 function jDiff(oldA,newA){
@@ -2472,6 +2473,14 @@ function jPrimeras(oldA,newA,push){
     for(let k=(Math.floor(O.length/100)+1)*100;k<=N.length;k+=100) push('target','Tu compra número <b>'+nn(k)+'</b> de '+y+': '+det(N[k-1]));
   });
 }
+/* 2.73: cada 100 compras de todo el historial (sin devoluciones ni empalme); mensaje especial cada 500 */
+function jTotal(oldA,newA,push){
+  const buy=A=>A.filter(c=>!c.dev&&c.v>0&&!/empalme/i.test(c.n)), O=buy(oldA), N=buy(newA).sort((a,b)=>(a.y*1e4+a.m*100+a.d)-(b.y*1e4+b.m*100+b.d)||(a.r||0)-(b.r||0));
+  const MSG={1500:'La tarjeta ya te conoce mejor que tú. 😏',2000:'Esto ya no es gasto, es trayectoria. 🏆',2500:'A estas alturas la tarjeta pide vacaciones. 🏖️',3000:'Nivel leyenda: ya eres parte del inventario. 👑'};
+  for(let k=(Math.floor(O.length/100)+1)*100;k<=N.length;k+=100){ const c=N[k-1], det='<b>'+ff(c.v)+'</b> · '+esc(c.n)+' ('+jFecha(c)+')';
+    if(k%500===0) push('up','¡<strong>'+nn(k)+' compras</strong> en total! '+(MSG[k]||'Otro medio millar. ¡Imparable! 🚀')+' Fue: '+det);
+    else push('target','Tu compra número <b>'+nn(k)+'</b> en total: '+det); }
+}
 function jHitos(oldA,newA,added){
   const ok=c=>!c.dev&&c.v>=0, O=oldA.filter(ok), N=newA.filter(ok), H=[];
   if(!N.length) return H;
@@ -2482,6 +2491,7 @@ function jHitos(oldA,newA,added){
   const bO=jSum(OL), bN=jSum(NL), cO=OL.length, cN=NL.length;
   const push=(ic,t)=>H.push({ic:ic,t:t});
   jPrimeras(oldA,newA,push); /* van primero; incluye devoluciones */
+  jTotal(oldA,newA,push);
   // 20: gasto del año cruza cada $1.000.000
   if(bN>bO&&Math.floor(bN/1e6)>Math.floor(bO/1e6)) push('target','Tu gasto de '+L+' superó los <b>'+ff(Math.floor(bN/1e6)*1e6)+'</b>');
   // 1/2 y 3: superar todo el año anterior
