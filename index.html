@@ -1280,6 +1280,9 @@ body:has(.fpsimw) .toast{z-index:320}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cgo .fpsimw p.fpsl{color:#ffc16b}}
 :root[data-theme="dark"] #cgo .fpsimw p.fpsl{color:#ffc16b}
 
+.anbtn{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:13px 16px;border:0;border-radius:14px;background:var(--cc);color:#fff;font:inherit;font-weight:800;text-align:left;cursor:pointer}.anbtn span{flex:1}.anbtn b{font-size:20px}
+.anrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px 0;border:0;border-bottom:1px solid rgba(128,128,128,.22);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.anrow small{opacity:.75}.anrow b{white-space:nowrap}
+.anfil{display:flex;gap:8px;margin:0 0 14px}.anfil .ansel{flex:1;min-width:0;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding:10px 6px;border-radius:12px;border:2px solid var(--a);background:transparent;color:var(--a);font:inherit;font-weight:800;font-size:14px;cursor:pointer}.anfil select.ansel{padding-right:20px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}.anfil .ansel.on{background-color:var(--a);color:#fff}.anfil .ansel:disabled{opacity:.35}.anfil option{color:#111;background:#fff}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1908,8 +1911,37 @@ function yMeses(y){
   h+=card('trend',g?'Gasto acumulado':'Uso de la tarjeta acumulado','o',modeSw()+legend(cs.map(s=>({color:s.color,name:s.name})))+lineSVG(cs,MC,{fmt:f})+(nota?'<div class="ms" style="margin-top:6px">'+nota+'</div>':''));
   return h;
 }
+/* ---------- ANÁLISIS por empresa / rubro ---------- */
+const AN_T={e:['empresas','Empresa','shop','r'],r:['rubros','Rubro','tag','g']};
+function anBtn(t,y){ return '<button class="anbtn" data-go="anl:'+t+':'+y+'" style="--cc:'+COL[AN_T[t][3]]+'">'+svgI(AN_T[t][2],18,2)+'<span>Análisis de '+AN_T[t][0]+'</span><b>›</b></button>'; }
+function anGroups(t){ const rows=allRows();
+  if(t==='e') return groupEmp(rows).map(z=>{ const w=z.k.toLowerCase(), B=empBase(); return {k:z.k,rows:rows.filter(c=>B?hasEmp(c.n,w):c.e===z.k)}; });
+  const R=DATA&&DATA.rubGrp;
+  if(R&&R.length) return R.map(r=>{ const L=[]; r.items.filter(s=>!empIgn(s)).forEach(s=>{ const w=s.toLowerCase(); rows.forEach(c=>{ if(c.gen&&w==='ebay') return; if(hasEmp(c.n,w)) L.push(c); }); }); return {k:rubroName(r.k),rows:L}; }).filter(z=>z.k!=='Otros');
+  const G={}; rows.forEach(c=>{ const k=rubroOf(c); (G[k]=G[k]||[]).push(c); }); return Object.keys(G).filter(k=>k!=='Otros').map(k=>({k,rows:G[k]})); }
+function anList(t,y){ y=+y; const T=AN_T[t];
+  const L=anGroups(t).map(z=>{ const r=z.rows.filter(c=>!y||c.y===y); return {k:z.k,n:r.length,v:sum(r.map(c=>c.v))}; }).filter(z=>z.n>0).sort((a,b)=>b.v-a.v||b.n-a.n);
+  return head('Análisis de '+T[0],T[2],T[3],y?'Año '+y:'Histórico')+card(T[2],L.length+' '+(L.length===1?T[1].toLowerCase():T[0]),T[3],L.length?L.map(z=>'<button class="anrow" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'"><span>'+esc(z.k)+' <small>'+nn(z.n)+(z.n===1?' compra':' compras')+'</small></span><b>'+ff(z.v)+' ›</b></button>').join(''):'<div class="ms">Sin compras en este período.</div>'); }
+function anFicha(t,base,yy,mm,key){ yy=+yy; mm=+mm; const T=AN_T[t], name=decodeURIComponent(key);
+  const g=anGroups(t).find(z=>z.k===name), all=g?g.rows:[];
+  const L=all.filter(c=>(!yy||c.y===yy)&&(mm<0||c.m===mm)).sort((a,b)=>a.y-b.y||a.m-b.m||a.d-b.d);
+  const tot=sum(L.map(c=>c.v)), mx=L.reduce((a,c)=>!a||c.v>a.v?c:a,null), mn=L.reduce((a,c)=>!a||c.v<a.v?c:a,null);
+  const f=c=>c.d+' '+MESL[c.m].slice(0,3).toLowerCase()+' '+c.y, one=c=>c?ff(c.v)+' · '+f(c):'–';
+  const ys=YEARS.filter(v=>v<=visY()), has=(v,m)=>all.some(c=>c.y===v&&(m===undefined||c.m===m));
+  const sel=(id,on,dis,opts)=>'<select class="ansel'+(on?' on':'')+'" data-an="'+id+'"'+(dis?' disabled':'')+' aria-label="'+(id==='y'?'Año':'Mes')+'">'+opts+'</select>';
+  let h=head(esc(name),T[2],T[3],(+base?'Año '+base:'Histórico')+' · '+T[1]);
+  h+='<div class="anfil" data-t="'+t+'" data-b="'+base+'" data-y="'+yy+'" data-k="'+esc(key)+'"><button class="ansel'+(!yy?' on':'')+'" data-go="anf:'+t+':'+base+':0:-1:'+key+'" data-replace="1">Todo</button>'
+    +sel('y',!!yy,false,'<option value="0"'+(!yy?' selected':'')+' disabled>Año</option>'+ys.slice().reverse().map(v=>'<option value="'+v+'"'+(v===yy?' selected':'')+(has(v)?'':' disabled')+'>'+v+'</option>').join(''))
+    +sel('m',mm>=0,!yy,'<option value="-1">Mes</option>'+MESL.map((n,i)=>'<option value="'+i+'"'+(i===mm?' selected':'')+(yy&&has(yy,i)?'':' disabled')+'>'+n+'</option>').join(''))+'</div>';
+  const per=!yy?'todo el histórico':(mm<0?'año '+yy:MESL[mm].toLowerCase()+' '+yy);
+  h+=card('gauge','Resumen · '+per,'a',rowsKV([['Compras',nn(L.length)],['Total gastado',ff(tot)],['Promedio por compra',L.length?ff(tot/L.length):'–']]));
+  h+=card('cal','Primera y última compra','p',rowsKV([['Primera',L.length?f(L[0])+' · '+ff(L[0].v):'–'],['Última',L.length?f(L[L.length-1])+' · '+ff(L[L.length-1].v):'–']]));
+  h+=card('star','Mínima y máxima','o',rowsKV([['Mínima',one(mn)],['Máxima',one(mx)]]));
+  return h; }
+document.addEventListener('change',e=>{ const s=e.target; if(!s||!s.getAttribute||!s.getAttribute('data-an')) return; const w=s.closest('.anfil'), d=w.dataset, isY=s.getAttribute('data-an')==='y';
+  go('anf:'+d.t+':'+d.b+':'+(isY?s.value:d.y)+':'+(isY?-1:s.value)+':'+d.k,true); });
 function yDonde(y){
-  const d=Y(y), g=MODE===0, fv=g?ff:nn; let h='';
+  const d=Y(y), g=MODE===0, fv=g?ff:nn; let h=anBtn('e',y)+anBtn('r',y);
   const top=topN(d.rows,10,g?'v':'n').filter(z=>(g?z.v:z.n)>0), val=z=>g?z.v:z.n;
   h+=card(g?'cash':'bars',g?'Gasto por comercio · top 5':'Usos por comercio · top 5',g?'o':'a',podium(top.map(z=>({k:z.k,v:val(z)})),fv)+(top.length>=3?hbars(top.slice(3).map(z=>({label:z.k,v:val(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2}):hbars(top.map(z=>({label:z.k,v:val(z)})),{rank:true,fmt:fv,tier:true})));
   const rub=(rubGroups(d.rows)||groupBy(d.rows,c=>rubroOf(c))).filter(z=>z.k!=='Otros'&&(g?z.v:z.n)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v)), den=sum(rub.map(val));
@@ -2036,7 +2068,7 @@ function hRubros(){
   const g=MODE===0, fv=g?ff:nn, rows=allRows(), val=z=>g?z.v:z.n, den=g?sum(rows.map(c=>c.v)):sum(rows.map(c=>c.v>0?1:0));
   const rub=(rubGroups(rows,1)||groupBy(rows,c=>rubroOf(c))).filter(z=>z.k!=='Otros'&&val(z)>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v)), tot=sum(rub.map(val))||1;
   const usr=z=>g?pc(z.v/tot):pc(z.n/tot);
-  let h=rub.length>=3?card('star',g?'Top 5 rubros con más gasto':'Top 5 rubros con más usos','o',podium(rub.slice(0,3).map(z=>({k:z.k,v:val(z)})),fv)+hbars(rub.slice(3,10).map(z=>({label:z.k,v:val(z),sub:usr(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2})):'';
+  let h=anBtn('r',0)+(rub.length>=3?card('star',g?'Top 5 rubros con más gasto':'Top 5 rubros con más usos','o',podium(rub.slice(0,3).map(z=>({k:z.k,v:val(z)})),fv)+hbars(rub.slice(3,10).map(z=>({label:z.k,v:val(z),sub:usr(z)})),{rank:true,fmt:fv,tier:true,start:3,nonote:1,limit:2})):'');
   h+=card('tag',g?'Distribución del gasto por rubro':'Distribución de usos por rubro','g',hbars(rub.map(z=>({label:z.k,v:val(z),sub:g?pc(z.v/tot):pc(z.n/tot)})),{fmt:fv,tier:true,limit:3})+sinRubroNota(rows));
   const mxr=rub[0]?val(rub[0]):1;
   h+=card('tag',g?'Mapa de rubros por tamaño del gasto':'Mapa de rubros por tamaño del uso','p','<div class="bub">'+rub.map((z,i)=>{ const dd=Math.round(40+90*Math.sqrt(val(z)/mxr)); return '<div style="width:'+Math.max(dd,70)+'px"><div style="width:'+dd+'px;height:'+dd+'px;--bc:'+BUBC[i%BUBC.length]+';font-size:'+(dd>80?13:10.5)+'px">'+pc(val(z)/tot)+'</div><span>'+esc(z.k)+'</span></div>'; }).join('')+'</div><div class="ms">Cada rubro tiene su propio color para distinguirlo mejor.</div>');
@@ -2051,7 +2083,7 @@ function topEmpCard(rows,g){ let h='';
   return h; }
 function hEmpresas(){
   const g=MODE===0, rows=allRows(), L=groupEmp(rows,1).filter(z=>g?z.v>0:z.n>0).sort((a,b)=>g?b.v-a.v:(b.n-a.n||b.v-a.v));
-  return topEmpCard(rows,g)+card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:3,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
+  return anBtn('e',0)+topEmpCard(rows,g)+card('shop',g?'Gasto por empresa':'Usos por empresa','r',modeSw()+hbars(L.map(z=>({label:z.k,v:g?z.v:z.n})),{fmt:g?ff:nn,limit:3,tier:true})+'<div class="ms">'+L.length+' empresas desde '+YEARS[0]+'. Las tres primeras van en rojo, naranja y amarillo.</div>'+sinEmpNota(rows));
 }
 /* ---------- COMPARAR ---------- */
 function cResumen(a,b){
@@ -3376,6 +3408,7 @@ function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===ke
 
 function noYear(y){ let pre=''; try{ if(String(ROUTE).indexOf('cuotas')===0){ const pv=cuoPend(y); if(pv) pre=proxPagosCard(pv.L,y)+cuotaCard('clock','Cuotas pendientes de '+pv.lab,'o',pv.L,true); } }catch(e){} return pre+card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
 const SCR={
+  anl:anList, anf:anFicha,
  notif(){ return nScreen(); },
  fp(){ return fpScreen(); },
  fpc(){ return fpCfgScreen(); },
