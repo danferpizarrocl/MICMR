@@ -1288,6 +1288,11 @@ body:has(.fpsimw) .toast{z-index:320}
 #res .lst div.rw[data-go]{align-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer}#res .lst div.rw[data-go]:active{transform:scale(.98);box-shadow:0 1px 3px rgba(0,0,0,.18)}.rw .rgo{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 24px/1 sans-serif;color:#fff;background:var(--a)}.rw.off .rgo{background:var(--o)}
 .mqs.three.anpar .mq.t{grid-column:auto}.mqs.three.anpar .mq.t strong{font-size:20px}
 .anr .big{min-height:0!important;gap:2px!important;padding:8px 6px!important;overflow:hidden}.anr .bic{min-height:0;flex:0 1 auto;display:flex;justify-content:center}.anr .bic svg{width:84px!important;height:84px!important;max-height:9.5vh!important}.anr .bt,.anr .bs{flex:none}
+.jc:has(.jad){border:4px solid #d6006c!important;background:color-mix(in srgb,#d6006c 14%,var(--card))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card:has(.jad){border:3px solid #d6006c!important;background:color-mix(in srgb,#d6006c 12%,var(--card))!important}
+.pab{padding:13px 16px;border-radius:12px;border:0;background:#d6006c;color:#fff;font:800 15px inherit;font-family:inherit;cursor:pointer}
+.pbx{margin:12px 0;padding:14px;border-radius:18px;border:2px solid #d6006c;background:var(--card)}
+.pbr{display:flex;gap:10px;align-items:center;margin-top:8px}.pbr>div{flex:1;min-width:0}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1599,6 +1604,35 @@ function xlMark(){ try{ localStorage.setItem(K_XL,bkIso()); }catch(e){} }
 function xlDays(){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(xlGet()); if(!m) return null; const t=new Date(); return Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/864e5); }
 function bkMark(){ try{ localStorage.setItem(K_BK,bkIso()); }catch(e){} const e=document.getElementById('bklast'); if(e){ e.textContent=bkText(); e.className='ms'; } }
 function prKey(c){ return c.y+'|'+c.m+'|'+c.d+'|'+c.n+'|'+c.v; }
+/* 2.88 · pago adelantado: aviso al cargar el Excel + lista "Por registrar" (la marca sigue siendo manual) */
+const K_PR='micmr.porreg.v1';
+function prList(){ try{ const a=JSON.parse(localStorage.getItem(K_PR)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function paDone(c){ return c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0; }
+function paDetect(OLD,d){
+  if(!OLD||!OLD.compras) return [];
+  const open=new Set(OLD.compras.filter(c=>c.c>0&&!c.dev&&c.pg!==null&&c.pg!==undefined&&c.fa>0).map(prKey)), now=new Date();
+  return d.compras.filter(c=>open.has(prKey(c))&&paDone(c)&&!PREP[prKey(c)]&&now<new Date(c.y,c.m+(c.d>=19?2:1)+c.c-1,5));
+}
+function paBtn(c,st){ return '<button type="button" class="pab" style="'+st+'" data-act="paz:'+encodeURIComponent(prKey(c))+'">Indicar mes</button>'; }
+function paCards(cards,OLD,d){
+  try{
+    const L=paDetect(OLD,d); if(!L.length) return cards;
+    const all=prList(); L.forEach(c=>{ if(all.indexOf(prKey(c))<0) all.push(prKey(c)); }); localStorage.setItem(K_PR,JSON.stringify(all));
+    const mine=L.map(c=>({t:ct('bell','¡Pago adelantado!','x'),b:'<div class="jad"><p class="jp">Esta compra en cuotas ya figura pagada, antes de su última cuota:</p><ul class="jl jnl"><li><span>'+esc(c.n)+'<br><small>'+c.d+' de '+MESL[c.m].toLowerCase()+' de '+c.y+' · '+c.c+' cuotas</small></span><b style="color:#d6006c">'+ff(c.v)+'</b></li></ul><p class="jp">¿En qué mes la pagaste?</p>'+paBtn(c,'width:100%;margin-top:12px')+'</div>'}));
+    return mine.concat(cards||[]);
+  }catch(e){ return cards; }
+}
+function paBox(){
+  const k=prList().filter(x=>!PREP[x]); if(!k.length||!DATA) return '';
+  const L=k.map(x=>DATA.compras.find(c=>prKey(c)===x)).filter(c=>c&&paDone(c)); if(!L.length) return '';
+  return '<div class="pbx">'+ct('bell','Por registrar ('+L.length+')','x')+L.map(c=>'<div class="pbr"><div><b>'+esc(c.n)+'</b><div class="ms">'+c.c+' cuotas · '+ff(c.v)+'</div></div>'+paBtn(c,'flex:none')+'</div>').join('')+'</div>';
+}
+let PA_BACK=false;
+function paOpen(enc){
+  const key=decodeURIComponent(enc), i=DATA&&DATA.compras?DATA.compras.findIndex(c=>prKey(c)===key&&paDone(c)):-1;
+  if(i<0){ toast('No encontré esa compra como pagada en tu Excel',true); return false; }
+  cuoSheet(i); if(!PREP[key]) ppOpen(i); return true;
+}
 function prepOf(c){ const p=PREP[prKey(c)]; return (p&&c.pg!==null&&c.pg!==undefined&&(c.fa||0)<=0)?p:null; }
 function prepLbl(p){ return MESL[p.m].slice(0,3).toLowerCase()+' '+p.y; }
 function loadAll(){
@@ -1653,7 +1687,7 @@ const IC={
   cash:'<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/>'
 };
 const MC=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const COL={s:'#5a6b86',k:'#d6409f',a:'var(--a)',p:'var(--p)',t:'var(--t)',o:'var(--o)',g:'var(--g)',r:'var(--r)'};
+const COL={s:'#5a6b86',k:'#d6409f',x:'#d6006c',a:'var(--a)',p:'var(--p)',t:'var(--t)',o:'var(--o)',g:'var(--g)',r:'var(--r)'};
 function svgI(n,s,sw){ return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'; }
 function ct(icon,text,c,small){ return '<h3 class="ct'+(small?' sm':'')+'"><span class="ic" style="background:'+COL[c||'a']+'">'+svgI(icon,small?12:14,2.2)+'</span><span class="u" style="border-color:'+COL[c||'a']+'">'+esc(text)+'</span></h3>'; }
 function card(icon,title,c,body,cls){ return '<section class="card cc '+(cls||'')+'" style="--cc:'+COL[c||'a']+'">'+ct(icon,title,c)+body+'</section>'; }
@@ -2358,6 +2392,7 @@ function ppRefresh(idx){
 }
 function cuoClose(instant){
   const g=document.getElementById('cgo'); if(!g) return;
+  if(PA_BACK){ PA_BACK=false; const j=document.getElementById('jov'); if(j){ j.style.display=''; JI++; jRender(); } }
   document.removeEventListener('keydown',g._kb); document.body.classList.remove('cglock');
   const red=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches), s=g.querySelector('.cgs');
   if(instant||red||!s.animate){ g.remove(); return; }
@@ -2683,7 +2718,7 @@ function jRender(){
   let o=document.getElementById('jov');
   if(JI>=JCARDS.length){ if(o) o.remove(); JCARDS=[]; rwAfterJ(); return; }
   if(!o){ o=document.createElement('div'); o.id='jov'; document.body.appendChild(o);
-    o.addEventListener('click',function(ev){ if(ev.target.closest('.jx')){ JCARDS=[]; JI=0; o.remove(); rwAfterJ(); } else { JI++; jRender(); } ev.stopPropagation(); }); }
+    o.addEventListener('click',function(ev){ const pz=ev.target.closest('[data-act^="paz:"]'); if(pz){ if(paOpen(pz.dataset.act.slice(4))){ o.style.display='none'; PA_BACK=true; } } else if(ev.target.closest('.jx')){ JCARDS=[]; JI=0; o.remove(); rwAfterJ(); } else { JI++; jRender(); } ev.stopPropagation(); }); }
   const c=JCARDS[JI], fin=JI===JCARDS.length-1;
   o.innerHTML='<div class="jc" role="dialog" aria-label="Aviso de carga"><button class="jx" type="button" aria-label="Cerrar todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+c.t+c.b+'<div class="jn">'+(c.n?c.n+' · ':'')+(fin?'Toca para cerrar':'Toca para continuar')+'</div></div>';
 }
@@ -3514,7 +3549,8 @@ const SCR={
    return head('Respaldo','box','t','Guarda o recupera tus datos')+card('down','Exportar','t','<p class="ms">Baja un archivo con tus datos. Sirve para cambiar de aparato o por si el navegador borra la memoria.</p><p class="ms'+(bkWarn()?' bkw':'')+'" id="bklast">'+bkText()+'</p><button class="btn wide" data-act="export">Exportar respaldo</button><div id="expbox"></div>')+card('up','Importar','a','<p class="ms">Elige un respaldo de Micrédito (.json). Reemplaza lo que hay cargado.</p><button class="btn ghost wide" data-act="import">Elegir archivo de respaldo</button>');
  }
 };
-function searchRes(){
+function searchRes(){ return (SEARCH.cu&&SEARCH.cs==='paid'?paBox():'')+searchRes0(); }
+function searchRes0(){
   if(!DATA) return '';
   const q=norm(SEARCH.q.trim()), qn=q.replace(/[.$\s]/g,'');
   let base=allRows().filter(c=>c.v!==0);
@@ -3569,7 +3605,7 @@ async function loadExcel(file){
     if(!Object.keys(sh).some(n=>/^CMR \d{4}/.test(n))) throw new Error('No encontré hojas con nombre "CMR 2026", "CMR 2025", etc. ¿Es el archivo correcto?');
     const d=buildData(sh); if(!d.compras.length) throw new Error('Las hojas de CMR no tienen compras que leer.');
     const OLD=DATA; DATA=d; prep(); saveAll(); xlMark(); STACK=[]; ROUTE='home'; OKT=1; render(); toast('',false); $('toast').className='toast';
-    jShow(jPrepWarn(jCards(OLD,d),d)); rwLoadHook();
+    jShow(paCards(jPrepWarn(jCards(OLD,d),d),OLD,d)); rwLoadHook();
   }catch(e){ toast('No pude leer el Excel. '+e.message,true); }
 }
 async function importJson(file){
@@ -3634,6 +3670,7 @@ document.addEventListener('click',e=>{
   else if(a==='back'){ ROUTE=STACK.pop()||'home'; render(); window.scrollTo&&window.scrollTo(0,SPOS[ROUTE]||0); stuckUpd(); }
   else if(a.indexOf('fp')===0) fpAct(a,p[0]);
   else if(a==='rw') rwOpen();
+  else if(a==='paz') paOpen(p[0]);
   else if(a==='load') $('xl').click();
   else if(a==='import') $('xj').click();
   else if(a==='export') doExport();
