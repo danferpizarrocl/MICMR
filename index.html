@@ -3304,7 +3304,7 @@ function fpHistRows(s,key,anio){
   if(!Y.size) return '<p class="fpmn">Aún no hay registros. Se guardan cada vez que actualizas.</p>';
   function sg(v){ return v==null?'—':(v>0?'+':'')+nn(v); }
   const n=new Date();
-  return [...Y].reverse().map(([y,a])=>'<details class="my"'+(+y===(anio||n.getFullYear())?' open':'')+'><summary class="mhy"><span>'+(acc?'Total ':'')+y+'</span><b>'+(acc?nn(a.t)+' pts':sg(a.t))+'</b><i>▾</i></summary>'
+  return [...Y].reverse().map(([y,a])=>'<details class="my"'+(+y===(anio||n.getFullYear())?' open':'')+'><summary class="mhy"><span>'+y+'</span><b>'+(acc?nn(a.t)+' pts':sg(a.t))+'</b><i>▾</i></summary>'
     +[...a.M].reverse().map(([m,b])=>'<details class="mh"'+(+y===n.getFullYear()&&m===n.getMonth()+1?' open':'')+'><summary><span>'+FP_MES[m-1].charAt(0).toUpperCase()+FP_MES[m-1].slice(1)+'</span><b>'+sg(b.t)+'</b><i>▾</i></summary>'+b.R.join('')+'</details>').join('')+'</details>').join('');
 }
 /* 2.51: aviso breve cuando un beneficio con fecha vence en 10 días o menos */
