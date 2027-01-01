@@ -3490,7 +3490,7 @@ function nyCard(y){
   const P=[[14,12,3],[80,9,4],[30,22,2],[68,26,3],[10,44,2],[88,48,3],[22,68,3],[76,72,2],[50,8,2],[44,80,3],[90,84,2],[8,86,3]];
   const st=P.map(p=>'<i class="nys" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]*2+'px;height:'+p[2]*2+'px"></i>').join('');
   const fw=(x,t,c,r)=>{ let l=''; for(let i=0;i<14;i++){ const a=i*Math.PI/7; l+='<line x1="'+(50+Math.cos(a)*18).toFixed(1)+'" y1="'+(50+Math.sin(a)*18).toFixed(1)+'" x2="'+(50+Math.cos(a)*46).toFixed(1)+'" y2="'+(50+Math.sin(a)*46).toFixed(1)+'" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'; } return '<svg class="nyf" viewBox="0 0 100 100" width="'+r+'" height="'+r+'" style="left:'+x+';top:'+t+'" aria-hidden="true">'+l+'</svg>'; };
-  return '<button class="big xl ny" data-go="year:'+y+'">'+st+fw('4%','9%','#ff6fae',90)+fw('52%','19%','#5fe0ff',76)+fw('22%','62%','#ffd86b',70)+(ny===y?'<span class="chip o">AÑO ACTUAL</span>':'<span></span>')+'<span class="nym"><span class="nyy">'+ny+'</span><span class="nyt">Un año nuevo por llenar</span></span><span class="nyh">Toca para entrar</span></button>';
+  return '<button class="big xl ny" data-go="year:'+y+'">'+st+fw('4%','9%','#ff6fae',90)+fw('52%','19%','#5fe0ff',76)+fw('22%','72%','#ffd86b',70)+(ny===y?'<span class="chip o">AÑO ACTUAL</span>':'<span></span>')+'<span class="nym"><span class="nyy">'+ny+'</span><span class="nyt">Un año nuevo por llenar</span></span><span class="nyh">Toca para entrar</span></button>';
 }
 const SCR={
   anh:anHome, anl:anList, anf:anFicha,
