@@ -1309,6 +1309,10 @@ body:has(.fpsimw) .toast{z-index:320}
 .anpl .anv{display:flex;justify-content:space-between;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:var(--card);padding:12px;font-weight:800;font-size:16px}
 .anls{display:flex;flex-direction:column;gap:8px;padding:0 0 12px}
 .kv span small{display:block;font-size:12px;opacity:.7}
+.ancsel{width:100%;max-width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--p) 45%,transparent);background:var(--card);color:inherit;font:inherit;font-weight:700}
+.ancmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;table-layout:fixed}
+.ancmp th,.ancmp td{padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--p) 20%,transparent);text-align:right;word-break:break-word}
+.ancmp td:first-child,.ancmp th:first-child{text-align:left;width:28%}
 .antot{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid color-mix(in srgb,var(--p) 30%,transparent);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
 .antot b{display:block;font-size:15px}.antot small{font-size:12px;opacity:.7}.antot strong{font-size:21px}
 .annota{border-left:4px solid var(--a);background:color-mix(in srgb,var(--a) 10%,var(--card));border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;margin:8px 0}
@@ -2040,9 +2044,22 @@ function anExtra(t,name,yy,mm,all,L,tot){
     let r=0; if(known) r=paDone(c)?0:Math.max(0,c.fa!=null?c.fa:c.v-(c.pg||0)); else { for(let k=0;k<c.c;k++) if(new Date(c.y,c.m+off+k,5)>hoy) r+=q; r=Math.min(r,c.v); }
     if(r>0){ debe+=r; if(!fin||ult>fin) fin=ult; } });
   const u=all.reduce((a,c)=>{ const d=dd(c); return !a||d>a?d:a; },null), dias=u?Math.max(0,Math.round((hoy-u)/864e5)):null;
+  const T2=sum(L.map(c=>c.v)), rk=anGroups(t).map(z=>({k:z.k,v:sum(z.rows.filter(per).map(c=>c.v))})).filter(z=>z.v>0).sort((a,b)=>b.v-a.v), pos=rk.findIndex(z=>z.k===name);
+  R.unshift(['Ranking por gasto',pos<0?'–':(pos+1)+'.º de '+nn(rk.length)+' '+AN_T[t][0]]);
+  const ec=L.filter(c=>c.c>0), vc=sum(ec.map(c=>c.v));
+  if(L.length&&T2) R.push(['En cuotas',pc(ec.length/L.length)+' de las compras · '+pc(vc/T2)+' del monto'],['Al contado',pc((L.length-ec.length)/L.length)+' de las compras · '+pc((T2-vc)/T2)+' del monto']);
   R.push(['Por pagar hoy',debe>0?ff(debe)+' · hasta '+MESL[fin.getMonth()].toLowerCase()+' '+fin.getFullYear():'Nada pendiente'],['Última compra hace',dias===null?'–':nn(dias)+(dias===1?' día':' días')]);
   return R; }
 /* 3.05: cuotas, devoluciones, empresas del rubro, gasto por año y top 5 */
+/* 3.06: comparación de dos empresas o rubros */
+let ANC=null;
+function anCmpTabla(t,a,b,yy,mm){
+  const G=anGroups(t), hoy=new Date(new Date().setHours(0,0,0,0));
+  const st=k=>{ const g=G.find(z=>z.k===k), all=g?g.rows:[], L=all.filter(c=>(!yy||c.y===yy)&&(mm<0||c.m===mm)), tot=sum(L.map(c=>c.v)), u=L.reduce((x,c)=>{ const d=new Date(c.y,c.m,c.d); return !x||d>x?d:x; },null);
+    return [L.length?ff(tot):'–',nn(L.length),L.length?ff(tot/L.length):'–',L.length?pc(L.filter(c=>c.on).length/L.length):'–',nn(L.filter(c=>c.c>0).length),u?u.getDate()+' '+MESL[u.getMonth()].slice(0,3).toLowerCase()+' '+u.getFullYear():'–']; };
+  const A=st(a), B=st(b);
+  return '<table class="ancmp"><tr><th></th><th>'+esc(a)+'</th><th>'+esc(b)+'</th></tr>'+['Total','Compras','Promedio','Online','En cuotas','Última'].map((n,i)=>'<tr><td>'+n+'</td><td>'+A[i]+'</td><td>'+B[i]+'</td></tr>').join('')+'</table>'; }
+document.addEventListener('change',e=>{ const s=e.target; if(!s||s.id!=='ancmpsel'||!ANC) return; const w=document.getElementById('ancmpres'); if(w) w.innerHTML=s.value?anCmpTabla(ANC.t,ANC.name,s.value,ANC.yy,ANC.mm):''; });
 function anMas(t,name,yy,mm,all,L,tot){
   const per=c=>(!yy||c.y===yy)&&(mm<0||c.m===mm), cu=L.filter(c=>c.c>0).slice().reverse();
   const g=anGroups(t,DATA.compras.filter(c=>c.dev&&c.y<=visY())).find(z=>z.k===name), dv=(g?g.rows.filter(per):[]).slice().sort((a,b)=>b.y-a.y||b.m-a.m||b.d-a.d);
@@ -2057,6 +2074,22 @@ function anMas(t,name,yy,mm,all,L,tot){
   const A={}; all.forEach(c=>{ A[c.y]=(A[c.y]||0)+c.v; });
   if(Object.keys(A).length) h+=card('trend','Gasto por año','p',hbars(Object.keys(A).sort((a,b)=>b-a).map(k=>({label:k,v:A[k]})),{nonote:1}));
   if(L.length) h+=card('trophy','Top 5 compras más grandes','o',rowsKV(L.slice().sort((a,b)=>b.v-a.v).slice(0,5).map((c,i)=>[(i+1)+'. '+esc(c.n)+'<small>'+f(c)+'</small>',ff(c.v)])));
+  /* 3.06: por año, próximas cuotas, meses y días fuertes, comparar */
+  const Y2={}; all.forEach(c=>{ (Y2[c.y]=Y2[c.y]||[]).push(c.v); });
+  const ks=Object.keys(Y2).sort((a,b)=>b-a);
+  if(ks.length) h+=card('cal','Compras y promedio por año','t',rowsKV(ks.map(k=>[k+'<small>'+nn(Y2[k].length)+(Y2[k].length===1?' compra':' compras')+'</small>',ff(sum(Y2[k])/Y2[k].length)+' c/u'])));
+  const P={}; all.filter(c=>c.c>0&&!paDone(c)).forEach(c=>{ const u=cuotaDue(c,cuotaNpag(c)), q=c.q||Math.round(c.v/c.c), off=c.d>=19?2:1;
+    for(let k=u.k;k<=c.c;k++){ let a=q; if(k===c.c){ const r=c.v-q*(c.c-1); if(r>0&&Math.abs(r-q)<=c.c) a=r; } const D=new Date(c.y,c.m+off+k-1,5), key=+D; (P[key]=P[key]||{D:D,t:0,n:0}); P[key].t+=a; P[key].n++; } });
+  const PR=Object.values(P).sort((a,b)=>a.D-b.D), cap=x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase();
+  h+=card('bell','Próximas cuotas aquí','o',PR.length?rowsKV(PR.map(r=>[cap(MESL[r.D.getMonth()])+' '+r.D.getFullYear()+'<small>'+nn(r.n)+(r.n===1?' cuota':' cuotas')+'</small>',ff(r.t)])):'<div class="ms">No tienes cuotas pendientes aquí.</div>');
+  if(L.length){ const DS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'], M=MESL.map(x=>({label:cap(x),v:0})), D=DS.map(x=>({label:x,v:0}));
+    L.forEach(c=>{ M[c.m].v++; D[(new Date(c.y,c.m,c.d).getDay()+6)%7].v++; });
+    const o={nonote:1,fmt:n=>nn(n)+(n===1?' compra':' compras')};
+    h+=card('cal','Meses en que más compras','g',hbars(M.filter(z=>z.v).sort((a,b)=>b.v-a.v),Object.assign({limit:3},o)));
+    h+=card('sun','Días en que más compras','a',hbars(D.filter(z=>z.v).sort((a,b)=>b.v-a.v),Object.assign({limit:3},o))); }
+  const otros=anGroups(t).filter(z=>z.rows.length).map(z=>z.k).filter(k=>k!==name).sort((a,b)=>a.localeCompare(b,'es'));
+  ANC={t:t,name:name,yy:yy,mm:mm};
+  h+=card('scale','Comparar '+(t==='e'?'empresas':'rubros'),'p','<select class="ansel ancsel" id="ancmpsel" aria-label="Comparar con"><option value="">Comparar con…</option>'+otros.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('')+'</select><div id="ancmpres"></div>');
   return h; }
 function anFicha(t,base,yy,mm,key){ yy=+yy; mm=+mm; const T=AN_T[t], name=decodeURIComponent(key);
   const g=anGroups(t).find(z=>z.k===name), all=g?g.rows:[];
