@@ -529,6 +529,8 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 #jov .jc{position:relative;width:100%;max-width:360px;min-height:250px;display:flex;flex-direction:column;border-radius:22px;padding:18px 18px 14px;border:2.5px solid #d93a36;background:rgba(27,154,107,.24);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#0b4d37;box-shadow:0 12px 34px rgba(0,0,0,.28)}
 :root[data-theme="dark"] #jov .jc{background:#0f5d44;border-color:#ff6b66;color:#e9fff6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #jov .jc{background:#0f5d44;border-color:#ff6b66;color:#e9fff6}}
+:root[data-theme="light"] #jov.nyj .jc{background:#e4f6ee}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #jov.nyj .jc{background:#e4f6ee}}
 #jov .jc .ct{font-size:19px;margin:0 0 12px;padding-right:38px;color:inherit}
 #jov .jx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:16px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 #jov .jl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px;flex:1}
@@ -2727,6 +2729,7 @@ function jRender(){
   if(JI>=JCARDS.length){ if(o) o.remove(); JCARDS=[]; rwAfterJ(); return; }
   if(!o){ o=document.createElement('div'); o.id='jov'; document.body.appendChild(o);
     o.addEventListener('click',function(ev){ const pz=ev.target.closest('[data-act^="paz:"]'); if(pz){ if(paOpen(pz.dataset.act.slice(4))){ o.style.display='none'; PA_BACK=true; } } else if(ev.target.closest('.jx')){ JCARDS=[]; JI=0; o.remove(); rwAfterJ(); } else { JI++; jRender(); } ev.stopPropagation(); }); }
+  o.classList.toggle('nyj',nyDay());
   const c=JCARDS[JI], fin=JI===JCARDS.length-1;
   o.innerHTML='<div class="jc" role="dialog" aria-label="Aviso de carga"><button class="jx" type="button" aria-label="Cerrar todo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+c.t+c.b+'<div class="jn">'+(c.n?c.n+' · ':'')+(fin?'Toca para cerrar':'Toca para continuar')+'</div></div>';
 }
