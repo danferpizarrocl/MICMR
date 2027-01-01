@@ -2437,7 +2437,10 @@ function cuotasDetail(y,tab,mo){
     h+=modeBar()+cuoChart(tab,MC,mm(d.cuotas,c=>c.v),mm(d.cuotas,()=>1),mm(d.devs,c=>Math.abs(c.v)),mm(d.devs,()=>1),'por mes · '+y); }
   if(tab==='c'){
     if(!L.length) return h+card('card','Compras en cuotas','g','<div class="ms">Sin compras en cuotas '+per+'</div>');
-    if(hasPg){ const pc0=d.cuotaV>0?totPg/d.cuotaV:0;
+    const d1=c=>new Date(c.y,c.m+(c.d>=19?2:1),5), hoy0=new Date(new Date().setHours(0,0,0,0)), sinPago=M!==undefined&&hasPg&&totPg<=0&&L.every(c=>d1(c)>hoy0);
+    if(sinPago){ const p1=L.map(d1).sort((a,b)=>a-b)[0];
+      h+=card('check','Cuánto llevas pagado','g','<div class="ms">Aún no empiezas a pagar</div>'+rowsKV([['Primera cuota',p1.getDate()+' de '+MESL[p1.getMonth()].toLowerCase()+' de '+p1.getFullYear()],['Por pagar',ff(totFa)]]));
+    } else if(hasPg){ const pc0=d.cuotaV>0?totPg/d.cuotaV:0;
       h+=card('check','Cuánto llevas pagado','g','<div class="hero" style="color:var(--g)">'+pc(pc0)+'</div><div class="pbl"><div style="width:'+(pc0*100).toFixed(2)+'%"></div></div><div class="g2 ctr cuk"><div><span class="ms">Pagado</span><b style="color:var(--g)">'+ff(totPg)+'</b></div><div><span class="ms">Faltante</span><b style="color:var(--o)">'+ff(totFa)+'</b></div></div>');
     } else h+=card('check','Cuánto llevas pagado','g','<div class="ms">Para ver cuánto llevas pagado, vuelve a cargar tu Excel (Más → Cargar Excel).</div>');
     { const pv=M===undefined?cuoPend(y):null; if(pend.length||pv) h+=proxPagosCard(pend.concat(pv?pv.L:[]),y); }
