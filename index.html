@@ -1922,9 +1922,16 @@ function anGroups(t,src){ const rows=src||allRows();
   const R=DATA&&DATA.rubGrp;
   if(R&&R.length) return R.map(r=>{ const L=[]; r.items.filter(s=>!empIgn(s)).forEach(s=>{ const w=s.toLowerCase(); rows.forEach(c=>{ if(c.gen&&w==='ebay') return; if(hasEmp(c.n,w)) L.push(c); }); }); return {k:rubroName(r.k),rows:L}; }).filter(z=>z.k!=='Otros');
   const G={}; rows.forEach(c=>{ const k=rubroOf(c); (G[k]=G[k]||[]).push(c); }); return Object.keys(G).filter(k=>k!=='Otros').map(k=>({k,rows:G[k]})); }
+function anQ(k,l,v){ return '<div class="mq '+k+'"><span class="mql">'+l+'</span><strong>'+v+'</strong></div>'; }
+function anBoxes(L){ const on=L.filter(c=>c.on), off=L.filter(c=>!c.on), t=a=>ff(sum(a.map(c=>c.v))), n=a=>nn(a.length)+(a.length===1?' compra':' compras');
+  return anQ('t','Total · '+n(L),t(L))+anQ('o','Online · '+n(on),t(on))+anQ('f','Tienda · '+n(off),t(off)); }
 function anList(t,y){ y=+y; const T=AN_T[t];
-  const L=anGroups(t).map(z=>{ const r=z.rows.filter(c=>!y||c.y===y); return {k:z.k,n:r.length,v:sum(r.map(c=>c.v))}; }).filter(z=>z.n>0).sort((a,b)=>b.v-a.v||b.n-a.n);
-  return head('Análisis de '+T[0],T[2],T[3],y?'Año '+y:'Histórico')+card(T[2],L.length+' '+(L.length===1?T[1].toLowerCase():T[0]),T[3],L.length?L.map(z=>'<button class="anrow" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'"><span>'+esc(z.k)+' <small>'+nn(z.n)+(z.n===1?' compra':' compras')+'</small></span><b>'+ff(z.v)+' ›</b></button>').join(''):'<div class="ms">Sin compras en este período.</div>'); }
+  const L=anGroups(t).map(z=>{ const r=z.rows.filter(c=>!y||c.y===y); return {k:z.k,r:r,n:r.length,v:sum(r.map(c=>c.v))}; }).filter(z=>z.n>0).sort((a,b)=>b.v-a.v||b.n-a.n);
+  const h=head('Análisis de '+T[0],T[2],T[3],y?'Año '+y:'Histórico');
+  if(!L.length) return h+'<div class="ms">Sin compras en este período.</div>';
+  const A=Array.from(new Set([].concat(...L.map(z=>z.r))));
+  return h+'<div id="res"><div class="mqs three">'+anBoxes(A)+'</div><div class="ms capw">'+L.length+' '+(L.length===1?T[1].toLowerCase():T[0])+' · de mayor a menor gasto</div><div class="lst">'
+    +L.map(z=>{ const o=z.r.filter(c=>c.on).length; return '<div class="rw '+(o*2>=z.n?'on':'off')+'" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'" role="button" tabindex="0"><span>'+esc(z.k)+'<em>'+nn(z.n)+(z.n===1?' compra':' compras')+' · '+(o===z.n?'online':o===0?'tienda':nn(o)+' online, '+nn(z.n-o)+' tienda')+'</em></span><b>'+ff(z.v)+'</b></div>'; }).join('')+'</div></div>'; }
 function anExtra(t,name,yy,mm,all,L,tot){
   const per=c=>(!yy||c.y===yy)&&(mm<0||c.m===mm), T=sum(allRows().filter(per).map(c=>c.v));
   const dd=c=>new Date(c.y,c.m,c.d), ev=L.length>1?Math.round((dd(L[L.length-1])-dd(L[0]))/864e5/(L.length-1)):0;
@@ -1940,17 +1947,15 @@ function anFicha(t,base,yy,mm,key){ yy=+yy; mm=+mm; const T=AN_T[t], name=decode
   const g=anGroups(t).find(z=>z.k===name), all=g?g.rows:[];
   const L=all.filter(c=>(!yy||c.y===yy)&&(mm<0||c.m===mm)).sort((a,b)=>a.y-b.y||a.m-b.m||a.d-b.d);
   const tot=sum(L.map(c=>c.v)), mx=L.reduce((a,c)=>!a||c.v>a.v?c:a,null), mn=L.reduce((a,c)=>!a||c.v<a.v?c:a,null);
-  const f=c=>c.d+' '+MESL[c.m].slice(0,3).toLowerCase()+' '+c.y, one=c=>c?ff(c.v)+' · '+f(c):'–';
+  const f=c=>c.d+' '+MESL[c.m].slice(0,3).toLowerCase()+' '+c.y;
   const ys=YEARS.filter(v=>v<=visY()), has=(v,m)=>all.some(c=>c.y===v&&(m===undefined||c.m===m));
   const sel=(id,on,dis,opts)=>'<select class="ansel'+(on?' on':'')+'" data-an="'+id+'"'+(dis?' disabled':'')+' aria-label="'+(id==='y'?'Año':'Mes')+'">'+opts+'</select>';
   let h=head(esc(name),T[2],T[3],(+base?'Año '+base:'Histórico')+' · '+T[1]);
   h+='<div class="anfil" data-t="'+t+'" data-b="'+base+'" data-y="'+yy+'" data-k="'+esc(key)+'"><button class="ansel'+(!yy?' on':'')+'" data-go="anf:'+t+':'+base+':0:-1:'+key+'" data-replace="1">Todo</button>'
     +sel('y',!!yy,false,'<option value="0"'+(!yy?' selected':'')+' disabled>Año</option>'+ys.slice().reverse().map(v=>'<option value="'+v+'"'+(v===yy?' selected':'')+(has(v)?'':' disabled')+'>'+v+'</option>').join(''))
     +sel('m',mm>=0,!yy,'<option value="-1">Mes</option>'+MESL.map((n,i)=>'<option value="'+i+'"'+(i===mm?' selected':'')+(yy&&has(yy,i)?'':' disabled')+'>'+n+'</option>').join(''))+'</div>';
-  const per=!yy?'todo el histórico':(mm<0?'año '+yy:MESL[mm].toLowerCase()+' '+yy);
-  h+=card('gauge','Resumen · '+per,'a',rowsKV([['Compras',nn(L.length)],['Total gastado',ff(tot)],['Promedio por compra',L.length?ff(tot/L.length):'–']]));
-  h+=card('cal','Primera y última compra','p',rowsKV([['Primera',L.length?f(L[0])+' · '+ff(L[0].v):'–'],['Última',L.length?f(L[L.length-1])+' · '+ff(L[L.length-1].v):'–']]));
-  h+=card('star','Mínima y máxima','o',rowsKV([['Mínima',one(mn)],['Máxima',one(mx)]]));
+  const box=x=>'<div class="mqs three" style="margin:0 0 8px">'+x+'</div>', fe=(k,l,c)=>anQ(k,c?l+' · '+f(c):l,c?ff(c.v):'–');
+  h+=box(anBoxes(L))+box(anQ('t','Promedio por compra',L.length?ff(tot/L.length):'–')+fe('o','Primera',L[0])+fe('f','Última',L[L.length-1])+fe('o','Mínima',mn)+fe('f','Máxima',mx));
   h+=card('bars','Datos extra','g',rowsKV(anExtra(t,name,yy,mm,all,L,tot)));
   return h; }
 document.addEventListener('change',e=>{ const s=e.target; if(!s||!s.getAttribute||!s.getAttribute('data-an')) return; const w=s.closest('.anfil'), d=w.dataset, isY=s.getAttribute('data-an')==='y';
