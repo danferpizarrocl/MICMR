@@ -1298,6 +1298,9 @@ body:has(.fpsimw) .toast{z-index:320}
 #app .ny .nym{position:relative;width:100%}#app .ny .nym span{display:block;color:#fff}
 #app .ny .nyy{font-size:clamp(46px,15vw,66px);font-weight:900;line-height:1;color:#ffd86b!important;text-shadow:0 0 22px #ffb30088}
 #app .ny .nyt{font-size:16px;font-weight:700;margin-top:8px}#app .ny .nyh{position:relative;color:#fff;font-size:13px;opacity:.85}
+.fpg{border-radius:18px;padding:14px 10px 10px;background:linear-gradient(165deg,#14141f,#2b2147);margin-top:6px}
+.fpgc{display:flex;gap:8px;margin-top:10px}.fpgc div{flex:1;min-width:0;border-radius:12px;background:#ffffff1f;text-align:center;padding:8px 2px;color:#fff}
+.fpgc span{display:block;font-size:12px;opacity:.85;color:#fff}.fpgc b{display:block;font-size:20px;color:#fff}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -3265,7 +3268,7 @@ function fpMenuP(){
   const gG=nx?fpGastoPara(s,acc,nx.val+1,s.set.tramoG):0;
   const dias=Math.max(0,Math.round((Date.UTC(y,11,31)-Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5));
   let h='<div class="fptop" style="background:var(--a)">Puntos del año<b>'+nn(acc)+'</b></div>';
-  { const prev=s.hist.find(x=>x.year===y-1); if(prev){ const df=acc-prev.acc; h+=fpBox('swap',y+' contra '+prev.year,'a',expand('Ver comparación','Ocultar',fpRow('Puntos '+prev.year,nn(prev.acc))+fpRow('Puntos '+y,nn(acc))+fpRow(df>=0?'Vas arriba por':'Te faltan para igualar',nn(Math.abs(df)))+fpRow('Avance',prev.acc>0?fpPct(acc/prev.acc):'–'))); } }
+  { const prev=s.hist.find(x=>x.year===y-1); if(prev){ h+=fpBox('swap',y+' contra '+prev.year,'a',expand('Ver comparación','Ocultar',fpGauge(y,acc,prev))); } }
   h+=nx?fpBox('target','Próxima meta: '+nx.t,'r','<div class="fpbar"><i style="width:'+Math.min(100,acc/nx.val*100).toFixed(2)+'%"></i></div>'+fpRow('Faltan',nn(nx.val+1-acc)+' pts',fpPct(acc/nx.val)+' avanzado')+fpRow('Por gastar en Falabella',ff(gG))+fpRow('Por gastar en otros',ff(fpGastoPara(s,acc,nx.val+1,s.set.tramoO))))
     :fpBox('target','Metas','g','<div class="fpbig">Todas cumplidas</div>');
   h+=fpBox('cal','Tiempo que queda','p','<div class="fpbig">'+dias+(dias===1?' día':' días')+'</div>'+fpRow('Cierra el año','31-12-'+y)+(nx&&dias>0?fpRow('Para llegar, por día',ff(Math.ceil(gG/dias)),'en Falabella'):''));
@@ -3491,6 +3494,16 @@ function nyCard(y){
   const st=P.map(p=>'<i class="nys" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]*2+'px;height:'+p[2]*2+'px"></i>').join('');
   const fw=(x,t,c,r)=>{ let l=''; for(let i=0;i<14;i++){ const a=i*Math.PI/7; l+='<line x1="'+(50+Math.cos(a)*18).toFixed(1)+'" y1="'+(50+Math.sin(a)*18).toFixed(1)+'" x2="'+(50+Math.cos(a)*46).toFixed(1)+'" y2="'+(50+Math.sin(a)*46).toFixed(1)+'" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'; } return '<svg class="nyf" viewBox="0 0 100 100" width="'+r+'" height="'+r+'" style="left:'+x+';top:'+t+'" aria-hidden="true">'+l+'</svg>'; };
   return '<button class="big xl ny" data-go="year:'+y+'">'+st+fw('4%','9%','#ff6fae',90)+fw('52%','19%','#5fe0ff',76)+fw('22%','72%','#ffd86b',70)+(ny===y?'<span class="chip o">AÑO ACTUAL</span>':'<span></span>')+'<span class="nym"><span class="nyy">'+ny+'</span><span class="nyt">Un año nuevo por llenar</span></span><span class="nyh">Toca para entrar</span></button>';
+}
+/* 2.94 · comparación de Fpuntos como velocímetro: la aguja va de 0 al total del año anterior */
+function fpGauge(y,acc,prev){
+  const t=prev.acc||0, r=t>0?acc/t:0, p=Math.max(0,Math.min(1,r)), df=acc-t;
+  const pt=(a,k)=>[(160+k*Math.cos(a)).toFixed(1),(150-k*Math.sin(a)).toFixed(1)];
+  const arc=(f,to,c)=>{ if(to-f<=0) return ''; const a=pt(Math.PI*(1-f),118), b=pt(Math.PI*(1-to),118); return '<path d="M'+a+' A118 118 0 0 1 '+b+'" fill="none" stroke="'+c+'" stroke-width="22"/>'; };
+  let tk=''; for(let i=0;i<=30;i++){ const a=Math.PI*(1-i/30), m=pt(a,94), n=pt(a,i%5?101:104); tk+='<line x1="'+m[0]+'" y1="'+m[1]+'" x2="'+n[0]+'" y2="'+n[1]+'" stroke="#ffffff77" stroke-width="2"/>'; }
+  const T=(x,yy,txt,o)=>'<text x="'+x+'" y="'+yy+'" text-anchor="middle" font-family="inherit" '+o+'>'+txt+'</text>', nd=pt(Math.PI*(1-p),90);
+  const chip=(l,v)=>'<div><span>'+l+'</span><b>'+v+'</b></div>';
+  return '<div class="fpg"><svg viewBox="0 0 320 212" width="100%" role="img" aria-label="'+y+': '+nn(acc)+' puntos; '+prev.year+': '+nn(t)+'">'+arc(0,1,'#ffffff1c')+arc(0,p/3,'#ff5d5d')+arc(p/3,p*2/3,'#ffb13d')+arc(p*2/3,p,'#5dffa0')+tk+'<line x1="160" y1="150" x2="'+nd[0]+'" y2="'+nd[1]+'" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="150" r="11" fill="#ffd86b"/>'+T(160,189,nn(acc),'font-size="32" font-weight="900" fill="#ffd86b"')+T(160,208,'puntos en '+y,'font-size="12" fill="#fff"')+T(42,170,'0','font-size="12" fill="#fff"')+T(278,170,nn(t),'font-size="12" font-weight="800" fill="#fff"')+T(278,185,prev.year,'font-size="11" fill="#fff"')+'</svg><div class="fpgc">'+chip('Avance',t>0?fpPct(r):'–')+chip(df>=0?'Vas arriba por':'Te faltan',nn(Math.abs(df)))+'</div></div>';
 }
 const SCR={
   anh:anHome, anl:anList, anf:anFicha,
