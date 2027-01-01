@@ -1286,6 +1286,7 @@ body:has(.fpsimw) .toast{z-index:320}
 .anfil{display:flex;gap:8px;margin:0 0 14px}.anfil .ansel{flex:1;min-width:0;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding:10px 6px;border-radius:12px;border:2px solid var(--a);background:transparent;color:var(--a);font:inherit;font-weight:800;font-size:14px;cursor:pointer}.anfil select.ansel{padding-right:20px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}.anfil .ansel.on{background-color:var(--a);color:#fff}.anfil .ansel:disabled{opacity:.35}.anfil option{color:#111;background:#fff}
 .xi.xb2{margin-bottom:22px}.xpl.xpu{margin-top:6px}.xi .xpl.xpu{flex-wrap:wrap;column-gap:8px}.xi .xpl.xpu b{margin-left:auto!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;white-space:nowrap}
 #res .lst div.rw[data-go]{align-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer}#res .lst div.rw[data-go]:active{transform:scale(.98);box-shadow:0 1px 3px rgba(0,0,0,.18)}.rw .rgo{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 24px/1 sans-serif;color:#fff;background:var(--a)}.rw.off .rgo{background:var(--o)}
+.mqs.three.anpar .mq.t{grid-column:auto}.mqs.three.anpar .mq.t strong{font-size:20px}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -1956,7 +1957,8 @@ function anFicha(t,base,yy,mm,key){ yy=+yy; mm=+mm; const T=AN_T[t], name=decode
     +sel('y',!!yy,false,'<option value="0"'+(!yy?' selected':'')+' disabled>Año</option>'+ys.slice().reverse().map(v=>'<option value="'+v+'"'+(v===yy?' selected':'')+(has(v)?'':' disabled')+'>'+v+'</option>').join(''))
     +sel('m',mm>=0,!yy,'<option value="-1">Mes</option>'+MESL.map((n,i)=>'<option value="'+i+'"'+(i===mm?' selected':'')+(yy&&has(yy,i)?'':' disabled')+'>'+n+'</option>').join(''))+'</div>';
   const box=x=>'<div class="mqs three" style="margin:0 0 8px">'+x+'</div>', fe=(k,l,c)=>anQ(k,c?l+' · '+f(c):l,c?ff(c.v):'–');
-  h+=box(anBoxes(L))+box(anQ('t','Promedio por compra',L.length?ff(tot/L.length):'–')+fe('o','Primera',L[0])+fe('f','Última',L[L.length-1])+fe('o','Mínima',mn)+fe('f','Máxima',mx));
+  const bx=anBoxes(L), cut=bx.indexOf('<div class="mq o">');
+  h+='<div class="mqs three anpar" style="margin:0 0 8px">'+bx.slice(0,cut)+anQ('t','Promedio por compra',L.length?ff(tot/L.length):'–')+bx.slice(cut)+'</div>'+box(fe('o','Primera',L[0])+fe('f','Última',L[L.length-1])+fe('o','Mínima',mn)+fe('f','Máxima',mx));
   h+=card('bars','Datos extra','g',rowsKV(anExtra(t,name,yy,mm,all,L,tot)));
   return h; }
 document.addEventListener('change',e=>{ const s=e.target; if(!s||!s.getAttribute||!s.getAttribute('data-an')) return; const w=s.closest('.anfil'), d=w.dataset, isY=s.getAttribute('data-an')==='y';
