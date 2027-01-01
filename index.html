@@ -1303,6 +1303,23 @@ body:has(.fpsimw) .toast{z-index:320}
 .fpg{border-radius:18px;padding:14px 10px 10px;background:linear-gradient(165deg,#14141f,#2b2147);margin-top:6px}
 .fpgc{display:flex;gap:8px;margin-top:10px}.fpgc div{flex:1;min-width:0;border-radius:12px;background:#ffffff1f;text-align:center;padding:8px 2px;color:#fff}
 .fpgc span{display:block;font-size:12px;opacity:.85;color:#fff}.fpgc b{display:block;font-size:20px;color:#fff}
+/* 2.96 velocímetro translúcido (solo modo claro) */
+:root[data-theme="light"] #cgo .fpg{background:rgba(27,154,107,.13)!important;border:1.5px solid rgba(27,154,107,.45)!important}
+:root[data-theme="light"] #cgo .fpg svg text{fill:#0b4d37!important}
+:root[data-theme="light"] #cgo .fpg svg line{stroke:#0b4d37!important}
+:root[data-theme="light"] #cgo .fpg svg path[stroke="#ffffff1c"]{stroke:rgba(11,77,55,.13)!important}
+:root[data-theme="light"] #cgo .fpg circle{fill:#0b4d37!important}
+:root[data-theme="light"] #cgo .fpgc div{background:rgba(255,255,255,.6)!important}
+:root[data-theme="light"] #cgo .fpgc span,:root[data-theme="light"] #cgo .fpgc b{color:#0b4d37!important}
+@media (prefers-color-scheme:light){
+:root:not([data-theme="dark"]) #cgo .fpg{background:rgba(27,154,107,.13)!important;border:1.5px solid rgba(27,154,107,.45)!important}
+:root:not([data-theme="dark"]) #cgo .fpg svg text{fill:#0b4d37!important}
+:root:not([data-theme="dark"]) #cgo .fpg svg line{stroke:#0b4d37!important}
+:root:not([data-theme="dark"]) #cgo .fpg svg path[stroke="#ffffff1c"]{stroke:rgba(11,77,55,.13)!important}
+:root:not([data-theme="dark"]) #cgo .fpg circle{fill:#0b4d37!important}
+:root:not([data-theme="dark"]) #cgo .fpgc div{background:rgba(255,255,255,.6)!important}
+:root:not([data-theme="dark"]) #cgo .fpgc span,:root:not([data-theme="dark"]) #cgo .fpgc b{color:#0b4d37!important}
+}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
