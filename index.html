@@ -1293,6 +1293,11 @@ body:has(.fpsimw) .toast{z-index:320}
 .pab{padding:13px 16px;border-radius:12px;border:0;background:#d6006c;color:#fff;font:800 15px inherit;font-family:inherit;cursor:pointer}
 .pbx{margin:12px 0;padding:14px;border-radius:18px;border:2px solid #d6006c;background:var(--card)}
 .pbr{display:flex;gap:10px;align-items:center;margin-top:8px}.pbr>div{flex:1;min-width:0}
+#app .big.xl.ny{background:linear-gradient(170deg,#0b1038,#2a1a6e 55%,#5b2a86)!important;justify-content:space-between!important;align-items:center;text-align:center;padding:18px 12px!important}
+.ny .nys{position:absolute;border-radius:50%;background:#ffd86b;box-shadow:0 0 10px 3px #ffd86b88}.ny .nyf{position:absolute}
+#app .ny .nym{position:relative;width:100%}#app .ny .nym span{display:block;color:#fff}
+#app .ny .nyy{font-size:clamp(46px,15vw,66px);font-weight:900;line-height:1;color:#ffd86b!important;text-shadow:0 0 22px #ffb30088}
+#app .ny .nyt{font-size:16px;font-weight:700;margin-top:8px}#app .ny .nyh{position:relative;color:#fff;font-size:13px;opacity:.85}
 </style></head><body>
 <div id="splash"><div class="spc"><svg width="200" height="200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#2f6df0"/>
 <rect x="84" y="140" width="344" height="232" rx="34" fill="#fff"/>
@@ -3478,6 +3483,15 @@ function hubGrid(list,pre,fill){ return '<div class="tg'+(fill?' fill':'')+'">'+
 function chain(list,key,pre,backGo,backLbl){ const i=list.findIndex(s=>s[0]===key); const nx=list[i+1]; return nx?'<div class="nx">'+nextBtn('Siguiente: '+nx[1],pre+nx[0])+'</div>':''; }
 
 function noYear(y){ let pre=''; try{ if(String(ROUTE).indexOf('cuotas')===0){ const pv=cuoPend(y); if(pv) pre=proxPagosCard(pv.L,y)+cuotaCard('clock','Cuotas pendientes de '+pv.lab,'o',pv.L,true); } }catch(e){} return pre+card('cal','Aún sin compras en '+y,'a','<div class="ms">Cuando cargues compras de '+y+' en tu Excel, aparecerán aquí.</div>'); }
+/* 2.92 · tarjeta de año nuevo: solo el 31-dic y el 1-ene */
+function nyDay(){ const n=new Date(); return (n.getMonth()===11&&n.getDate()===31)||(n.getMonth()===0&&n.getDate()===1); }
+function nyCard(y){
+  const n=new Date(), ny=n.getFullYear()+(n.getMonth()===11?1:0);
+  const P=[[14,12,3],[80,9,4],[30,22,2],[68,26,3],[10,44,2],[88,48,3],[22,68,3],[76,72,2],[50,8,2],[44,80,3],[90,84,2],[8,86,3]];
+  const st=P.map(p=>'<i class="nys" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]*2+'px;height:'+p[2]*2+'px"></i>').join('');
+  const fw=(x,t,c,r)=>{ let l=''; for(let i=0;i<14;i++){ const a=i*Math.PI/7; l+='<line x1="'+(50+Math.cos(a)*18).toFixed(1)+'" y1="'+(50+Math.sin(a)*18).toFixed(1)+'" x2="'+(50+Math.cos(a)*46).toFixed(1)+'" y2="'+(50+Math.sin(a)*46).toFixed(1)+'" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'; } return '<svg class="nyf" viewBox="0 0 100 100" width="'+r+'" height="'+r+'" style="left:'+x+';top:'+t+'" aria-hidden="true">'+l+'</svg>'; };
+  return '<button class="big xl ny" data-go="year:'+y+'">'+st+fw('4%','9%','#ff6fae',90)+fw('52%','19%','#5fe0ff',76)+fw('22%','62%','#ffd86b',70)+(ny===y?'<span class="chip o">AÑO ACTUAL</span>':'<span></span>')+'<span class="nym"><span class="nyy">'+ny+'</span><span class="nyt">Un año nuevo por llenar</span></span><span class="nyh">Toca para entrar</span></button>';
+}
 const SCR={
   anh:anHome, anl:anList, anf:anFicha,
  notif(){ return nScreen(); },
@@ -3487,7 +3501,7 @@ const SCR={
    if(!DATA) return head('Inicio','home','a','Micrédito · '+VER)+empty();
    const cp=curPos(), y=YEARS[YEARS.length-1], d=Y(y), a=histAgg();
    const dk=themeEff()==='dark';
-   let h=rwHomeCard()+'<div class="anl full"><button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span></button>'+
+   let h=rwHomeCard()+'<div class="anl full">'+(nyDay()?nyCard(y):'<button class="big xl" data-go="year:'+y+'" style="--cc:var(--a);background:var(--a)"><span class="wrapI"><span>'+svgI('cal',140,1.2)+'</span><span>'+svgI('bars',140,1.2)+'</span><span>'+svgI('card',140,1.2)+'</span></span><span class="chip o">AÑO ACTUAL</span><span class="by">'+y+'</span></button>')+
     '<div class="anr"><button class="big l" data-go="histyears" style="--cc:var(--r);background:var(--r)"><span class="tgl in r" role="button" tabindex="0" data-act="theme" aria-label="'+(dk?'Cambiar a tema claro':'Cambiar a tema oscuro')+'">'+svgI(dk?'sun':'moon',28,2)+'</span><span class="bic">'+svgI('trend',112,1.3)+'</span><span class="bt">Histórico</span></button>'+
     '<button class="big l" data-go="cmp" style="--cc:var(--t);background:var(--t)"><span class="bic">'+svgI('scale',112,1.3)+'</span><span class="bt">Comparación</span><span class="bs s">(Dos años)</span></button>'+
     '<button class="big l" data-go="anh" style="--cc:var(--p);background:var(--p)"><span class="bic">'+svgI('bars',112,1.3)+'</span><span class="bt">Análisis</span><span class="bs s">(Rubros y empresas)</span></button></div></div>'+fpStrip();
