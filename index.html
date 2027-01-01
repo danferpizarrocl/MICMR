@@ -551,6 +551,8 @@ body[data-r="cuotas"] .hd .ct .u{white-space:normal;overflow:visible;text-overfl
 .okb.fl:not(.err){border:2.5px solid #d93a36!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .okb.fl:not(.err){border-color:#ff6b66!important}}
 :root[data-theme="dark"] .okb.fl:not(.err){border-color:#ff6b66!important}
+:root[data-theme="light"] .okb.fl.nyj{background:#e4f6ee;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .okb.fl.nyj{background:#e4f6ee;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* 1.18 K: tarjetas con color de su ícono (translúcido claro / sólido oscuro) */
 .card.cc:not(.mcard){background:color-mix(in srgb,var(--cc) 18%,transparent);border:1.5px solid color-mix(in srgb,var(--cc) 65%,transparent)}
@@ -3494,7 +3496,7 @@ let OKT=0;
 function agoTxt(iso){ const t=new Date(iso); if(isNaN(t)) return ''; const m=Math.round((Date.now()-t.getTime())/60000); if(m<2) return 'justo ahora'; if(m<60) return 'hace '+m+' min'; const hr=Math.round(m/60); if(hr<24) return 'hace '+hr+(hr===1?' hora':' horas'); const dd=Math.round(hr/24); return 'hace '+dd+(dd===1?' día':' días'); }
 function okCard(delay,y,d){
   const t=DATA.cargado?new Date(DATA.cargado):null, ok=t&&!isNaN(t), p=n=>String(n).padStart(2,'0');
-  return '<div class="okb fl" id="okb" data-act="okx" style="animation-delay:'+delay+'ms"><div class="okt">'+svgI('check',20,2.6)+' Última actualización</div>'
+  return '<div class="okb fl'+(nyDay()?' nyj':'')+'" id="okb" data-act="okx" style="animation-delay:'+delay+'ms"><div class="okt">'+svgI('check',20,2.6)+' Última actualización</div>'
    +'<div class="okd">'+(ok?p(t.getDate())+' '+MESS[t.getMonth()]+' '+t.getFullYear():'Sin fecha')+'</div>'
    +(ok?'<div class="okh">'+p(t.getHours())+':'+p(t.getMinutes())+'</div><div class="oks">'+agoTxt(DATA.cargado)+'</div>':'')
    +'</div>'; }
