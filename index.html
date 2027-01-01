@@ -2536,7 +2536,7 @@ function ultimasCard(y){
 
 
 /* 2.03 · hitos visuales: tarjeta con color e ícono por tipo; el primero, destacado */
-const HITO_K={up:['g','Récord'],down:['t','Récord'],trend:['a','Tendencia'],target:['p','Meta'],bars:['o','Comparación'],card:['k','Cuotas'],ret:['s','Devolución'],star:['a','Primera vez']};
+const HITO_K={up:['r','Récord'],down:['t','Récord'],trend:['a','Tendencia'],target:['p','Meta'],bars:['o','Comparación'],card:['r','Cuotas'],ret:['r','Devolución'],star:['a','Primera vez']};
 function hitoLi(h,hero){ const k=HITO_K[h.ic]||['g','Hito'], c=COL[k[0]], t=h.t, m=hero&&h.ic==='up'?t.match(/<b>(.*?)<\/b>/):null;
   const ic='<i class="hbc">'+svgI(h.ic,hero?24:19,2.2)+'</i>';
   let big='', tx='<span>'+t+'</span>';
