@@ -1305,6 +1305,9 @@ body:has(.fpsimw) .toast{z-index:320}
 .fpg{border-radius:18px;padding:14px 10px 10px;background:linear-gradient(165deg,#14141f,#2b2147);margin-top:6px}
 .fpgc{display:flex;gap:8px;margin-top:10px}.fpgc div{flex:1;min-width:0;border-radius:12px;background:#ffffff1f;text-align:center;padding:8px 2px;color:#fff}
 .fpgc span{display:block;font-size:12px;opacity:.85;color:#fff}.fpgc b{display:block;font-size:20px;color:#fff}
+.antot{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid color-mix(in srgb,var(--p) 30%,transparent);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.antot b{display:block;font-size:15px}.antot small{font-size:12px;opacity:.7}.antot strong{font-size:21px}
+.annota{border-left:4px solid var(--a);background:color-mix(in srgb,var(--a) 10%,var(--card));border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;margin:8px 0}
 .mhy{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--c);color:#fff;font-weight:800}
 .mhy b{font-size:20px}
 summary.mhy{list-style:none;cursor:pointer}
@@ -2012,7 +2015,11 @@ function anList(t,y){ y=+y; const T=AN_T[t];
   const h=head('Análisis de '+T[0],T[2],T[3],y?'Año '+y:'Histórico');
   if(!L.length) return h+'<div class="ms">Sin compras en este período.</div>';
   const A=Array.from(new Set([].concat(...L.map(z=>z.r))));
-  return h+'<div id="res"><div class="mqs three">'+anBoxes(A)+'</div><div class="ms capw">'+L.length+' '+(L.length===1?T[1].toLowerCase():T[0])+' · de mayor a menor gasto</div><div class="lst">'
+  /* 3.04: total registrado y nota de por qué no cuadra */
+  const R=allRows().filter(c=>!y||c.y===y), fuera=R.length-A.length, dif=sum(R.map(c=>c.v))-sum(A.map(c=>c.v)), cu=n=>nn(n)+(n===1?' compra':' compras');
+  const reg='<div class="antot"><div><b>Total registrado</b><small>'+cu(R.length)+'</small></div><strong>'+ff(sum(R.map(c=>c.v)))+'</strong></div>';
+  const nota=fuera>0?'<div class="annota">ℹ️ No cuadra con el total registrado porque aquí solo se suman '+(t==='e'?'las <b>empresas</b>':'los <b>rubros</b>')+' que te interesa seguir. '+(fuera===1?'Queda fuera ':'Quedan fuera ')+cu(fuera)+' ('+ff(dif)+').</div>':'';
+  return h+'<div id="res">'+reg+'<div class="mqs three">'+anBoxes(A).replace('>Total · ','>En '+T[0]+' · ')+'</div>'+nota+'<div class="ms capw">'+L.length+' '+(L.length===1?T[1].toLowerCase():T[0])+' · de mayor a menor gasto</div><div class="lst">'
     +L.map(z=>{ const o=z.r.filter(c=>c.on).length; return '<div class="rw '+(o*2>=z.n?'on':'off')+'" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'" role="button" tabindex="0"><span>'+esc(z.k)+'<em>'+nn(z.n)+(z.n===1?' compra':' compras')+' · '+(o===z.n?'online':o===0?'tienda':nn(o)+' online, '+nn(z.n-o)+' tienda')+'</em></span><b>'+ff(z.v)+'</b><i class="rgo" aria-hidden="true">›</i></div>'; }).join('')+'</div></div>'; }
 function anExtra(t,name,yy,mm,all,L,tot){
   const per=c=>(!yy||c.y===yy)&&(mm<0||c.m===mm), T=sum(allRows().filter(per).map(c=>c.v));
