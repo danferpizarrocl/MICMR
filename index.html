@@ -3330,9 +3330,9 @@ function fpMenuS(){
   fpLogNow(); const s=fpLoad(), v=fpVence(s), sal=s.saldo;
   let h='<div class="fptop" style="background:var(--r)">Saldo disponible<b>'+(sal==null?'—':nn(sal))+'</b></div>';
   h+=fpBox('cash','En pesos','g','<div class="fpbig">'+(sal==null?'—':ff(sal))+'</div><p class="fpmn">Cada Fpunto vale $1 al canjear.</p>');
+  h+=fpBox('list','Historial del saldo','r',fpHistRows(s,'saldo'));
   h+=fpBox('cal','Vencimiento','p',v?'<div class="fpbig">'+FP_MES[v.m-1].charAt(0).toUpperCase()+FP_MES[v.m-1].slice(1)+' '+v.y+'</div>'+fpRow('Faltan',v.diff>0?v.diff+(v.diff===1?' mes':' meses'):v.diff===0?'este mes':'ya pasó')
     :'<div class="fpbig">Sin fecha</div><p class="fpmn">Agrégala en "Actualizar puntos".</p>');
-  h+=fpBox('list','Historial del saldo','r',fpHistRows(s,'saldo'));
   fpSheet('fpdm','r','Saldo disponible',h+'<button class="cgk" data-act="cgx">Cerrar</button>'); fpDmFix();
 }
 /* 2.48: tarjeta de arriba fija y botón Volver en los menús de detalle */
@@ -3791,7 +3791,10 @@ window.addEventListener&&window.addEventListener('resize',fitMes);
 try{ document.fonts&&document.fonts.ready&&document.fonts.ready.then(fitMes); }catch(e){}
 function stuckUpd(){ try{ fpFixUpd(); }catch(e){} try{ const h=document.querySelector('.hdt'); const hh=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdh',hh+'px'); if(h) h.classList.toggle('stuck',h.getBoundingClientRect().top<=1); const w=document.querySelector('.mswrap'); if(w) w.classList.toggle('stuck',w.getBoundingClientRect().top<=hh+1); }catch(e){} }
 window.addEventListener&&window.addEventListener('scroll',stuckUpd,{passive:true});
-document.addEventListener('keydown',e=>{ if(e.target&&e.target.id==='q'&&(e.key==='Enter'||e.keyCode===13)){ e.preventDefault(); e.target.blur(); } });
+/* 3.01: Enter = "Listo": esconde el teclado en todos los campos */
+const esCampo=t=>t&&t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file|range|color)$/.test(t.type);
+document.addEventListener('focusin',e=>{ if(esCampo(e.target)) e.target.setAttribute('enterkeyhint','done'); });
+document.addEventListener('keydown',e=>{ if(esCampo(e.target)&&(e.key==='Enter'||e.keyCode===13)){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener('input',e=>{ if(e.target.id==='q'){ SEARCH.q=e.target.value; const r=$('res'); if(r) r.innerHTML=searchRes(); } });
 document.addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
