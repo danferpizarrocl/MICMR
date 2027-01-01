@@ -1307,6 +1307,13 @@ body:has(.fpsimw) .toast{z-index:320}
 .fpgc span{display:block;font-size:12px;opacity:.85;color:#fff}.fpgc b{display:block;font-size:20px;color:#fff}
 .mhy{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--c);color:#fff;font-weight:800}
 .mhy b{font-size:20px}
+summary.mhy{list-style:none;cursor:pointer}
+summary.mhy::-webkit-details-marker{display:none}
+summary.mhy span{flex:1}
+summary.mhy i{font-style:normal}
+details.my[open]>summary.mhy i{transform:rotate(180deg)}
+details.my[open]>summary.mhy{margin-bottom:8px}
+details.my>details.mh+details.mh{margin-top:8px}
 details.mh{border-radius:14px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:var(--card);padding:0 12px}
 details.mh>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:800;font-size:16px;cursor:pointer}
 details.mh>summary::-webkit-details-marker{display:none}
@@ -3297,8 +3304,8 @@ function fpHistRows(s,key,anio){
   if(!Y.size) return '<p class="fpmn">Aún no hay registros. Se guardan cada vez que actualizas.</p>';
   function sg(v){ return v==null?'—':(v>0?'+':'')+nn(v); }
   const n=new Date();
-  return [...Y].reverse().map(([y,a])=>'<div class="mhy"><span>'+(acc?'Total ':'Cambio ')+y+'</span><b>'+(acc?nn(a.t)+' pts':sg(a.t))+'</b></div>'
-    +[...a.M].reverse().map(([m,b])=>'<details class="mh"'+(+y===n.getFullYear()&&m===n.getMonth()+1?' open':'')+'><summary><span>'+FP_MES[m-1].charAt(0).toUpperCase()+FP_MES[m-1].slice(1)+'</span><b>'+sg(b.t)+'</b><i>▾</i></summary>'+b.R.join('')+'</details>').join('')).join('');
+  return [...Y].reverse().map(([y,a])=>'<details class="my"'+(+y===(anio||n.getFullYear())?' open':'')+'><summary class="mhy"><span>'+(acc?'Total ':'Cambio ')+y+'</span><b>'+(acc?nn(a.t)+' pts':sg(a.t))+'</b><i>▾</i></summary>'
+    +[...a.M].reverse().map(([m,b])=>'<details class="mh"'+(+y===n.getFullYear()&&m===n.getMonth()+1?' open':'')+'><summary><span>'+FP_MES[m-1].charAt(0).toUpperCase()+FP_MES[m-1].slice(1)+'</span><b>'+sg(b.t)+'</b><i>▾</i></summary>'+b.R.join('')+'</details>').join('')+'</details>').join('');
 }
 /* 2.51: aviso breve cuando un beneficio con fecha vence en 10 días o menos */
 function fpAviso(s){
