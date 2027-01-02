@@ -1305,6 +1305,9 @@ body:has(.fpsimw) .toast{z-index:320}
 .fpg{border-radius:18px;padding:14px 10px 10px;background:linear-gradient(165deg,#14141f,#2b2147);margin-top:6px}
 .fpgc{display:flex;gap:8px;margin-top:10px}.fpgc div{flex:1;min-width:0;border-radius:12px;background:#ffffff1f;text-align:center;padding:8px 2px;color:#fff}
 .fpgc span{display:block;font-size:12px;opacity:.85;color:#fff}.fpgc b{display:block;font-size:20px;color:#fff}
+.anchips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
+.anchips button{min-height:44px;border-radius:12px;border:2px solid var(--a);background:var(--card);color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.anchips button[aria-pressed="true"]{background:var(--a);color:#fff}
 input.anq{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--a);background:var(--card);color:inherit;font:inherit;font-weight:700;margin:6px 0 8px}
 .anpl{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
 .anpl .anv{display:flex;justify-content:space-between;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:var(--card);padding:12px;font-weight:800;font-size:16px}
@@ -2033,7 +2036,18 @@ function anFiltra(){
 }
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='anq') anFiltra(); });
 new MutationObserver(()=>{ const q=document.getElementById('anq'); if(q&&q.value&&!q.dataset.ok){ q.dataset.ok='1'; anFiltra(); } }).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('[data-go^="anl:"]'); if(g) delete ANQ[g.getAttribute('data-go').split(':')[1]]; },true);
+document.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('[data-go^="anl:"]'); if(g){ const k=g.getAttribute('data-go').split(':')[1]; delete ANQ[k]; delete ANF[k]; } },true);
+/* 3.08: filtro Todas / Online / Tienda de la lista del análisis */
+const ANF={};
+function anFilas(t,y){
+  const T=AN_T[t], sel=ANF[t]||'all';
+  const L=anGroups(t).map(z=>{ const r=z.rows.filter(c=>(!y||c.y===y)&&(sel==='all'||(sel==='on')===!!c.on)); return {k:z.k,n:r.length,v:sum(r.map(c=>c.v)),o:r.filter(c=>c.on).length}; }).filter(z=>z.n>0).sort((a,b)=>b.v-a.v||b.n-a.n);
+  const cap=L.length?L.length+' '+(L.length===1?T[1].toLowerCase():T[0])+(sel==='on'?' con compras online':sel==='off'?' con compras en tienda':'')+' · de mayor a menor gasto':'Sin resultados';
+  return {cap:cap, html:L.map(z=>'<div class="rw '+(z.o*2>=z.n?'on':'off')+'" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'" role="button" tabindex="0"><span>'+esc(z.k)+'<em>'+nn(z.n)+(z.n===1?' compra':' compras')+' · '+(z.o===z.n?'online':z.o===0?'tienda':nn(z.o)+' online, '+nn(z.n-z.o)+' tienda')+'</em></span><b>'+ff(z.v)+'</b><i class="rgo" aria-hidden="true">›</i></div>').join('')}; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-anf]'); if(!b) return; const w=b.closest('.anchips'), t=w.dataset.t, res=document.getElementById('res');
+  ANF[t]=b.getAttribute('data-anf'); w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const F=anFilas(t,+w.dataset.y), cap=res.querySelector('.capw'), lst=res.querySelector('.lst');
+  lst.innerHTML=F.html; lst.style.display=F.html?'':'none'; cap.textContent=F.cap; delete cap.dataset.base; anFiltra(); });
 function anList(t,y){ y=+y; const T=AN_T[t];
   const L=anGroups(t).map(z=>{ const r=z.rows.filter(c=>!y||c.y===y); return {k:z.k,r:r,n:r.length,v:sum(r.map(c=>c.v))}; }).filter(z=>z.n>0).sort((a,b)=>b.v-a.v||b.n-a.n);
   const h=head('Análisis de '+T[0],T[2],T[3],y?'Año '+y:'Histórico');
@@ -2043,8 +2057,8 @@ function anList(t,y){ y=+y; const T=AN_T[t];
   const R=allRows().filter(c=>!y||c.y===y), fuera=R.length-A.length, dif=sum(R.map(c=>c.v))-sum(A.map(c=>c.v)), cu=n=>nn(n)+(n===1?' compra':' compras');
   const reg='<div class="antot"><div><b>Total registrado</b><small>'+cu(R.length)+'</small></div><strong>'+ff(sum(R.map(c=>c.v)))+'</strong></div>';
   const nota=fuera>0?'<div class="annota">ℹ️ No cuadra con el total registrado porque aquí solo se suman '+(t==='e'?'las <b>empresas</b>':'los <b>rubros</b>')+' que te interesa seguir. '+(fuera===1?'Queda fuera ':'Quedan fuera ')+cu(fuera)+' ('+ff(dif)+').</div>':'';
-  return h+'<div id="res">'+reg+'<div class="mqs three">'+anBoxes(A).replace('>Total · ','>En '+T[0]+' · ')+'</div>'+nota+'<input type="search" id="anq" class="anq" data-t="'+t+'" autocomplete="off" placeholder="🔍 Buscar '+(t==='e'?'empresa':'rubro')+'…" aria-label="Buscar '+(t==='e'?'empresa':'rubro')+'" value="'+esc(ANQ[t]||'')+'"><div class="ms capw">'+L.length+' '+(L.length===1?T[1].toLowerCase():T[0])+' · de mayor a menor gasto</div><div class="lst">'
-    +L.map(z=>{ const o=z.r.filter(c=>c.on).length; return '<div class="rw '+(o*2>=z.n?'on':'off')+'" data-go="anf:'+t+':'+y+':'+y+':-1:'+encodeURIComponent(z.k)+'" role="button" tabindex="0"><span>'+esc(z.k)+'<em>'+nn(z.n)+(z.n===1?' compra':' compras')+' · '+(o===z.n?'online':o===0?'tienda':nn(o)+' online, '+nn(z.n-o)+' tienda')+'</em></span><b>'+ff(z.v)+'</b><i class="rgo" aria-hidden="true">›</i></div>'; }).join('')+'</div></div>'; }
+  const F=anFilas(t,y), chips='<div class="anchips" data-t="'+t+'" data-y="'+y+'">'+[['all','Todas'],['on','Online'],['off','Tienda']].map(x=>'<button type="button" data-anf="'+x[0]+'" aria-pressed="'+((ANF[t]||'all')===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+  return h+'<div id="res">'+reg+'<div class="mqs three">'+anBoxes(A).replace('>Total · ','>En '+T[0]+' · ')+'</div>'+nota+'<input type="search" id="anq" class="anq" data-t="'+t+'" autocomplete="off" placeholder="🔍 Buscar '+(t==='e'?'empresa':'rubro')+'…" aria-label="Buscar '+(t==='e'?'empresa':'rubro')+'" value="'+esc(ANQ[t]||'')+'">'+chips+'<div class="ms capw">'+F.cap+'</div><div class="lst">'+F.html+'</div></div>'; }
 function anExtra(t,name,yy,mm,all,L,tot){
   const per=c=>(!yy||c.y===yy)&&(mm<0||c.m===mm), T=sum(allRows().filter(per).map(c=>c.v));
   const dd=c=>new Date(c.y,c.m,c.d), ev=L.length>1?Math.round((dd(L[L.length-1])-dd(L[0]))/864e5/(L.length-1)):0;
